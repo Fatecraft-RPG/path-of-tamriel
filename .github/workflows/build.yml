@@ -54,6 +54,7 @@ jobs:
         with:
           path: build
           key: plugin-${{ steps.toolchain.outputs.clang }}-${{ hashFiles('cmake/**', '**/CMakeLists.txt', 'tools/setup-linux-toolchain.sh') }}
+          restore-keys: plugin-${{ steps.toolchain.outputs.clang }}-
       - name: Plugin
         run: |
           export XWIN_SYSROOT="$HOME/xwin"
