@@ -76,6 +76,9 @@ namespace pot::game
 		/// tools/selftest.ps1 takes a picture of the game when it sees this line. Skyrim's own pictures leave the screens out.
 		void Shot(const char* a_what) { logs::info("SELFTEST shot {}", a_what); }
 
+		/// The page's answer to the last question. The page answers on its own thread.
+		std::atomic<int> answer{ -1 };
+
 		/// How much of this the actor can have, with everything that is worn.
 		float Most(RE::Actor* a_actor, RE::ActorValue a_value)
 		{
@@ -401,8 +404,20 @@ namespace pot::game
 			co_await Wait{ 1 };
 			m.LookedAt(body);
 			Check("the quick loot list shows a body's loot", m._lootShown, std::format("{} lines", m._lootLines.size()));
+			// The mod sending the list isn't enough: the page has to show it, and keep showing it.
+			const auto onScreen = [&] {
+				answer = -1;
+				m._prisma->Invoke(m._view, "(() => { const box = document.querySelector('#hud-loot'); return box && box.getBoundingClientRect().height > 0 ? box.querySelectorAll('.loot-line').length : 0; })()",
+					[](const char* a_result) { answer = a_result ? std::atoi(a_result) : 0; });
+			};
+			co_await Wait{ 0.7f };
 			Shot("loot-list");
-			co_await Wait{ 2.5f };
+			for (const char* when : { "at once", "two seconds later" }) {
+				onScreen();
+				co_await Until{ [] { return answer >= 0; }, 2 };
+				Check(std::format("the loot list is on the screen {}", when), answer > 0 && m._lootShown, std::format("{} lines, sent {}", answer.load(), m._lootShown));
+				co_await Wait{ 2 };
+			}
 			m.LookedAt(body);
 			key("keys.takeAll");
 			co_await Wait{ 2 };
