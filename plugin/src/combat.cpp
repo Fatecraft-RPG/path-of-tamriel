@@ -141,15 +141,11 @@ namespace pot::game
 		const auto* hit = process && process->middleHigh ? process->middleHigh->lastHitData : nullptr;
 		if (!hit)
 			return {};
-		if (spdlog::should_log(spdlog::level::debug)) {
-			std::string raw;
-			for (std::size_t i = 0; i < 0xB0; i += 4) {
-				const auto word = *reinterpret_cast<const std::uint32_t*>(reinterpret_cast<const char*>(hit) + i);
-				raw += std::format(" {:X}:{:X}", i, word);
-			}
-			logs::debug("blow:{}", raw);
-		}
-		return { hit->totalDamage, hit->flags.any(RE::HitData::Flag::kLeftHand) };
+		const Blow blow{ hit->totalDamage, hit->flags.any(RE::HitData::Flag::kLeftHand) || (hit->attackData && hit->attackData->IsLeftAttack()), hit->weapon || !hit->sourceRef };
+		if (hit->weapon || hit->sourceRef)
+			logs::debug("blow with {:08X}: damage {:.1f}, flags {:X}, attack {}, from {:08X}", hit->weapon ? hit->weapon->GetFormID() : 0, hit->totalDamage, hit->flags.underlying(),
+				hit->attackData ? hit->attackData->event.c_str() : "unknown", hit->sourceRef.native_handle());
+		return blow;
 	}
 
 	void Mod::EffectLanded(RE::Actor* a_target, RE::FormID a_effect)

@@ -42,6 +42,7 @@ namespace pot::game
 	{
 		float damage{ 0 };
 		bool  left{ false };
+		bool  weapon{ true };  // false for the push of an explosion, which Skyrim reports as a punch
 	};
 
 	/// Connects the rules engine to Skyrim.

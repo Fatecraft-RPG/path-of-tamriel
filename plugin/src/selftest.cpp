@@ -123,6 +123,24 @@ namespace pot::game
 			Run(a_mod);
 	}
 
+	SelfTest::Task SelfTest::Press(RE::INPUT_DEVICE a_device, std::uint32_t a_code, float a_seconds)
+	{
+		const RE::BSFixedString name{ std::string(RE::ControlMap::GetSingleton()->GetUserEventName(a_code, a_device)).c_str() };
+		const auto              send = [&](float a_value, float a_held) {
+			auto*           event = RE::ButtonEvent::Create(a_device, name, a_code, a_value, a_held);
+			RE::InputEvent* first = event;
+			RE::BSInputDeviceManager::GetSingleton()->SendEvent(&first);
+			delete event;
+		};
+		send(1, 0);
+		for (float held = 0.1f; held < a_seconds; held += 0.1f) {
+			co_await Wait{ 0.1f };
+			send(1, held);
+		}
+		co_await Wait{ 0.1f };
+		send(0, a_seconds);
+	}
+
 	SelfTest::Task SelfTest::Run(Mod& m)
 	{
 		using AV = RE::ActorValue;
@@ -135,9 +153,16 @@ namespace pot::game
 			return player->Is3DLoaded() && player->GetParentCell() && !ui->IsMenuOpen(RE::LoadingMenu::MENU_NAME) && !ui->IsMenuOpen(RE::MainMenu::MENU_NAME);
 		};
 
+		const auto  key = [&](const char* a_setting) { Press(RE::INPUT_DEVICE::kKeyboard, static_cast<std::uint32_t>(m._engine->GetSettings().Int(a_setting))); };
+		const auto  attack = [](bool a_left, float a_seconds = 0.1f) {
+			const auto* events = RE::UserEvents::GetSingleton();
+			Press(RE::INPUT_DEVICE::kMouse, RE::ControlMap::GetSingleton()->GetMappedKey(a_left ? events->leftAttack : events->rightAttack, RE::INPUT_DEVICE::kMouse), a_seconds);
+		};
+
 		Note("started");
 		SetIni("bAlwaysActive:General", true);
 		SetIni("bDisableAutoSave:SaveGame", true);
+		SetIni("bVATSDisable:VATS", true);  // no slow-motion kills
 		spdlog::set_level(spdlog::level::debug);
 		spdlog::flush_on(spdlog::level::debug);
 		co_await Until{ [=] { return ui->IsMenuOpen(RE::MainMenu::MENU_NAME); }, 90 };
@@ -355,9 +380,9 @@ namespace pot::game
 			Shot("loot-list");
 			co_await Wait{ 2.5f };
 			m.LookedAt(body);
-			m.TakeAll();
+			key("keys.takeAll");
 			co_await Wait{ 2 };
-			Check("take all brings the sword along", m._carried.contains(gift) && m.Find(gift).has_value());
+			Check("the take all key brings the sword along", m._carried.contains(gift) && m.Find(gift).has_value());
 			Check("materials go to the stash", std::none_of(uids.begin(), uids.end(), [&](Uid a_uid) { return state.bundles.contains(a_uid); }));
 			m.LookedAt(nullptr);
 		}
@@ -377,7 +402,7 @@ namespace pot::game
 			}
 			return ref;
 		};
-		const auto blade = make(kSword, Rarity::Magic, { { "ember", 5, 20 } });
+		const auto blade = make(kSword, Rarity::Magic, { { "ember", 5, 20 }, { "of-thirst", 9, 10 }, { "of-feasting", 4, 20 } });
 		state.skills["firebolt"] = 1;
 		co_await Wait{ 1 };
 		auto loadouts = m._engine->GetLoadouts();
@@ -406,14 +431,17 @@ namespace pot::game
 			co_await Wait{ 3 };
 			auto* const actor = target->As<RE::Actor>();
 			const float before = Now(actor, AV::kHealth);
+			player->AsActorValueOwner()->DamageActorValue(AV::kHealth, 60);
+			const float health = Now(player, AV::kHealth);
 			m._seen = {};
-			player->NotifyAnimationGraph("attackStart");
+			attack(false);
 			co_await Wait{ 0.4f };
 			Shot("sword");
 			co_await Wait{ 2.5f };
 			// The iron sword does about 7 and its modifier 20 more.
 			const float dealt = before - Now(actor, AV::kHealth);
 			Check("a sword hit lands with its fire damage once", dealt > 21 * share && dealt < 32 * share, Numbers(before, Now(actor, AV::kHealth)));
+			Check("the sword's 10 health on hit arrives", Now(player, AV::kHealth) - health > 9.5f && Now(player, AV::kHealth) - health < 16, Numbers(health, Now(player, AV::kHealth)));
 			Check("the mod knows what the sword did", m._seen.hits == 1 && m._seen.damage > 3 && m._seen.damage < 15 && !m._seen.left, std::format("{} hits, {:.1f} damage", m._seen.hits, m._seen.damage));
 
 			// A support on the plain attack: 25% of its damage again as fire.
@@ -423,7 +451,7 @@ namespace pot::game
 			refusal = m._engine->GetLoadouts().SetSupport(state.active, "main", 0, "forge-heart");
 			m.RefreshSkills();
 			Check("a support fits the plain attack", refusal.empty() && m._slots.contains("main") && m._slots.at("main").stats.contains("fireShare"), refusal);
-			player->NotifyAnimationGraph("attackStart");
+			attack(false);
 			co_await Wait{ 2.5f };
 			target->Disable();
 		}
@@ -445,12 +473,13 @@ namespace pot::game
 			auto* const actor = target->As<RE::Actor>();
 			const float before = Now(actor, AV::kHealth), magicka = Now(player, AV::kMagicka);
 			m._seen = {};
-			const bool  fired = m.Fire("main", true);
+			attack(false);
 			const float left = Now(player, AV::kMagicka);
+			const bool  fired = player->AsActorState()->GetAttackState() == RE::ATTACK_STATE_ENUM::kNone;
 			co_await Wait{ 0.15f };
 			Shot(("cast-" + skill).c_str());
 			co_await Wait{ 1.5f };
-			Check(std::format("casting {} costs magicka", skill), refusal.empty() && fired && left < magicka, refusal.empty() ? Numbers(magicka, left) : refusal);
+			Check(std::format("a click casts {} instead of swinging", skill), refusal.empty() && fired && left < magicka, refusal.empty() ? Numbers(magicka, left) : refusal);
 			const float expected = refusal.empty() ? lost(actor, skill) : 0;
 			Check(std::format("{} hits once, for {:.1f}", skill, expected), m._seen.hits == 1 && std::abs(before - Now(actor, AV::kHealth) - expected) < 3, std::format("{} hits, {}", m._seen.hits, Numbers(before, Now(actor, AV::kHealth))));
 			target->Disable();
@@ -464,13 +493,24 @@ namespace pot::game
 			auto* const actor = target->As<RE::Actor>();
 			const float before = Now(actor, AV::kHealth);
 			m._seen = {};
-			m.Fire("main", true);
+			attack(false);
 			player->AsActorValueOwner()->DamageActorValue(AV::kHealth, 40);
 			player->AsActorValueOwner()->DamageActorValue(AV::kStamina, 40);
 			co_await Wait{ 1.5f };
 			Shot("hud");
 			const float expected = static_cast<float>(m._seen.hits) * lost(actor, "firebolt");
 			Check(std::format("three projectiles hit {} times, for {:.1f}", m._seen.hits, expected), refusal.empty() && m._seen.hits >= 1 && m._seen.hits <= 3 && std::abs(before - Now(actor, AV::kHealth) - expected) < 4, refusal.empty() ? Numbers(before, Now(actor, AV::kHealth)) : refusal);
+
+			// The last hit: 10 health for each hit and 20 for the kill.
+			actor->AsActorValueOwner()->DamageActorValue(AV::kHealth, Now(actor, AV::kHealth) - 1);
+			player->AsActorValueOwner()->RestoreActorValue(AV::kHealth, 1000);
+			player->AsActorValueOwner()->DamageActorValue(AV::kHealth, 90);
+			const float health = Now(player, AV::kHealth);
+			m._seen = {};
+			attack(false);
+			co_await Wait{ 2 };
+			const float gained = Now(player, AV::kHealth) - health, due = static_cast<float>(m._seen.hits) * 10 + 20;
+			Check("a kill gives its 20 health", actor->IsDead() && std::abs(gained - due) < 5, std::format("{} hits, {}", m._seen.hits, Numbers(health, Now(player, AV::kHealth))));
 			co_await Wait{ 1 };
 			target->Disable();
 		}
@@ -482,20 +522,48 @@ namespace pot::game
 		if (const auto target = fight(90)) {
 			co_await Wait{ 3 };
 			m._seen = {};
-			player->NotifyAnimationGraph("attackStartLeftHand");
+			attack(true);
 			co_await Wait{ 2 };
 			Check("an off-hand hit counts for the off hand", refusal.empty() && m._seen.hits == 1 && m._seen.left && m._seen.damage > 1, refusal.empty() ? std::format("{} hits, {:.1f} damage, left {}", m._seen.hits, m._seen.damage, m._seen.left) : refusal);
 			target->Disable();
 		}
+		for (const auto& [slot, skill] : std::map<std::string, std::string>{ { "off", "ice-spike" }, { "power", "fast-healing" }, { "middle", "lightning-bolt" } }) {
+			state.skills[skill] = 1;
+			refusal = m._engine->GetLoadouts().SetSkill(state.active, slot, skill);
+			m.RefreshSkills();
+			player->AsActorValueOwner()->RestoreActorValue(AV::kMagicka, 1000);
+			co_await Wait{ 1.5f };
+			const float magicka = Now(player, AV::kMagicka);
+			if (slot == "off")
+				attack(true);
+			else if (slot == "power")
+				key("keys.powerSkill");
+			else
+				Press(RE::INPUT_DEVICE::kMouse, static_cast<std::uint32_t>(m._engine->GetSettings().Int("keys.middleSkill")) - SKSE::InputMap::kMacro_MouseButtonOffset);
+			const float left = Now(player, AV::kMagicka);
+			co_await Wait{ 1 };
+			Check(std::format("the button for \"{}\" casts its skill", slot), refusal.empty() && left < magicka, refusal.empty() ? Numbers(magicka, left) : refusal);
+		}
 		const auto bow = make("Skyrim.esm|0x013985", Rarity::Normal);
+		if (auto* arrows = RE::TESForm::LookupByID<RE::TESAmmo>(0x01397D)) {
+			player->AddObjectToContainer(arrows, nullptr, 20, nullptr);
+			equip->EquipObject(player, arrows);
+		}
 		co_await Wait{ 1 };
 		refusal = m._engine->GetLoadouts().SetWeapon((state.active + 1) % static_cast<int>(state.loadouts.size()), "main", bow);
-		m._engine->GetLoadouts().Cycle();
-		m.EquipLoadout();
+		key("keys.swapLoadout");
 		co_await Wait{ 2.5f };
 		{
 			const auto held = m.Find(bow);
-			Check("switching loadouts equips the bow", refusal.empty() && held && held->worn, refusal);
+			Check("the switch key equips the other loadout's bow", refusal.empty() && held && held->worn, refusal);
+		}
+		if (const auto target = fight(300)) {
+			co_await Wait{ 3 };
+			m._seen = {};
+			attack(false, 2);
+			co_await Wait{ 4 };
+			Check("an arrow hits once", m._seen.hits == 1 && m._seen.damage > 5 && !m._seen.left, std::format("{} hits, {:.1f} damage", m._seen.hits, m._seen.damage));
+			target->Disable();
 		}
 		m._engine->GetLoadouts().Activate(0);
 		m.EquipLoadout();
@@ -507,7 +575,10 @@ namespace pot::game
 
 		// ---- Screens ----------------------------------------------------------------------------
 		for (const char* screen : { "crafting", "skills", "stash", "filter", "settings" }) {
-			m.Open(screen);
+			if (std::string_view(screen) == "crafting")
+				m.Open(screen);  // it has no key of its own
+			else
+				key(std::format("keys.{}", screen).c_str());
 			co_await Wait{ 1.5f };
 			const bool open = m.Focused();
 			Shot(screen);
@@ -545,6 +616,39 @@ namespace pot::game
 			const auto held = m.Find(a);
 			Check("the crafted sword is still that sword", held && held->list && held->object == m.FormOf(state.items.at(a)));
 			Check("worn health counts once after loading", std::abs(Most(player, AV::kHealth) - worn) < 0.5f, Numbers(worn, Most(player, AV::kHealth)));
+		}
+
+		// ---- Skyrim's own menus -----------------------------------------------------------------
+		const auto menu = [](std::string_view a_menu, bool a_show) {
+			RE::UIMessageQueue::GetSingleton()->AddMessage(RE::BSFixedString(a_menu), a_show ? RE::UI_MESSAGE_TYPE::kShow : RE::UI_MESSAGE_TYPE::kHide, nullptr);
+		};
+		menu(RE::MagicMenu::MENU_NAME, true);
+		Check("Skyrim's magic menu makes way for the skills", co_await Until{ [&] { return m.Focused() && !ui->IsMenuOpen(RE::MagicMenu::MENU_NAME); }, 5 });
+		co_await Wait{ 1 };
+		m.Received(R"({ "op": "ui.vanilla", "menu": "magic" })");
+		co_await Wait{ 2 };
+		Check("the button for Skyrim's own menu opens it", !m.Focused() && ui->IsMenuOpen(RE::MagicMenu::MENU_NAME));
+		menu(RE::MagicMenu::MENU_NAME, false);
+		co_await Wait{ 1 };
+		for (const auto& [name, id] : std::map<std::string, RE::FormID>{ { "forge", 0x0CAE0B }, { "enchanting table", 0x0BAD0D } }) {
+			const auto station = place(id, 200);
+			if (!station)
+				continue;
+			co_await Wait{ 2 };
+			station->ActivateRef(player, 0, nullptr, 0, false);
+			const bool ours = co_await Until{ [&] { return m.Focused(); }, 15 };
+			co_await Wait{ 1 };
+			Shot(name == "forge" ? "forge" : "enchanting");
+			Check(std::format("the {} opens the crafting screen", name), ours && m._station.get().get() == station.get() && !ui->IsMenuOpen(RE::CraftingMenu::MENU_NAME));
+			co_await Wait{ 2 };
+			m.Received(R"({ "op": "ui.vanilla", "menu": "crafting" })");
+			const bool theirs = co_await Until{ [&] { return ui->IsMenuOpen(RE::CraftingMenu::MENU_NAME); }, 15 };
+			co_await Wait{ 2 };
+			Check(std::format("the {} can open Skyrim's crafting menu", name), theirs && ui->IsMenuOpen(RE::CraftingMenu::MENU_NAME) && !m.Focused());
+			menu(RE::CraftingMenu::MENU_NAME, false);
+			Check(std::format("the player leaves the {}", name), co_await Until{ [&] { return !ui->IsMenuOpen(RE::CraftingMenu::MENU_NAME) && !player->GetOccupiedFurniture(); }, 15 });
+			co_await Wait{ 2 };
+			station->Disable();
 		}
 
 		const auto start = std::chrono::steady_clock::now();

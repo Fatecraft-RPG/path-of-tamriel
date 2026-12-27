@@ -16,5 +16,7 @@ namespace pot::game
 		using Uid = std::uint64_t;
 		struct Task;
 		static Task Run(Mod& m);
+		/// Holds a key or mouse button down, as if the player did it.
+		static Task Press(RE::INPUT_DEVICE a_device, std::uint32_t a_code, float a_seconds = 0.1f);
 	};
 }

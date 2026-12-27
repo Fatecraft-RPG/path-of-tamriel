@@ -196,7 +196,7 @@ namespace pot::game
 		Sink<RE::TESHitEvent>::Add(events, [this](const auto& e) {
 			if (e.cause && e.target && e.cause->IsPlayerRef() && !e.target->IsPlayerRef())
 				Later([this, target = e.target, source = e.source, blow = LastBlow(e.target.get())] {
-					if (!_skillOf.contains(source))
+					if (blow.weapon && !_skillOf.contains(source))
 						Hit(target->template As<RE::Actor>(), source, blow);
 				});
 		});
