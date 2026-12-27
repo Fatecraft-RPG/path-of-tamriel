@@ -33,6 +33,9 @@ What the game has taught us so far:
 - What Skyrim notes about a blow is only there while the blow happens.
 - Fire keeps burning for a moment, which adds about 10% to a firebolt and 20% to a fireball.
 - Tasks and events run on several threads, so everything that touches the mod holds one lock.
+- Hiding the crafting menu leaves the player at the station. The mod has to end the visit itself.
+- The first visit to a station brings up Skyrim's own help, which pauses the game under our screen. The mod puts it away.
+- What a key means depends on the menus that are open, so a simulated press has to ask the newest one.
 
 ## Choices I made
 
