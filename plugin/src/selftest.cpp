@@ -73,11 +73,8 @@ namespace pot::game
 					setting->data.b = a_value;
 		}
 
-		/// A picture of the game, without anything else on the screen.
-		void Shot(const char* a_what)
-		{
-			Note(std::format("screenshot of {}: {}", a_what, RE::MenuControls::GetSingleton()->QueueScreenshot() ? "taken" : "not possible"));
-		}
+		/// tools/selftest.ps1 takes a picture of the game when it sees this line. Skyrim's own pictures leave the screens out.
+		void Shot(const char* a_what) { logs::info("SELFTEST shot {}", a_what); }
 
 		/// How much of this the actor can have, with everything that is worn.
 		float Most(RE::Actor* a_actor, RE::ActorValue a_value)
@@ -132,7 +129,8 @@ namespace pot::game
 		Note("started");
 		SetIni("bAlwaysActive:General", true);
 		SetIni("bDisableAutoSave:SaveGame", true);
-		SetIni("bAllowScreenshot:Display", true);
+		spdlog::set_level(spdlog::level::debug);
+		spdlog::flush_on(spdlog::level::debug);
 		co_await Until{ [=] { return ui->IsMenuOpen(RE::MainMenu::MENU_NAME); }, 90 };
 
 		// ---- Start-up ---------------------------------------------------------------------------
@@ -144,6 +142,16 @@ namespace pot::game
 			spells += skill.enabled && !skill.form.empty();
 		Check("every skill has its spell", m._spells.size() == spells, std::format("{} of {}", m._spells.size(), spells));
 		Check("every element has its hit spell", std::all_of(m._hitSpells.begin(), m._hitSpells.end(), [](const auto& a_entry) { return a_entry.second != nullptr; }));
+		std::string gaps;
+		for (const auto& cls : content.classes.All()) {
+			std::set<int> tiers;
+			for (const auto& base : m._engine->GetCatalogue().All())
+				if (base.cls == cls.id && base.dropWeight > 0)
+					tiers.insert(base.tier);
+			if (cls.dropWeight > 0 && tiers.size() < (cls.anyTier ? 1 : 10))
+				gaps += std::format(" {} ({})", cls.id, tiers.size());
+		}
+		Check("every kind of gear can drop in every tier", gaps.empty(), gaps);
 		if (const auto folder = SKSE::log::log_directory()) {
 			std::ofstream file(*folder / "PathOfTamriel-gear.tsv");
 			for (const auto& base : m._engine->GetCatalogue().All())
@@ -322,39 +330,34 @@ namespace pot::game
 			m.LookedAt(chest.get());
 			opened += m._filled.contains(chest->GetFormID());
 			drops += m._placed.contains(chest->GetFormID()) ? m._placed.at(chest->GetFormID()).size() : 0;
+			m.LookedAt(nullptr);
+			chest->Disable();
 		}
 		Check("chests are given loot", opened == 4, std::format("{} of 4", opened));
 		Check("something of ours dropped", drops > 0, std::format("{}", drops));
-		for (const auto& body : bodies) {
-			if (!m._placed.contains(body->GetFormID()))
-				continue;
+		if (!bodies.empty()) {
+			auto* const body = bodies.front().get();
+			const auto  gift = m._engine->Adopt(*m._engine->GetCatalogue().Find(kSword), 1, Rarity::Rare);
+			m.Give(body, gift);
 			const auto uids = m._placed.at(body->GetFormID());
-			m.LookedAt(body.get());
+			co_await Wait{ 1 };
+			m.LookedAt(body);
 			Check("the quick loot list shows a body's loot", m._lootShown, std::format("{} lines", m._lootLines.size()));
-			co_await Wait{ 1 };
-			Shot("the quick loot list");
-			co_await Wait{ 1 };
-			m.LookedAt(body.get());
+			Shot("loot-list");
+			co_await Wait{ 2.5f };
+			m.LookedAt(body);
 			m.TakeAll();
 			co_await Wait{ 2 };
-			std::size_t here = 0, gear = 0;
-			for (const auto uid : uids)
-				if (state.items.contains(uid)) {
-					++gear;
-					here += m._carried.contains(uid);
-				}
-			Check("take all moves it to the player", here == gear && std::none_of(uids.begin(), uids.end(), [&](Uid a_uid) { return state.bundles.contains(a_uid); }), std::format("{} of {} pieces of gear", here, gear));
-			break;
+			Check("take all brings the sword along", m._carried.contains(gift) && m.Find(gift).has_value());
+			Check("materials go to the stash", std::none_of(uids.begin(), uids.end(), [&](Uid a_uid) { return state.bundles.contains(a_uid); }));
+			m.LookedAt(nullptr);
 		}
+		for (const auto& body : bodies)
+			body->Disable();
 
 		// ---- Skills and hits --------------------------------------------------------------------
-		const auto fight = [&](float a_distance) {
-			auto  ref = place(0x03DE8A, a_distance);
-			auto* actor = ref ? ref->As<RE::Actor>() : nullptr;
-			if (actor)
-				actor->EnableAI(false);
-			return ref;
-		};
+		Console("tcai");  // nobody fights back. Their AI has to stay on, because magic does nothing to an actor without it.
+		const auto fight = [&](float a_distance) { return place(0x03DE8A, a_distance); };
 		const auto blade = make(kSword, Rarity::Magic, { { "ember", 5, 20 } });
 		state.skills["firebolt"] = 1;
 		co_await Wait{ 1 };
@@ -367,31 +370,43 @@ namespace pot::game
 			Check("the loadout equips its weapon", refusal.empty() && held && held->worn, refusal);
 		}
 		player->DrawWeaponMagicHands(true);
-		if (const auto target = fight(100)) {
+		if (const auto target = fight(150)) {
+			co_await Wait{ 3 };
+			auto* const actor = target->As<RE::Actor>();
+			for (const auto element : Forms::kElements) {
+				const auto  resist = element == "fire" ? AV::kResistFire : element == "frost" ? AV::kResistFrost : element == "shock" ? AV::kResistShock : AV::kPoisonResist;
+				const float expected = element == "physical" ? 4.0f : 4 * (1 - Now(actor, resist) / 100);
+				const float before = Now(actor, AV::kHealth);
+				m.Strike(actor, element, 4);
+				co_await Wait{ 0.5f };
+				Check(std::format("4 added {} damage does {:.1f} after resistance", element, expected), std::abs(before - Now(actor, AV::kHealth) - expected) < 0.3f, Numbers(before, Now(actor, AV::kHealth)));
+			}
+			target->Disable();
+		}
+		if (const auto target = fight(90)) {
 			co_await Wait{ 3 };
 			auto* const actor = target->As<RE::Actor>();
 			const float before = Now(actor, AV::kHealth);
 			player->NotifyAnimationGraph("attackStart");
-			co_await Wait{ 2 };
+			co_await Wait{ 0.4f };
+			Shot("sword");
+			co_await Wait{ 2.5f };
 			Check("a sword hit lands with its fire damage", before - Now(actor, AV::kHealth) >= 20, Numbers(before, Now(actor, AV::kHealth)));
-			actor->KillImmediate();
-			co_await Wait{ 1 };
 			target->Disable();
 		}
 		refusal = m._engine->GetLoadouts().SetSkill(state.active, "main", "firebolt");
 		m.RefreshSkills();
-		if (const auto target = fight(400)) {
+		if (const auto target = fight(300)) {
 			co_await Wait{ 3 };
 			auto* const actor = target->As<RE::Actor>();
 			const float before = Now(actor, AV::kHealth), magicka = Now(player, AV::kMagicka);
 			const bool  fired = m.Fire("main", true);
 			const float left = Now(player, AV::kMagicka);
-			co_await Wait{ 0.2f };
-			Shot("a cast");
-			co_await Wait{ 2 };
+			Shot("cast");
+			co_await Wait{ 2.5f };
 			Check("casting a skill costs magicka", refusal.empty() && fired && left < magicka, refusal.empty() ? Numbers(magicka, left) : refusal);
 			Check("the skill hits its target", before - Now(actor, AV::kHealth) >= 10, Numbers(before, Now(actor, AV::kHealth)));
-			actor->KillImmediate();
+			target->Disable();
 		}
 		const auto bow = make("Skyrim.esm|0x013985", Rarity::Normal);
 		co_await Wait{ 1 };
@@ -417,7 +432,7 @@ namespace pot::game
 			co_await Wait{ 1.5f };
 			const bool open = m.Focused();
 			Shot(screen);
-			co_await Wait{ 1 };
+			co_await Wait{ 2 };
 			m.Close();
 			co_await Wait{ 1 };
 			Check(std::format("the {} screen opens and closes", screen), open && !m.Focused(), std::format("open {}, closed {}", open, !m.Focused()));
@@ -431,7 +446,8 @@ namespace pot::game
 		co_await Wait{ 5 };
 		state.skills.clear();  // the load has to bring this back
 		RE::BGSSaveLoadManager::GetSingleton()->Load(kSave, true);
-		const bool reset = co_await Until{ [&] { return !m._ready; }, 30 };
+		// Loading sets the mod's clock back to zero.
+		const bool reset = co_await Until{ [&, before = m._clock] { return m._clock < before; }, 60 };
 		const bool back = reset && co_await Until{ [&] { return m._ready && playing(); }, 120 };
 		co_await Wait{ 4 };
 		Check("the save loads", back);

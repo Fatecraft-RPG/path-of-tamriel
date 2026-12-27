@@ -51,7 +51,7 @@ This is the riskiest part, because Skyrim has to remember which sword is which.
 - [ ] Merchant chests, player homes, owned containers and quest items are left alone.
 - [ ] Materials go to the stash, not your inventory.
 - [ ] Changing the loot filter changes the list at once.
-- [ ] Gear only drops in kinds that make sense. **Watch for quest items and odd robes, staffs or jewellery.** Their ids can be blocked with `skipForms` in `classification.jsonc`.
+- [ ] Gear only drops in kinds that make sense. **Watch for quest items and odd robes, staffs or jewellery.** Stop one from dropping with `neverDrop` in `classification.jsonc`.
 - [ ] A crowded fight doesn't stutter when many enemies die at once.
 
 ## 6. Skills

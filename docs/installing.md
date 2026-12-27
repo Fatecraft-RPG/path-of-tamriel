@@ -1,6 +1,6 @@
 # Installing
 
-**This is a test build that has not run in the game yet. Use a new save, and don't put it in a playthrough you care about.**
+**This is a test build. So far only its own self-test has run in the game. Use a new save, and don't put it in a playthrough you care about.**
 
 ## You need
 
@@ -16,7 +16,7 @@ The Dawnguard, Dragonborn and Hearthfire files that come with the game are used 
 ## Steps
 
 1. Install the list above.
-2. Install `PathOfTamriel-0.1.1.zip` with Mod Organizer 2 or Vortex, like any other mod.
+2. Install `PathOfTamriel-0.1.2.zip` with Mod Organizer 2 or Vortex, like any other mod.
 3. Make sure `PathOfTamriel.esp` is active. It is a light plugin, so it takes no load order slot.
 4. Start the game through SKSE and begin a new game.
 5. Press **F9**. If the settings screen opens, the mod is running.
@@ -39,6 +39,8 @@ Forges and enchanting tables open the crafting screen. All keys can be changed u
 ## If something goes wrong
 
 The log is in `Documents/My Games/Skyrim Special Edition/SKSE/PathOfTamriel.log`. Settings, Problems lists mistakes in the content files. When reporting a problem, turn on Settings, Testing, Detailed log first, make it happen again, and send the log.
+
+**Windows may record a crash when Skyrim closes.** That is Prisma UI 1.5.1 cleaning up its screens after the game has ended. Your saves are written long before that.
 
 ## Removing it
 

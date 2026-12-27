@@ -47,11 +47,29 @@
 		"ArmorMaterialGlass": 3, "DLC2ArmorMaterialStalhrimLight": 2, "ArmorMaterialDragonscale": 0
 	},
 
-	// Mage clothes have no material, so the ones that can drop are listed. Everything else counts as plain clothes.
+	// Clothes, jewellery and staves have no material to tell the ordinary ones from somebody's wedding ring, so the ones
+	// that can drop are listed. The rest is still recognised when you pick it up. Remove a list to let everything drop.
 	"forms": {
 		"robe": ["Skyrim.esm|0x10D2B4", "Skyrim.esm|0x10CEE4", "Skyrim.esm|0x10CEE3", "Skyrim.esm|0x10D662", "Skyrim.esm|0x10D664",
 			"Skyrim.esm|0x0A199B", "Skyrim.esm|0x106661", "Skyrim.esm|0x0BACF3", "Skyrim.esm|0x0C36EA", "Skyrim.esm|0x0C5D11"],
-		"hood": ["Skyrim.esm|0x10CEE8", "Skyrim.esm|0x10D2B5", "Skyrim.esm|0x10CEE6", "Skyrim.esm|0x0D3DE8", "Skyrim.esm|0x10D6A6", "Skyrim.esm|0x10D6A7"]
+		"hood": ["Skyrim.esm|0x10CEE8", "Skyrim.esm|0x10D2B5", "Skyrim.esm|0x10CEE6", "Skyrim.esm|0x0D3DE8", "Skyrim.esm|0x10D6A6", "Skyrim.esm|0x10D6A7"],
+		"gloves-cloth": ["Skyrim.esm|0x0261C1"],
+		"boots-cloth": ["Skyrim.esm|0x018801", "Skyrim.esm|0x01BE1B", "Skyrim.esm|0x05DB7E", "Skyrim.esm|0x06B46C", "Skyrim.esm|0x07BC15", "Skyrim.esm|0x08698E",
+			"Skyrim.esm|0x086993", "Skyrim.esm|0x0CEE78"],
+		"ring": ["Skyrim.esm|0x01CF2B", "Skyrim.esm|0x03B97C", "Skyrim.esm|0x0877A7", "Skyrim.esm|0x0877AB", "Skyrim.esm|0x0877B1", "Skyrim.esm|0x0877C9",
+			"Skyrim.esm|0x0877CA", "Skyrim.esm|0x0877CB"],
+		"amulet": ["Skyrim.esm|0x09171B", "Skyrim.esm|0x0877D5", "Skyrim.esm|0x087832", "Skyrim.esm|0x087833", "Skyrim.esm|0x087834", "Skyrim.esm|0x0877DC",
+			"Skyrim.esm|0x0877F1", "Skyrim.esm|0x087835"],
+		"circlet": ["Skyrim.esm|0x0166D6", "Skyrim.esm|0x0166E0", "Skyrim.esm|0x0166FD", "Skyrim.esm|0x0166FE", "Skyrim.esm|0x0166FF", "Skyrim.esm|0x016719",
+			"Skyrim.esm|0x01671A", "Skyrim.esm|0x01672F", "Skyrim.esm|0x016730", "Skyrim.esm|0x016731"],
+		"staff": ["Skyrim.esm|0x0284F5", "Skyrim.esm|0x029B73", "Skyrim.esm|0x029B74", "Skyrim.esm|0x029B75", "Skyrim.esm|0x029B76", "Skyrim.esm|0x029B78",
+			"Skyrim.esm|0x029B79", "Skyrim.esm|0x029B7A", "Skyrim.esm|0x029B7B", "Skyrim.esm|0x029B7C", "Skyrim.esm|0x029B7D", "Skyrim.esm|0x029B7E",
+			"Skyrim.esm|0x029B82", "Skyrim.esm|0x029B83", "Skyrim.esm|0x029B84", "Skyrim.esm|0x029B85", "Skyrim.esm|0x029B86", "Skyrim.esm|0x029B87",
+			"Skyrim.esm|0x029B88", "Skyrim.esm|0x029B89", "Skyrim.esm|0x029B8B", "Skyrim.esm|0x029B8C", "Skyrim.esm|0x029B8E", "Skyrim.esm|0x029B8F",
+			"Skyrim.esm|0x029B91", "Skyrim.esm|0x029B92", "Skyrim.esm|0x029B93", "Skyrim.esm|0x029B94", "Skyrim.esm|0x029B95", "Skyrim.esm|0x029B97",
+			"Skyrim.esm|0x029B99", "Skyrim.esm|0x029B9A", "Skyrim.esm|0x029B9B", "Skyrim.esm|0x04C6CA", "Skyrim.esm|0x04DED8", "Skyrim.esm|0x04DEE0",
+			"Skyrim.esm|0x04DEE1", "Skyrim.esm|0x04DEE2", "Skyrim.esm|0x04DEE3", "Skyrim.esm|0x0BE120", "Skyrim.esm|0x0BE121", "Skyrim.esm|0x0BE122",
+			"Skyrim.esm|0x10FCF2", "Skyrim.esm|0x10FCF4", "Skyrim.esm|0x10FCF7"]
 	},
 
 	// What a borrowed model is called when a kind of gear has none in a tier, by how many tiers it was raised.
@@ -64,7 +82,9 @@
 	"skipKeywords": ["Dummy", "VendorNoSale"],
 	// Classes whose gear keeps its built-in enchantment, because that is what makes it work.
 	"keepEnchanted": ["staff"],
-	// Quest and hidden gear to leave out, as "File.esm|0xID".
+	// Recognised, but never drops: the Imperial Sword would take the Steel Sword's place, and the Wooden Sword is a toy.
+	"neverDrop": ["Skyrim.esm|0x0135B8", "HearthFires.esm|0x004D91"],
+	// Quest and hidden gear the mod ignores completely, as "File.esm|0xID".
 	"skipForms": [],
 
 	// Which loot source an enemy uses, by keyword or race keyword. The first match wins. Everything else is "enemy".

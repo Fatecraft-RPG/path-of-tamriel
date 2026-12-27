@@ -97,6 +97,7 @@ namespace pot::game
 		const auto  list = [&](const char* a_key) { return rules.value(a_key, Json::array()); };
 		const auto  keepEnchanted = rules.value("keepEnchanted", std::vector<std::string>{});
 		const auto  skipForms = rules.value("skipForms", std::vector<std::string>{});
+		const auto  neverDrop = rules.value("neverDrop", std::vector<std::string>{});
 		const auto  listed = rules.value("forms", Json::object());
 
 		struct Found
@@ -149,7 +150,11 @@ namespace pot::game
 				base.stats["armour"] = std::round(a_form->armorRating / 10.0) / 10;
 			}
 			if (!itemClass->anyTier) {
-				const auto materials = rules.value(weapon ? "weaponMaterials" : a_form->HasKeywordString("ArmorHeavy") ? "heavyMaterials" : "lightMaterials", Json::object());
+				// Going by the weight itself: Skyrim's heavy shields lack the ArmorHeavy keyword.
+				const char* table = "weaponMaterials";
+				if constexpr (!weapon)
+					table = a_form->IsHeavyArmor() ? "heavyMaterials" : "lightMaterials";
+				const auto materials = rules.value(table, Json::object());
 				auto       tier = MaterialTier(*a_form, materials, material);
 				if (!tier) {
 					tier = MaterialTier(*a_form, rules.value("foundMaterials", Json::object()), material);
@@ -164,7 +169,7 @@ namespace pot::game
 			if (const auto it = listed.find(cls); it != listed.end())
 				drops = drops && std::find(it->begin(), it->end(), Json(key)) != it->end();
 			const auto file = std::find(files.begin(), files.end(), key.substr(0, key.find('|')));
-			drops = drops && file != files.end();
+			drops = drops && file != files.end() && !Contains(neverDrop, key);
 			entry.file = static_cast<std::size_t>(file - files.begin());
 			entry.group = drops ? cls + "/" + std::to_string(base.tier) + "/" + material : std::string();
 			if (unique)

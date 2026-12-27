@@ -198,7 +198,7 @@ static int Check(string folder)
         Need("SoundDescriptor", entry.Value.GetString()!);
     // Named in the plugin's own code.
     foreach (var name in new[] { "ClothingCirclet", "ClothingRing", "ClothingNecklace", "VendorItemJewelry", "ArmorShield", "ArmorHelmet", "ClothingHead", "ArmorCuirass", "ClothingBody", "ArmorGauntlets",
-                 "ClothingHands", "ArmorBoots", "ClothingFeet", "ArmorHeavy", "LocTypePlayerHouse", "CraftingSmithingForge", "CraftingSmithingSkyforge" })
+                 "ClothingHands", "ArmorBoots", "ClothingFeet", "LocTypePlayerHouse", "CraftingSmithingForge", "CraftingSmithingSkyforge" })
         Need("Keyword", name);
     Need("SoundDescriptor", "ITMGenericUpSD");
 

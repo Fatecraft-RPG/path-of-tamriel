@@ -204,9 +204,13 @@ namespace pot::game
 				});
 			}
 		}
-		if (!a_target->IsDead())
-			for (const auto& [each, amount] : extra)
-				Strike(a_target, each, amount);
+		if (a_target->IsDead())
+			return;
+		for (const auto& [each, amount] : extra) {
+			if (amount != 0)
+				logs::debug("hit {:08X} with {:08X} for {:.1f}: {:+.1f} {}", a_target->GetFormID(), a_source, damage, amount, each);
+			Strike(a_target, each, amount);
+		}
 	}
 
 	const char* Mod::Avoids()
