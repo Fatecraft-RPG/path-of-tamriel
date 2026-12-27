@@ -125,7 +125,13 @@ namespace pot::game
 
 	SelfTest::Task SelfTest::Press(RE::INPUT_DEVICE a_device, std::uint32_t a_code, float a_seconds)
 	{
-		const RE::BSFixedString name{ std::string(RE::ControlMap::GetSingleton()->GetUserEventName(a_code, a_device)).c_str() };
+		// What a button does depends on the menus that are open: the newest one that knows the button decides.
+		auto* const controls = RE::ControlMap::GetSingleton();
+		std::string meaning;
+		const auto& contexts = controls->GetRuntimeData().contextPriorityStack;
+		for (auto i = contexts.size(); i-- > 0 && meaning.empty();)
+			meaning = controls->GetUserEventName(a_code, a_device, contexts[i]);
+		const RE::BSFixedString name{ meaning.c_str() };
 		const auto              send = [&](float a_value, float a_held) {
 			if (queued) {
 				RE::BSInputEventQueue::GetSingleton()->AddButtonEvent(a_device, static_cast<std::int32_t>(a_code), a_value, a_held, name);
@@ -653,11 +659,6 @@ namespace pot::game
 		menu(RE::MagicMenu::MENU_NAME, false);
 		co_await Wait{ 1 };
 		const auto gone = [=] { return !ui->IsMenuOpen(RE::CraftingMenu::MENU_NAME) && !player->GetOccupiedFurniture(); };
-		const auto cancel = [=] {
-			RE::BSFixedString event = RE::UserEvents::GetSingleton()->cancel;
-			if (const auto crafting = ui->GetMenu<RE::CraftingMenu>(); crafting && crafting->GetCraftingSubMenu())
-				crafting->GetCraftingSubMenu()->ProcessUserEvent(&event);
-		};
 		for (const auto& [name, id] : std::map<std::string, RE::FormID>{ { "forge", 0x0CAE0B }, { "enchanting table", 0x0BAD0D } }) {
 			const auto station = place(id, 200);
 			if (!station)
@@ -681,7 +682,6 @@ namespace pot::game
 					{ "moving", [&] { Press(RE::INPUT_DEVICE::kKeyboard, RE::ControlMap::GetSingleton()->GetMappedKey(RE::UserEvents::GetSingleton()->forward, RE::INPUT_DEVICE::kKeyboard), 0.5f); } },
 					{ "activating", [&] { Press(RE::INPUT_DEVICE::kKeyboard, RE::ControlMap::GetSingleton()->GetMappedKey(RE::UserEvents::GetSingleton()->activate, RE::INPUT_DEVICE::kKeyboard)); } },
 					{ "a get-up package", [&] { player->InitiateGetUpPackage(); } },
-					{ "leaving Skyrim's own menu", [&] { m._vanillaNext = true; menu(RE::CraftingMenu::MENU_NAME, true); m.After(1.5f, cancel); } },
 					{ "stopping at once", [&] { player->StopInteractingQuick(true); } },
 				};
 				for (const auto& [way, act] : ways) {
@@ -702,8 +702,13 @@ namespace pot::game
 			Shot(name == "forge" ? "forge-skyrim" : "enchanting-skyrim");
 			Check(std::format("the {} can open Skyrim's crafting menu", name), theirs && ui->IsMenuOpen(RE::CraftingMenu::MENU_NAME) && !m.Focused());
 			co_await Wait{ 1 };
-			cancel();
-			Check(std::format("the player leaves Skyrim's crafting menu at the {}", name), co_await Until{ gone, 8 });
+			Press(RE::INPUT_DEVICE::kKeyboard, 15);  // Tab
+			left = co_await Until{ gone, 8 };
+			Check(std::format("the player leaves Skyrim's crafting menu at the {} with Tab", name), left, std::format("menu {}, seated {}", ui->IsMenuOpen(RE::CraftingMenu::MENU_NAME), static_cast<bool>(player->GetOccupiedFurniture())));
+			if (!left) {
+				RE::CraftingMenu::QuitMenu();
+				Note(std::format("quitting it by hand {}", co_await Until{ gone, 8 } ? "works" : "doesn't work"));
+			}
 			co_await Wait{ 1 };
 			station->Disable();
 		}

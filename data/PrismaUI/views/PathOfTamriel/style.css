@@ -12,7 +12,7 @@
 html { font-size: calc(min(100vw / 120, 100vh / 67.5) * var(--scale, 1)); height: 100%; }
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
-body { margin: 0; height: 100%; overflow: hidden; color: var(--ink); font: 400 1.1rem/1.35 'Alegreya Sans', 'Trebuchet MS', sans-serif; background: transparent; user-select: none; -webkit-user-select: none; }
+body { margin: 0; height: 100%; overflow: hidden; color: var(--ink); font: 400 1.1rem/1.35 'Alegreya Sans', 'Trebuchet MS', sans-serif; background: transparent; word-spacing: .12em; user-select: none; -webkit-user-select: none; }
 h2, h3, nav, .title { font-family: Metamorphous, Georgia, serif; font-weight: 400; }
 h2 { font-size: 1.35rem; margin: 0; } h3 { font-size: 1.15rem; margin: 0; } h4 { font-size: 1rem; margin: 1rem 0 .35rem; color: var(--dim); font-weight: 700; }
 p { margin: 0; } small { font-size: .95rem; color: var(--dim); } hr { border: 0; border-top: 1px solid var(--line); margin: .6rem 0; }
@@ -20,7 +20,7 @@ p { margin: 0; } small { font-size: .95rem; color: var(--dim); } hr { border: 0;
 .icon .f { fill: currentColor; fill-opacity: .28; stroke: none; }
 
 /* Controls */
-button, input { font: inherit; color: inherit; }
+button, input { font: inherit; color: inherit; word-spacing: inherit; }
 button { background: var(--slab2); border: 1px solid var(--line); padding: .45rem .9rem; border-radius: 2px; cursor: pointer; text-align: inherit; display: inline-flex; align-items: center; gap: .5rem; }
 button:hover { border-color: var(--dim); background: #323c42; } button:focus-visible, input:focus-visible { outline: 2px solid var(--divine); outline-offset: 1px; }
 button:disabled { opacity: .5; cursor: default; } button.on { border-color: var(--divine); background: #2b423c; }
