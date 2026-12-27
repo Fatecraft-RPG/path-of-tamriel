@@ -218,16 +218,13 @@ namespace pot
 						continue;
 					}
 					for (const auto& [id, change] : changes.items()) {
-						const auto it = std::find_if(out.begin(), out.end(), [&](const Json& e) { return e["id"] == id; });
-						if (it != out.end()) {
+						auto it = std::find_if(out.begin(), out.end(), [&id = id](const Json& e) { return e["id"] == id; });
+						if (it == out.end())
+							it = out.insert(out.end(), change);
+						else
 							it->merge_patch(change);
-						} else {
-							Json entry = change;
-							entry["id"] = id;
-							out.push_back(std::move(entry));
-						}
 						// The id is what saves refer to, so a change can never rename it.
-						if (it != out.end())
+						if (it->is_object())
 							(*it)["id"] = id;
 					}
 				}

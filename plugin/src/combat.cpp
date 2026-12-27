@@ -126,8 +126,10 @@ namespace pot::game
 	{
 		const auto it = _hitSpells.find(a_element);
 		auto*      caster = RE::PlayerCharacter::GetSingleton()->GetMagicCaster(RE::MagicSystem::CastingSource::kInstant);
-		if (a_damage >= 0.5 && caster && it != _hitSpells.end() && it->second)
-			caster->CastSpellImmediate(it->second, false, a_target, 1.0f, false, static_cast<float>(a_damage), RE::PlayerCharacter::GetSingleton());
+		if (a_damage < 0.5 || !caster || it == _hitSpells.end() || !it->second || it->second->effects.empty())
+			return;
+		it->second->effects[0]->effectItem.magnitude = static_cast<float>(a_damage);
+		caster->CastSpellImmediate(it->second, false, a_target, 1.0f, false, 0.0f, RE::PlayerCharacter::GetSingleton());
 	}
 
 	void Mod::Hit(RE::Actor* a_target, RE::FormID a_source)
