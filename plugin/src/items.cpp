@@ -47,8 +47,10 @@ namespace pot::game
 			if (const auto it = _links.find({ id->baseID, id->uniqueID }); it != _links.end() && known(it->second) && !a_seen.contains(it->second))
 				found = it->second;
 		if (const auto* text = a_list->GetByType<RE::ExtraTextDisplayData>(); !found && text && text->IsPlayerSet()) {
+			// Skyrim adds its own word for how well an item is tempered, such as "(Fine)".
+			const auto name = std::string_view(text->displayName).substr(0, text->customNameLength);
 			for (const auto& [uid, item] : state.items) {
-				if (!a_seen.contains(uid) && FormOf(item) == a_object && DisplayName(item, _engine->GetContent()) == text->displayName.c_str()) {
+				if (!a_seen.contains(uid) && FormOf(item) == a_object && DisplayName(item, _engine->GetContent()) == name) {
 					found = uid;
 					break;
 				}
