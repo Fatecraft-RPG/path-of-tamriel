@@ -132,13 +132,22 @@ namespace pot::game
 		caster->CastSpellImmediate(it->second, false, a_target, 1.0f, false, 0.0f, RE::PlayerCharacter::GetSingleton());
 	}
 
-	void Mod::Hit(RE::Actor* a_target, RE::FormID a_source)
+	void Mod::Hit(RE::Actor* a_target, RE::FormID a_source, std::uint64_t a_kind)
 	{
 		if (!_ready || !a_target)
 			return;
 		for (const auto& [element, spell] : _hitSpells)
 			if (spell && spell->GetFormID() == a_source)
 				return;  // our own added damage
+
+		// As many real hits as the kind of report that came most often. Several projectiles can land at the same moment.
+		std::erase_if(_reports, [&](const auto& a_entry) { return _clock > a_entry.second.start + 0.15f; });
+		auto& reports = _reports.try_emplace({ a_target->GetFormID(), a_source }, Reports{ .start = _clock }).first->second;
+		const int same = ++reports.kinds[a_kind];
+		logs::debug("report {} of kind {:X}: {:08X} was hit with {:08X}", same, a_kind, a_target->GetFormID(), a_source);
+		if (same <= reports.counted)
+			return;
+		reports.counted = same;
 
 		const ResolvedSkill* r = nullptr;
 		double               damage = 0;
@@ -157,13 +166,21 @@ namespace pot::game
 			const auto* hit = process && process->middleHigh ? process->middleHigh->lastHitData : nullptr;
 			if (!hit || hit->aggressor.get().get() != RE::PlayerCharacter::GetSingleton())
 				return;
-			damage = hit->totalDamage;
-			const auto slot = _slots.find(hit->flags.any(RE::HitData::Flag::kLeftHand) ? "off" : "main");
+			const bool left = hit->flags.any(RE::HitData::Flag::kLeftHand);
+			logs::debug("weapon damage: total {:.1f}, physical {:.1f}, resisted {:.1f}, flags {:X}", hit->totalDamage, hit->physicalDamage, hit->resistedPhysicalDamage, hit->flags.underlying());
+			// Skyrim may have used the numbers up by now. What the weapon says it does is close enough then.
+			damage = hit->totalDamage > 0 ? hit->totalDamage : hit->physicalDamage - hit->resistedPhysicalDamage;
+			if (auto* player = RE::PlayerCharacter::GetSingleton(); damage <= 0)
+				if (auto* weapon = player->GetEquippedEntryData(left))
+					damage = player->GetDamage(weapon);
+			const auto slot = _slots.find(left ? "off" : "main");
 			if (slot != _slots.end() && slot->second.skill && IsPlain(slot->second))
 				r = &slot->second;
 		} else {
 			return;
 		}
+
+		reports.damage = damage;
 
 		// What the gear adds to every hit.
 		const auto total = [&](const std::string& a_stat) {

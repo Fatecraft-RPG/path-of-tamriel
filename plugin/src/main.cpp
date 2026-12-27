@@ -35,9 +35,6 @@ namespace pot::game
 			Work _work;
 		};
 
-		/// Events can come from other threads, so the work is handed to the main one.
-		void Later(std::function<void()> a_work) { SKSE::GetTaskInterface()->AddTask(std::move(a_work)); }
-
 		struct PlayerUpdate
 		{
 			static void Thunk(RE::PlayerCharacter* a_this, float a_delta)
@@ -70,7 +67,11 @@ namespace pot::game
 		{
 			static void Thunk(Handler* a_this, RE::ButtonEvent* a_event, RE::PlayerControlsData* a_data)
 			{
-				if (!a_event || !(Mod::Self().*Takes)(a_event))
+				const auto taken = [&] {
+					const auto lock = Mod::Self().Lock();
+					return a_event && (Mod::Self().*Takes)(a_event);
+				};
+				if (!taken())
 					func(a_this, a_event, a_data);
 			}
 			static inline REL::Relocation<decltype(Thunk)> func;
@@ -98,6 +99,14 @@ namespace pot::game
 	{
 		static Mod mod;
 		return mod;
+	}
+
+	void Mod::Later(std::function<void()> a_work)
+	{
+		SKSE::GetTaskInterface()->AddTask([work = std::move(a_work)] {
+			const auto lock = Self().Lock();
+			work();
+		});
 	}
 
 	RE::ActorValue ActorValueFrom(std::string_view a_name)
@@ -186,7 +195,7 @@ namespace pot::game
 		});
 		Sink<RE::TESHitEvent>::Add(events, [this](const auto& e) {
 			if (e.cause && e.target && e.cause->IsPlayerRef() && !e.target->IsPlayerRef())
-				Later([this, target = e.target, source = e.source] { Hit(target->template As<RE::Actor>(), source); });
+				Later([this, target = e.target, source = e.source, kind = std::uint64_t{ e.projectile } << 8 | e.flags.underlying()] { Hit(target->template As<RE::Actor>(), source, kind); });
 		});
 		Sink<RE::TESResetEvent>::Add(events, [this](const auto& e) {
 			if (e.object)
@@ -205,8 +214,10 @@ namespace pot::game
 					code += SKSE::InputMap::kMacro_MouseButtonOffset;
 				else if (button->GetDevice() == RE::INPUT_DEVICE::kGamepad)
 					code = SKSE::InputMap::GamepadMaskToKeycode(code);
-				if (button->IsDown() || button->IsUp())
+				if (button->IsDown() || button->IsUp()) {
+					const auto lock = Lock();
 					Key(code, button->IsDown());
+				}
 			}
 		});
 	}
@@ -240,9 +251,16 @@ namespace pot::game
 
 	void Mod::Tick(float a_seconds)
 	{
+		// Waiting here could hold up the whole frame, so this just catches up in the next one.
+		const std::unique_lock lock(_lock, std::try_to_lock);
+		if (!lock) {
+			++_skipped;
+			_missed.store(_missed.load() + a_seconds);
+			return;
+		}
 		if (!_ready)
 			return;
-		_clock += a_seconds;
+		_clock += a_seconds + _missed.exchange(0);
 		// Work may start new timers, so take the due ones out first.
 		std::vector<std::function<void()>> due;
 		std::erase_if(_timers, [&](auto& a_timer) {
@@ -325,6 +343,7 @@ namespace pot::game
 		_slots.clear();
 		_cooldowns.clear();
 		_casts.clear();
+		_reports.clear();
 		_lootLines.clear();
 		_lootShown = false;
 		_nextCast = _nextLook = _swapUntil = _clock = 0;
@@ -348,12 +367,22 @@ SKSE_PLUGIN_LOAD(const SKSE::LoadInterface* a_skse)
 
 	auto* save = SKSE::GetSerializationInterface();
 	save->SetUniqueID(pot::game::kSaveId);
-	save->SetSaveCallback([](SKSE::SerializationInterface* a_file) { pot::game::Mod::Self().Save(a_file); });
-	save->SetLoadCallback([](SKSE::SerializationInterface* a_file) { pot::game::Mod::Self().Load(a_file); });
-	save->SetRevertCallback([](SKSE::SerializationInterface*) { pot::game::Mod::Self().Revert(); });
+	save->SetSaveCallback([](SKSE::SerializationInterface* a_file) {
+		const auto lock = pot::game::Mod::Self().Lock();
+		pot::game::Mod::Self().Save(a_file);
+	});
+	save->SetLoadCallback([](SKSE::SerializationInterface* a_file) {
+		const auto lock = pot::game::Mod::Self().Lock();
+		pot::game::Mod::Self().Load(a_file);
+	});
+	save->SetRevertCallback([](SKSE::SerializationInterface*) {
+		const auto lock = pot::game::Mod::Self().Lock();
+		pot::game::Mod::Self().Revert();
+	});
 
 	return SKSE::GetMessagingInterface()->RegisterListener([](SKSE::MessagingInterface::Message* a_message) {
-		auto& mod = pot::game::Mod::Self();
+		auto&      mod = pot::game::Mod::Self();
+		const auto lock = mod.Lock();
 		switch (a_message->type) {
 		case SKSE::MessagingInterface::kDataLoaded:
 			mod.DataLoaded();

@@ -106,7 +106,7 @@ kbd { font: inherit; font-size: .9rem; color: var(--dim); border: 1px solid var(
 
 /* While playing */
 #hud { position: fixed; inset: 0; pointer-events: none; } #hud-loot { position: absolute; width: 25rem; padding: .7rem 1rem .8rem; background: rgba(18, 22, 24, .86); border-top: .2rem solid var(--divine); } #hud-loot h3 { margin-bottom: .3rem; } #hud-loot > small { display: block; margin-top: .25rem; } #hud-loot .loot-line { display: flex; align-items: center; }
-#hud-skills { position: absolute; bottom: 2.4rem; left: 50%; transform: translateX(-50%); display: flex; gap: .5rem; align-items: flex-end; } #hud-skills.faded { opacity: 0; } html:not(.still) #hud-skills { transition: opacity .4s; }
+#hud-skills { position: absolute; transform: translateX(-50%); display: flex; gap: .5rem; align-items: flex-end; } #hud-skills.faded { opacity: 0; } html:not(.still) #hud-skills { transition: opacity .4s; }
 .hud-skill { width: 4.2rem; height: 4.2rem; background: rgba(18, 22, 24, .86); border: 2px solid currentColor; display: grid; place-items: center; position: relative; } .hud-skill.empty { color: var(--line); } .hud-skill > .icon { width: 2.8rem; height: 2.8rem; } .hud-skill small { position: absolute; bottom: -1.5rem; display: flex; justify-content: center; white-space: nowrap; font-size: .9rem; color: var(--ink); } .hud-skill.waiting > .icon { opacity: .25; } .hud-skill .left { position: absolute; font-size: 1.6rem; color: var(--ink); } .hud-skill.problem { border-color: var(--bad); } .which { padding-left: .3rem; color: var(--ink); }
 #hud-notes { position: absolute; left: 2rem; bottom: 9rem; display: grid; gap: .2rem; } .hud-note { background: rgba(18, 22, 24, .8); padding: .2rem .8rem; justify-self: start; }
 

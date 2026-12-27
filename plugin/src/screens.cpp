@@ -48,7 +48,7 @@ namespace pot::game
 					logs::warn("screens: {}", a_text ? a_text : "");
 			});
 		_prisma->RegisterJSListener(_view, "potSend", [](const char* a_text) {
-			SKSE::GetTaskInterface()->AddTask([text = std::string(a_text ? a_text : "")] { Self().Received(text); });
+			Later([text = std::string(a_text ? a_text : "")] { Self().Received(text); });
 		});
 	}
 
@@ -125,7 +125,7 @@ namespace pot::game
 		_capturing = false;
 		if (_prisma && _prisma->HasFocus(_view))
 			_prisma->Unfocus(_view);
-		SKSE::GetTaskInterface()->AddTask([this] {
+		Later([this] {
 			SyncSoon();
 			MenuChanged({}, false);
 		});

@@ -84,6 +84,15 @@ namespace pot::game
 
 		float Now(RE::Actor* a_actor, RE::ActorValue a_value) { return a_actor->AsActorValueOwner()->GetActorValue(a_value); }
 
+		/// The part of the player's damage that this difficulty lets through.
+		float Difficulty()
+		{
+			constexpr std::array kNames{ "VE", "E", "N", "H", "VH", "L" };
+			const auto           level = static_cast<std::size_t>(std::clamp(RE::PlayerCharacter::GetSingleton()->GetGameStatsData().difficulty, 0, 5));
+			const auto*          setting = RE::GameSettingCollection::GetSingleton()->GetSetting(std::format("fDiffMultHPByPC{}", kNames[level]).c_str());
+			return setting ? setting->GetFloat() : 1.0f;
+		}
+
 		std::string Numbers(double a_before, double a_after) { return std::format("{:.1f} -> {:.1f}", a_before, a_after); }
 	}
 
@@ -357,7 +366,21 @@ namespace pot::game
 
 		// ---- Skills and hits --------------------------------------------------------------------
 		Console("tcai");  // nobody fights back. Their AI has to stay on, because magic does nothing to an actor without it.
-		const auto fight = [&](float a_distance) { return place(0x03DE8A, a_distance); };
+		const float share = Difficulty();
+		Note(std::format("at this difficulty the player does {:.0f}% damage", share * 100));
+		const auto fight = [&](float a_distance) {
+			auto ref = place(0x03DE8A, a_distance);
+			if (auto* actor = ref ? ref->As<RE::Actor>() : nullptr) {
+				// Enough health for any test, and none of it coming back.
+				actor->AsActorValueOwner()->SetBaseActorValue(AV::kHealth, 500);
+				actor->AsActorValueOwner()->SetBaseActorValue(AV::kHealRate, 0);
+			}
+			return ref;
+		};
+		const auto reports = [&](RE::TESObjectREFR* a_target, RE::FormID a_source) {
+			const auto it = m._reports.find({ a_target->GetFormID(), a_source });
+			return it == m._reports.end() ? Mod::Reports{} : it->second;
+		};
 		const auto blade = make(kSword, Rarity::Magic, { { "ember", 5, 20 } });
 		state.skills["firebolt"] = 1;
 		co_await Wait{ 1 };
@@ -375,11 +398,11 @@ namespace pot::game
 			auto* const actor = target->As<RE::Actor>();
 			for (const auto element : Forms::kElements) {
 				const auto  resist = element == "fire" ? AV::kResistFire : element == "frost" ? AV::kResistFrost : element == "shock" ? AV::kResistShock : AV::kPoisonResist;
-				const float expected = element == "physical" ? 4.0f : 4 * (1 - Now(actor, resist) / 100);
+				const float expected = 4 * share * (element == "physical" ? 1 : 1 - Now(actor, resist) / 100);
 				const float before = Now(actor, AV::kHealth);
 				m.Strike(actor, element, 4);
 				co_await Wait{ 0.5f };
-				Check(std::format("4 added {} damage does {:.1f} after resistance", element, expected), std::abs(before - Now(actor, AV::kHealth) - expected) < 0.3f, Numbers(before, Now(actor, AV::kHealth)));
+				Check(std::format("4 added {} damage does {:.1f} after resistance and difficulty", element, expected), std::abs(before - Now(actor, AV::kHealth) - expected) < 0.3f, Numbers(before, Now(actor, AV::kHealth)));
 			}
 			target->Disable();
 		}
@@ -391,7 +414,21 @@ namespace pot::game
 			co_await Wait{ 0.4f };
 			Shot("sword");
 			co_await Wait{ 2.5f };
-			Check("a sword hit lands with its fire damage", before - Now(actor, AV::kHealth) >= 20, Numbers(before, Now(actor, AV::kHealth)));
+			// The iron sword does about 7 and its modifier 20 more.
+			const float dealt = before - Now(actor, AV::kHealth);
+			const auto  report = reports(target.get(), 0x012EB7);
+			Check("a sword hit lands with its fire damage once", dealt > 21 * share && dealt < 32 * share, Numbers(before, Now(actor, AV::kHealth)));
+			Check("the mod knows what the sword did", report.counted == 1 && report.damage > 3 && report.damage < 15, std::format("{} hits, {:.1f} damage", report.counted, report.damage));
+
+			// A support on the plain attack: 25% of its damage again as fire.
+			auto& item = state.items.at(blade);
+			item.sockets.resize(2);
+			state.supports["forge-heart"] = 5;
+			refusal = m._engine->GetLoadouts().SetSupport(state.active, "main", 0, "forge-heart");
+			m.RefreshSkills();
+			Check("a support fits the plain attack", refusal.empty() && m._slots.contains("main") && m._slots.at("main").stats.contains("fireShare"), refusal);
+			player->NotifyAnimationGraph("attackStart");
+			co_await Wait{ 2.5f };
 			target->Disable();
 		}
 		refusal = m._engine->GetLoadouts().SetSkill(state.active, "main", "firebolt");
@@ -405,7 +442,28 @@ namespace pot::game
 			Shot("cast");
 			co_await Wait{ 2.5f };
 			Check("casting a skill costs magicka", refusal.empty() && fired && left < magicka, refusal.empty() ? Numbers(magicka, left) : refusal);
-			Check("the skill hits its target", before - Now(actor, AV::kHealth) >= 10, Numbers(before, Now(actor, AV::kHealth)));
+			// 25 from the skill, 20 from the sword, 6 from the support, and a little burning.
+			const float dealt = before - Now(actor, AV::kHealth);
+			const auto  spell = m._spells.at("firebolt")->GetFormID();
+			Check("the skill hits its target once", dealt > 46 * share && dealt < 58 * share, Numbers(before, Now(actor, AV::kHealth)));
+
+			state.supports["twin-paths"] = 3;
+			refusal = m._engine->GetLoadouts().SetSupport(state.active, "main", 1, "twin-paths");
+			m.RefreshSkills();
+			auto close = player->GetPosition();
+			close.x += std::sin(player->GetAngleZ()) * 90;
+			close.y += std::cos(player->GetAngleZ()) * 90;
+			target->SetPosition(close);
+			co_await Wait{ 1 };
+			m.Fire("main", true);
+			co_await Wait{ 0.12f };
+			Shot("three");
+			Check("three projectiles are three hits at most", refusal.empty() && reports(target.get(), spell).counted <= 3, refusal.empty() ? std::format("{} hits", reports(target.get(), spell).counted) : refusal);
+			player->AsActorValueOwner()->DamageActorValue(AV::kHealth, 40);
+			player->AsActorValueOwner()->DamageActorValue(AV::kStamina, 40);
+			co_await Wait{ 1.5f };
+			Shot("hud");
+			co_await Wait{ 1 };
 			target->Disable();
 		}
 		const auto bow = make("Skyrim.esm|0x013985", Rarity::Normal);
@@ -440,7 +498,16 @@ namespace pot::game
 
 		// ---- Saving -----------------------------------------------------------------------------
 		constexpr auto kSave = "PathOfTamrielSelfTest";
-		const Json     items = m._engine->SaveGame()["items"];
+		// What lies in containers that are gone by then is forgotten on purpose, so only the player's own things count.
+		const auto mine = [&] {
+			std::string text;
+			for (const auto& item : m._engine->SaveGame()["items"])
+				if (m._carried.contains(item.value("uid", Uid{ 0 })))
+					text += item.dump() + "\n";
+			return text;
+		};
+		const auto     items = mine();
+		const auto     carried = m._carried.size();
 		const float    worn = Most(player, AV::kHealth);
 		RE::BGSSaveLoadManager::GetSingleton()->Save(kSave);
 		co_await Wait{ 5 };
@@ -452,7 +519,7 @@ namespace pot::game
 		co_await Wait{ 4 };
 		Check("the save loads", back);
 		if (back) {
-			Check("the items are the same after loading", m._engine->SaveGame()["items"] == items, std::format("{} before, {} after", items.size(), state.items.size()));
+			Check("the items are the same after loading", !items.empty() && mine() == items, std::format("{} before, {} after", carried, m._carried.size()));
 			Check("the skills are back after loading", state.skills.contains("firebolt"));
 			const auto held = m.Find(a);
 			Check("the crafted sword is still that sword", held && held->list && held->object == m.FormOf(state.items.at(a)));
@@ -462,6 +529,7 @@ namespace pot::game
 		const auto start = std::chrono::steady_clock::now();
 		m.Sync();
 		Note(std::format("one inventory check takes {:.2f} ms", std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count()));
+		Note(std::format("{} frames found the mod busy on another thread", m._skipped.load()));
 		logs::info("SELFTEST DONE {} passed, {} failed", passed, failed);
 		co_await Wait{ 1 };
 		RE::Main::GetSingleton()->GetRuntimeData().quitGame = true;

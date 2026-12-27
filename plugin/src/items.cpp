@@ -322,7 +322,7 @@ namespace pot::game
 		if (_syncQueued)
 			return;
 		_syncQueued = true;
-		SKSE::GetTaskInterface()->AddTask([this] {
+		Later([this] {
 			_syncQueued = false;
 			Sync();
 			ShowLoot();

@@ -18,6 +18,8 @@ function hudSkills() {
 	const box = $('#hud-skills'), s = Hud.skills;
 	box.hidden = !s || setting('hud.skills') === false || !s.slots.some(x => x.skill);
 	if (box.hidden) return;
+	box.style.left = (setting('hud.skillsX') ?? 83) + '%';
+	box.style.bottom = (setting('hud.skillsY') ?? 13) + '%';
 	box.classList.toggle('faded', setting('hud.skillsFade') !== false && !s.combat);
 	const labels = { main: icon('sword'), off: icon('shield'), power: keyName(setting('keys.powerSkill')), middle: keyName(setting('keys.middleSkill')) };
 	box.replaceChildren();

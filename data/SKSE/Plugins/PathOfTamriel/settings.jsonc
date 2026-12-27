@@ -37,7 +37,9 @@
 				{ "id": "hud.lootY", "type": "number", "label": "Quick loot position, down", "default": 38, "min": 0, "max": 95, "step": 1, "help": "Percent from the top." },
 				{ "id": "hud.pickups", "type": "toggle", "label": "Show pickup messages", "default": true, "help": "Notes at the side of the screen when materials go to your stash." },
 				{ "id": "hud.skills", "type": "toggle", "label": "Skill display", "default": true, "help": "Shows the four skills and their cooldowns." },
-				{ "id": "hud.skillsFade", "type": "toggle", "label": "Fade it out of combat", "default": true, "help": "" }
+				{ "id": "hud.skillsFade", "type": "toggle", "label": "Fade it out of combat", "default": true, "help": "" },
+				{ "id": "hud.skillsX", "type": "number", "label": "Skill display position, sideways", "default": 83, "min": 5, "max": 95, "step": 1, "help": "Percent from the left, to its middle." },
+				{ "id": "hud.skillsY", "type": "number", "label": "Skill display position, up", "default": 13, "min": 2, "max": 90, "step": 1, "help": "Percent from the bottom. Skyrim's own bars are at about 6." }
 			]
 		},
 		{

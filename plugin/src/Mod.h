@@ -37,11 +37,16 @@ namespace pot::game
 		int                 count{ 1 };
 	};
 
-	/// Connects the rules engine to Skyrim. Everything here runs on the game's main thread.
+	/// Connects the rules engine to Skyrim.
 	class Mod
 	{
 	public:
 		static Mod& Self();
+
+		/// Skyrim runs its events and SKSE's tasks on several threads. Everything that touches the mod holds this lock.
+		[[nodiscard]] std::unique_lock<std::recursive_mutex> Lock() const { return std::unique_lock(_lock); }
+		/// Hands work to SKSE's task queue, because events come at moments when the game can't be changed.
+		static void Later(std::function<void()> a_work);
 
 		// main.cpp
 		void DataLoaded();
@@ -73,7 +78,9 @@ namespace pot::game
 		void TakeAll();
 
 		// combat.cpp
-		void                      Hit(RE::Actor* a_target, RE::FormID a_source);
+		/// Skyrim reports one hit several times: once for the projectile and once for the spell, for example. a_kind
+		/// tells those reports apart.
+		void                      Hit(RE::Actor* a_target, RE::FormID a_source, std::uint64_t a_kind);
 		[[nodiscard]] const char* Avoids();  // whether the player blocks or evades this blow, and what to call it
 		/// Whether the mod handles this button instead of Skyrim.
 		bool AttackButton(const RE::ButtonEvent* a_event);
@@ -142,6 +149,9 @@ namespace pot::game
 		[[nodiscard]] bool InGameplay() const;
 		[[nodiscard]] bool Focused() const;
 
+		mutable std::recursive_mutex _lock;
+		std::atomic<std::uint32_t>   _skipped{ 0 };  // frames that found the lock taken
+		std::atomic<float>           _missed{ 0 };   // and the time they took
 		std::unique_ptr<Engine> _engine;
 		bool                    _ready{ false };  // a game is loaded
 		float                   _clock{ 0 };
@@ -174,6 +184,15 @@ namespace pot::game
 		std::map<std::string, float>                      _cooldowns;  // skill id → when it is ready
 		std::map<std::string, ResolvedSkill>              _casts;      // skill id → how it was last cast
 		float                                             _nextCast{ 0 }, _nextLook{ 0 };
+		/// The reports of the last moments, by target and source.
+		struct Reports
+		{
+			float                        start{ 0 };
+			int                          counted{ 0 };
+			std::map<std::uint64_t, int> kinds;
+			double                       damage{ 0 };
+		};
+		std::map<std::pair<RE::FormID, RE::FormID>, Reports> _reports;
 
 		PRISMA_UI_API::IVPrismaUI1* _prisma{ nullptr };
 		PrismaView                  _view{ 0 };
