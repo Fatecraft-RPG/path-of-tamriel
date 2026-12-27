@@ -1,0 +1,19 @@
+// A loot filter. Rules are checked from top to bottom and the first match decides, so put special cases first.
+// To share a filter, send this file. To use one, put it in PathOfTamriel/user/filters and choose it in the game.
+{
+	"name": "Standard",
+	"help": "Shows nearly everything, and makes the good things stand out.",
+	"rules": [
+		{ "name": "Uniques", "when": { "category": ["gear"], "rarity": ["unique"] }, "style": { "color": "#d98a3d", "size": "large", "particle": "beam", "sound": "horn" } },
+		{ "name": "Top modifiers", "when": { "category": ["gear"], "modifierTierOrBetter": 1 }, "style": { "color": "#ffdf6b", "size": "large", "particle": "beam", "sound": "bell" } },
+		{ "name": "Rare gear", "when": { "category": ["gear"], "rarity": ["rare"] }, "style": { "color": "#e8c84f", "size": "normal", "particle": "glow", "sound": "chime" } },
+		{ "name": "Rare currencies", "when": { "category": ["currency"], "id": ["blessing", "rest", "bond", "hunger", "luck", "brand"] }, "style": { "color": "#f1e3b0", "size": "large", "particle": "sparks", "sound": "bell" } },
+		{ "name": "Currency", "when": { "category": ["currency"] }, "style": { "color": "#d9c79a", "size": "normal", "particle": "sparks", "sound": "none" } },
+		{ "name": "Augments and tomes", "when": { "category": ["augment", "tome"] }, "style": { "color": "#7fc4b8", "size": "normal", "particle": "glow", "sound": "none" } },
+		{ "name": "Fragments and soul gems", "when": { "category": ["shard", "soulgem"] }, "style": { "color": "#b9a0dc", "size": "normal", "particle": "glow", "sound": "none" } },
+		{ "name": "Outgrown plain gear", "action": "hide", "when": { "category": ["gear"], "rarity": ["normal"], "tiersBelowYours": 2 } },
+		{ "name": "Magic gear", "when": { "category": ["gear"], "rarity": ["magic"] }, "style": { "color": "#7ea6e0", "size": "normal", "particle": "none", "sound": "none" } },
+		{ "name": "Scrap", "when": { "category": ["scrap"] }, "style": { "color": "#9b958a", "size": "small", "particle": "none", "sound": "none" } }
+	],
+	"default": { "action": "show", "style": { "color": "#d8d4cb", "size": "normal", "particle": "none", "sound": "none" } }
+}

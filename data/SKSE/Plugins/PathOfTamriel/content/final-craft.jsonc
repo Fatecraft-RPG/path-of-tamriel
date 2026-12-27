@@ -1,0 +1,14 @@
+// What the final craft can do. "weight" is how likely each one is compared with the others.
+// Effects: nothing, empower and weaken (values up or down by "amount" percent), extra-modifier, extra-socket,
+// scramble (every modifier rerolled) and wither (loses "amount" modifiers).
+{
+	"outcomes": [
+		{ "id": "unmoved",   "name": "Unmoved",   "effect": "nothing",        "weight": 30, "amount": 0,  "uniques": true,  "description": "Nothing changes." },
+		{ "id": "risen",   "name": "Risen",     "effect": "empower",        "weight": 14, "amount": 25, "uniques": true,  "description": "Every value rises by a quarter." },
+		{ "id": "overfilled",  "name": "Overfilled", "effect": "extra-modifier", "weight": 10, "amount": 1,  "uniques": false, "description": "Gains one modifier beyond the usual limit." },
+		{ "id": "opened",    "name": "Opened",    "effect": "extra-socket",   "weight": 12, "amount": 1,  "uniques": true,  "description": "Gains one socket beyond the usual limit." },
+		{ "id": "remade",    "name": "Remade",    "effect": "scramble",       "weight": 14, "amount": 0,  "uniques": false, "description": "Every modifier is rerolled." },
+		{ "id": "withered",  "name": "Withered",  "effect": "wither",         "weight": 10, "amount": 1,  "uniques": false, "description": "Loses one modifier." },
+		{ "id": "diminished", "name": "Diminished", "effect": "weaken",       "weight": 10, "amount": 25, "uniques": true,  "description": "Every value falls by a quarter." }
+	]
+}

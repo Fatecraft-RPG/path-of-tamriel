@@ -1,0 +1,13 @@
+// What drops from where. "chance" is the percent chance to drop anything at all, then between rollsMin and rollsMax
+// pieces drop. "weights" says how common each kind is. The plugin picks a source by enemy or container type.
+{
+	"sources": [
+		{ "id": "enemy",      "name": "Enemy",               "chance": 75, "rollsMin": 1, "rollsMax": 3, "rarityBonus": 0,   "weights": { "gear": 40, "currency": 24, "shard": 9, "scrap": 10, "tome": 4, "soulgem": 5, "augment": 3, "gold": 14 } },
+		{ "id": "creature",   "name": "Animal",              "chance": 25, "rollsMin": 1, "rollsMax": 1, "rarityBonus": 0,   "weights": { "currency": 45, "shard": 20, "scrap": 20, "soulgem": 10, "augment": 5 } },
+		{ "id": "leader",     "name": "Leader or boss",      "chance": 100, "rollsMin": 5, "rollsMax": 8, "rarityBonus": 150, "weights": { "gear": 48, "currency": 24, "shard": 9, "scrap": 2, "tome": 7, "soulgem": 6, "augment": 4 } },
+		{ "id": "dragon",     "name": "Dragon",              "chance": 100, "rollsMin": 8, "rollsMax": 12, "rarityBonus": 250, "weights": { "gear": 46, "currency": 26, "shard": 10, "tome": 7, "soulgem": 6, "augment": 5 } },
+		{ "id": "container",  "name": "Barrel or sack",      "chance": 22, "rollsMin": 1, "rollsMax": 1, "rarityBonus": 0,   "weights": { "gear": 10, "currency": 25, "shard": 5, "scrap": 25, "gold": 35 } },
+		{ "id": "chest",      "name": "Chest",               "chance": 100, "rollsMin": 2, "rollsMax": 4, "rarityBonus": 40,  "weights": { "gear": 42, "currency": 24, "shard": 8, "scrap": 6, "tome": 6, "soulgem": 5, "augment": 4, "gold": 12 } },
+		{ "id": "boss-chest", "name": "Chest at a dungeon's end", "chance": 100, "rollsMin": 6, "rollsMax": 9, "rarityBonus": 200, "weights": { "gear": 46, "currency": 25, "shard": 9, "tome": 8, "soulgem": 6, "augment": 6 } }
+	]
+}

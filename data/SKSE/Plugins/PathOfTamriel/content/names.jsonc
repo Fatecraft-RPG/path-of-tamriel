@@ -1,0 +1,25 @@
+// Word lists for Rare items: one word from "first", then one from the list for its class, its group, or "any".
+{
+	"first": ["Ash", "Barrow", "Bitter", "Bleak", "Blood", "Bone", "Bramble", "Cairn", "Cinder", "Crow", "Dread", "Dusk", "Ember", "Fell", "Frost", "Gale", "Ghost", "Glacier", "Grave", "Grim", "Hoar", "Hollow", "Honour", "Iron", "Kin", "Mist", "Moon", "Oath", "Pale", "Raven", "Rift", "Rime", "Rune", "Saga", "Sea", "Shard", "Skald", "Snow", "Sorrow", "Star", "Stone", "Storm", "Sun", "Thorn", "Thunder", "Troll", "Vale", "War", "Winter", "Wolf"],
+	"second": {
+		"sword": ["Fang", "Edge", "Song", "Tongue", "Reaver", "Cleft"],
+		"dagger": ["Whisper", "Thorn", "Needle", "Sting", "Tooth"],
+		"greatsword": ["Verdict", "Divide", "Reaver", "Lament", "Oath"],
+		"war-axe": ["Cleaver", "Hew", "Bite", "Splinter"],
+		"battleaxe": ["Feller", "Sunder", "Toll", "Harvest"],
+		"mace": ["Knell", "Crown", "Fist", "Ruin"],
+		"warhammer": ["Anvil", "Toll", "Quake", "Breaker"],
+		"bow": ["Flight", "String", "Horizon", "Hunt", "Arc"],
+		"crossbow": ["Latch", "Bolt", "Spite", "Trigger"],
+		"staff": ["Branch", "Beacon", "Spire", "Root"],
+		"offhand": ["Wall", "Vigil", "Bulwark", "Gate", "Aegis"],
+		"helmet-heavy": ["Crown", "Visor", "Brow"], "helmet-light": ["Mask", "Brow", "Gaze"], "hood": ["Veil", "Shroud", "Cowl"],
+		"body-heavy": ["Hull", "Keep", "Shell"], "body-light": ["Hide", "Coat", "Pelt"], "robe": ["Vestment", "Drape", "Shroud"],
+		"gloves-heavy": ["Grip", "Fist", "Clutch"], "gloves-light": ["Grasp", "Touch", "Wrap"], "gloves-cloth": ["Touch", "Weave", "Gesture"],
+		"boots-heavy": ["March", "Tread", "Stride"], "boots-light": ["Trail", "Step", "Stride"], "boots-cloth": ["Path", "Step", "Wander"],
+		"ring": ["Loop", "Coil", "Band", "Circle", "Eye"],
+		"amulet": ["Heart", "Pendant", "Charm", "Locket"],
+		"circlet": ["Halo", "Diadem", "Wreath"],
+		"any": ["Relic", "Keepsake", "Token"]
+	}
+}

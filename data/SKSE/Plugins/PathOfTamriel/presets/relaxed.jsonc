@@ -1,0 +1,7 @@
+{
+	"name": "Relaxed", "help": "More loot, cheaper crafting and no skill requirements.",
+	"settings": {
+		"loot.quantity": 160, "loot.rarityBonus": 60, "combine.rate": 3, "combine.skilledRate": 2, "sockets.costGrowth": 1.5,
+		"items.requirementPerTier": 0, "skills.requirementPerLevel": 0, "salvage.shardChance": 40, "reforge.scrap": 10, "temper.scrapPerStep": 1
+	}
+}

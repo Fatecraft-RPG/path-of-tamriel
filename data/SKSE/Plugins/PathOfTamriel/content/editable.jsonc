@@ -1,0 +1,38 @@
+// The tables and fields the in-game editor shows. Anything else can still be changed in user/overrides.json.
+{
+	"tables": [
+		{ "id": "currencies", "label": "Currencies", "fields": [
+			{ "id": "name", "type": "text", "label": "Name" }, { "id": "enabled", "type": "toggle", "label": "In the game", "default": true },
+			{ "id": "dropWeight", "type": "number", "label": "How common", "min": 0 }, { "id": "description", "type": "text", "label": "Text" } ] },
+		{ "id": "modifiers", "label": "Modifiers", "fields": [
+			{ "id": "name", "type": "text", "label": "Name" }, { "id": "enabled", "type": "toggle", "label": "In the game", "default": true },
+			{ "id": "weight", "type": "number", "label": "How common", "min": 0 }, { "id": "dropOnly", "type": "toggle", "label": "Drop only", "default": false },
+			{ "id": "tiers", "type": "tiers", "label": "Values by tier" } ] },
+		{ "id": "augments", "label": "Augments", "fields": [
+			{ "id": "name", "type": "text", "label": "Name" }, { "id": "enabled", "type": "toggle", "label": "In the game", "default": true },
+			{ "id": "dropWeight", "type": "number", "label": "How common", "min": 0 }, { "id": "effects", "type": "effects", "label": "Values by tier" } ] },
+		{ "id": "skills", "label": "Skills", "fields": [
+			{ "id": "name", "type": "text", "label": "Name" }, { "id": "enabled", "type": "toggle", "label": "In the game", "default": true },
+			{ "id": "damage", "type": "number", "label": "Damage at level 1", "min": 0 }, { "id": "damageGrowth", "type": "number", "label": "Damage growth per level, %", "min": 0 },
+			{ "id": "cost", "type": "number", "label": "Cost at level 1", "min": 0 }, { "id": "costGrowth", "type": "number", "label": "Cost growth per level, %", "min": 0 },
+			{ "id": "cooldown", "type": "number", "label": "Cooldown, seconds", "min": 0 }, { "id": "projectiles", "type": "number", "label": "Projectiles", "min": 0 },
+			{ "id": "form", "type": "text", "label": "Spell it casts" }, { "id": "description", "type": "text", "label": "Text" } ] },
+		{ "id": "supports", "label": "Supports", "fields": [
+			{ "id": "name", "type": "text", "label": "Name" }, { "id": "enabled", "type": "toggle", "label": "In the game", "default": true },
+			{ "id": "minGrade", "type": "number", "label": "Lowest soul gem grade", "min": 1, "max": 6 }, { "id": "effects", "type": "grades", "label": "Values by soul gem" },
+			{ "id": "description", "type": "text", "label": "Text" } ] },
+		{ "id": "outcomes", "label": "Final craft", "fields": [
+			{ "id": "name", "type": "text", "label": "Name" }, { "id": "weight", "type": "number", "label": "How likely", "min": 0 },
+			{ "id": "amount", "type": "number", "label": "Strength", "min": 0 }, { "id": "description", "type": "text", "label": "Text" } ] },
+		{ "id": "sources", "label": "Loot sources", "fields": [
+			{ "id": "chance", "type": "number", "label": "Chance to drop, %", "min": 0, "max": 100 }, { "id": "rollsMin", "type": "number", "label": "Fewest drops", "min": 0 },
+			{ "id": "rollsMax", "type": "number", "label": "Most drops", "min": 0 }, { "id": "rarityBonus", "type": "number", "label": "Extra rarity, %" },
+			{ "id": "weights", "type": "weights", "label": "How common each kind is" } ] },
+		{ "id": "classes", "label": "Item classes", "fields": [
+			{ "id": "name", "type": "text", "label": "Name" }, { "id": "dropWeight", "type": "number", "label": "How common", "min": 0 } ] },
+		{ "id": "tiers", "label": "Tiers", "fields": [
+			{ "id": "name", "type": "text", "label": "Name" }, { "id": "levelMin", "type": "number", "label": "First item level", "min": 1 }, { "id": "levelMax", "type": "number", "label": "Last item level", "min": 1 },
+			{ "id": "windowBest", "type": "number", "label": "Best modifier tier", "min": 0, "max": 9 }, { "id": "windowWorst", "type": "number", "label": "Worst modifier tier", "min": 0, "max": 9 } ] },
+		{ "id": "soulGems", "label": "Soul gems", "fields": [ { "id": "name", "type": "text", "label": "Name" }, { "id": "dropWeight", "type": "number", "label": "How common", "min": 0 } ] }
+	]
+}

@@ -1,0 +1,43 @@
+// What modifiers and augments change. "text" is the line on an item.
+// apply: actorValue adds to one of Skyrim's own values (times "scale"), onHit adds elemental damage to every hit,
+// and engine is handled by the mod itself.
+{
+	"stats": [
+		{ "id": "health",       "name": "Health",               "text": "+{0} health",                    "apply": "actorValue", "actorValue": "Health" },
+		{ "id": "magicka",      "name": "Magicka",              "text": "+{0} magicka",                   "apply": "actorValue", "actorValue": "Magicka" },
+		{ "id": "stamina",      "name": "Stamina",              "text": "+{0} stamina",                   "apply": "actorValue", "actorValue": "Stamina" },
+		{ "id": "healthRegen",  "name": "Health regeneration",  "text": "{0}% faster health regeneration",  "apply": "actorValue", "actorValue": "HealRateMult" },
+		{ "id": "magickaRegen", "name": "Magicka regeneration", "text": "{0}% faster magicka regeneration", "apply": "actorValue", "actorValue": "MagickaRateMult" },
+		{ "id": "staminaRegen", "name": "Stamina regeneration", "text": "{0}% faster stamina regeneration", "apply": "actorValue", "actorValue": "StaminaRateMult" },
+		{ "id": "armour",       "name": "Armour",               "text": "+{0} armour",                    "apply": "actorValue", "actorValue": "DamageResist" },
+		{ "id": "fireResist",   "name": "Fire resistance",      "text": "{0}% fire resistance",           "apply": "actorValue", "actorValue": "FireResist" },
+		{ "id": "frostResist",  "name": "Frost resistance",     "text": "{0}% frost resistance",          "apply": "actorValue", "actorValue": "FrostResist" },
+		{ "id": "shockResist",  "name": "Shock resistance",     "text": "{0}% shock resistance",          "apply": "actorValue", "actorValue": "ElectricResist" },
+		{ "id": "poisonResist", "name": "Poison resistance",    "text": "{0}% poison resistance",         "apply": "actorValue", "actorValue": "PoisonResist" },
+		{ "id": "magicResist",  "name": "Magic resistance",     "text": "{0}% magic resistance",          "apply": "actorValue", "actorValue": "MagicResist" },
+		{ "id": "attackDamage", "name": "Attack damage",        "text": "{0}% more attack damage",        "apply": "actorValue", "actorValue": "AttackDamageMult", "scale": 0.01 },
+		{ "id": "attackSpeed",  "name": "Attack speed",         "text": "{0}% faster attacks",            "apply": "actorValue", "actorValue": "WeaponSpeedMult", "scale": 0.01 },
+		{ "id": "critChance",   "name": "Critical chance",      "text": "+{0}% critical chance",          "apply": "actorValue", "actorValue": "CriticalChance" },
+		{ "id": "moveSpeed",    "name": "Movement speed",       "text": "{0}% faster movement",           "apply": "actorValue", "actorValue": "SpeedMult" },
+		{ "id": "blockPower",   "name": "Block strength",       "text": "{0}% stronger blocking",         "apply": "actorValue", "actorValue": "BlockPowerModifier" },
+		{ "id": "healingPower", "name": "Healing",              "text": "{0}% stronger healing spells",   "apply": "actorValue", "actorValue": "RestorationPowerModifier" },
+
+		{ "id": "physicalHit",  "name": "Added physical damage", "text": "+{0} physical damage on hit",   "apply": "onHit", "element": "physical" },
+		{ "id": "fireHit",      "name": "Added fire damage",     "text": "+{0} fire damage on hit",       "apply": "onHit", "element": "fire" },
+		{ "id": "frostHit",     "name": "Added frost damage",    "text": "+{0} frost damage on hit",      "apply": "onHit", "element": "frost" },
+		{ "id": "shockHit",     "name": "Added shock damage",    "text": "+{0} shock damage on hit",      "apply": "onHit", "element": "shock" },
+		{ "id": "poisonHit",    "name": "Added poison damage",   "text": "+{0} poison damage on hit",     "apply": "onHit", "element": "poison" },
+
+		{ "id": "healthOnHit",  "name": "Health on hit",        "text": "+{0} health on hit",             "apply": "engine" },
+		{ "id": "magickaOnHit", "name": "Magicka on hit",       "text": "+{0} magicka on hit",            "apply": "engine" },
+		{ "id": "staminaOnHit", "name": "Stamina on hit",       "text": "+{0} stamina on hit",            "apply": "engine" },
+		{ "id": "healthOnKill", "name": "Health on kill",       "text": "+{0} health on kill",            "apply": "engine" },
+		{ "id": "blockChance",  "name": "Block chance",         "text": "{0}% chance to block a hit",     "apply": "engine" },
+		{ "id": "evadeChance",  "name": "Evasion",              "text": "{0}% chance to evade a hit",     "apply": "engine" },
+		{ "id": "spellDamage",  "name": "Spell damage",         "text": "{0}% more spell skill damage",   "apply": "engine" },
+		{ "id": "castSpeed",    "name": "Cast speed",           "text": "{0}% faster casting",            "apply": "engine" },
+		{ "id": "skillCost",    "name": "Skill cost",           "text": "Skills cost {0}% less",          "apply": "engine" },
+		{ "id": "cooldownRate", "name": "Cooldown speed",       "text": "{0}% faster cooldowns",          "apply": "engine" },
+		{ "id": "lootRarity",   "name": "Loot rarity",          "text": "{0}% more Magic and Rare loot",  "apply": "engine" }
+	]
+}

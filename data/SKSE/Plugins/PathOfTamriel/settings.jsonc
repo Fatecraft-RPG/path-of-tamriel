@@ -1,0 +1,177 @@
+// Every setting, with its default, limits and help text. The Settings screen is built from this file.
+// Don't change values here to play: use the screen, or user/settings.json. That way updates can't undo your choices.
+{
+	"groups": [
+		{
+			"id": "controls", "label": "Controls", "personal": true,
+			"help": "Keys use Skyrim's own key numbers. In the screen, click a key and press the new one.",
+			"settings": [
+				{ "id": "keys.crafting", "type": "key", "label": "Open crafting", "default": 0, "help": "0 means no key. Crafting normally opens at a forge or enchanting table." },
+				{ "id": "keys.skills", "type": "key", "label": "Open skills", "default": 37, "help": "Default K." },
+				{ "id": "keys.stash", "type": "key", "label": "Open stash", "default": 49, "help": "Default N." },
+				{ "id": "keys.filter", "type": "key", "label": "Open loot filter", "default": 66, "help": "Default F8." },
+				{ "id": "keys.settings", "type": "key", "label": "Open settings", "default": 67, "help": "Default F9." },
+				{ "id": "keys.swapLoadout", "type": "key", "label": "Switch loadout", "default": 47, "help": "Default V." },
+				{ "id": "keys.powerSkill", "type": "key", "label": "Powers-key skill", "default": 44, "help": "Default Z, the same key Skyrim uses for shouts and powers." },
+				{ "id": "keys.middleSkill", "type": "key", "label": "Middle-mouse skill", "default": 258, "help": "258 is the middle mouse button." },
+				{ "id": "keys.takeAll", "type": "key", "label": "Take all shown loot", "default": 19, "help": "Default R. Takes everything the quick loot list shows, and leaves what the filter hides." },
+				{ "id": "keys.modifier", "type": "key", "label": "Gamepad: hold for skill buttons", "default": 0, "help": "0 means none. While this button is held, the gamepad buttons below fire skills.", "advanced": true },
+				{ "id": "keys.padPower", "type": "key", "label": "Gamepad: powers-key skill", "default": 274, "help": "274 is the left shoulder button.", "advanced": true },
+				{ "id": "keys.padMiddle", "type": "key", "label": "Gamepad: middle-mouse skill", "default": 0, "advanced": true, "help": "0 means none." }
+			]
+		},
+		{
+			"id": "interface", "label": "Screens", "personal": true,
+			"help": "How the mod's own screens look and behave.",
+			"settings": [
+				{ "id": "ui.pause", "type": "toggle", "label": "Screens pause the game", "default": true, "help": "" },
+				{ "id": "ui.scale", "type": "number", "label": "Screen size", "default": 100, "min": 60, "max": 160, "step": 5, "help": "Percent. Applies to every screen and the loot list." },
+				{ "id": "ui.replaceMagic", "type": "toggle", "label": "Magic opens Skills", "default": true, "help": "Choosing Magic in the Tab menu opens the Skills screen. Turn it off to get Skyrim's magic menu back." },
+				{ "id": "ui.replaceStations", "type": "toggle", "label": "Stations open the crafting screen", "default": true, "help": "Forges and enchanting tables open the new crafting screen. Its Skyrim menu button still opens the old one." },
+				{ "id": "ui.animations", "type": "toggle", "label": "Screen animations", "default": true, "help": "" },
+				{ "id": "ui.tierNumbers", "type": "toggle", "label": "Show tier numbers", "default": true, "help": "Shows the tier next to its material name, such as Glass (3)." },
+				{ "id": "ui.confirmRisky", "type": "toggle", "label": "Ask before risky crafts", "default": true, "help": "Asks before the final craft and before breaking down Rare or Unique items." },
+				{ "id": "hud.loot", "type": "toggle", "label": "Quick loot list", "default": true, "help": "Shows what is inside the container or body you look at." },
+				{ "id": "hud.lootRows", "type": "integer", "label": "Quick loot rows", "default": 10, "min": 3, "max": 25, "help": "" },
+				{ "id": "hud.lootX", "type": "number", "label": "Quick loot position, sideways", "default": 62, "min": 0, "max": 95, "step": 1, "help": "Percent from the left." },
+				{ "id": "hud.lootY", "type": "number", "label": "Quick loot position, down", "default": 38, "min": 0, "max": 95, "step": 1, "help": "Percent from the top." },
+				{ "id": "hud.pickups", "type": "toggle", "label": "Show pickup messages", "default": true, "help": "Notes at the side of the screen when materials go to your stash." },
+				{ "id": "hud.skills", "type": "toggle", "label": "Skill display", "default": true, "help": "Shows the four skills and their cooldowns." },
+				{ "id": "hud.skillsFade", "type": "toggle", "label": "Fade it out of combat", "default": true, "help": "" }
+			]
+		},
+		{
+			"id": "loot", "label": "Loot amounts",
+			"help": "How much drops and how good it is.",
+			"settings": [
+				{ "id": "loot.quantity", "type": "number", "label": "Loot amount", "default": 100, "min": 0, "max": 1000, "step": 10, "help": "Percent. 200 gives twice as many drops." },
+				{ "id": "loot.rarityBonus", "type": "number", "label": "Extra rarity", "default": 0, "min": -90, "max": 1000, "step": 10, "help": "Percent more Magic and Rare gear." },
+				{ "id": "loot.share.gear", "type": "number", "label": "Gear share", "default": 100, "min": 0, "max": 1000, "step": 10, "help": "Percent. Makes gear more or less common compared with everything else." },
+				{ "id": "loot.share.currency", "type": "number", "label": "Currency share", "default": 100, "min": 0, "max": 1000, "step": 10, "help": "" },
+				{ "id": "loot.share.shard", "type": "number", "label": "Rune fragment share", "default": 100, "min": 0, "max": 1000, "step": 10, "help": "" },
+				{ "id": "loot.share.scrap", "type": "number", "label": "Scrap share", "default": 100, "min": 0, "max": 1000, "step": 10, "help": "" },
+				{ "id": "loot.share.tome", "type": "number", "label": "Blank tome share", "default": 100, "min": 0, "max": 1000, "step": 10, "help": "" },
+				{ "id": "loot.share.soulgem", "type": "number", "label": "Soul gem share", "default": 100, "min": 0, "max": 1000, "step": 10, "help": "" },
+				{ "id": "loot.share.augment", "type": "number", "label": "Augment share", "default": 100, "min": 0, "max": 1000, "step": 10, "help": "" },
+				{ "id": "loot.share.gold", "type": "number", "label": "Gold share", "default": 100, "min": 0, "max": 1000, "step": 10, "help": "" }
+			]
+		},
+		{
+			"id": "loot-rolls", "label": "Loot rolls",
+			"help": "The numbers behind each drop.",
+			"settings": [
+				{ "id": "loot.normalWeight", "type": "number", "label": "Normal gear weight", "default": 65, "min": 0, "max": 10000, "help": "Weights are compared with each other: 65, 28 and 7 mean 65%, 28% and 7%.", "advanced": true },
+				{ "id": "loot.magicWeight", "type": "number", "label": "Magic gear weight", "default": 28, "min": 0, "max": 10000, "help": "", "advanced": true },
+				{ "id": "loot.rareWeight", "type": "number", "label": "Rare gear weight", "default": 7, "min": 0, "max": 10000, "help": "", "advanced": true },
+				{ "id": "loot.magicModsMin", "type": "integer", "label": "Magic gear: fewest modifiers", "default": 1, "min": 0, "max": 8, "help": "", "advanced": true },
+				{ "id": "loot.magicModsMax", "type": "integer", "label": "Magic gear: most modifiers", "default": 2, "min": 0, "max": 8, "help": "", "advanced": true },
+				{ "id": "loot.rareModsMin", "type": "integer", "label": "Rare gear: fewest modifiers", "default": 3, "min": 0, "max": 12, "help": "", "advanced": true },
+				{ "id": "loot.rareModsMax", "type": "integer", "label": "Rare gear: most modifiers", "default": 4, "min": 0, "max": 12, "help": "", "advanced": true },
+				{ "id": "loot.tiersBelow", "type": "integer", "label": "Lower tiers that still drop", "default": 3, "min": 0, "max": 9, "help": "An area drops its own tier and this many worse ones.", "advanced": true },
+				{ "id": "loot.tierFalloff", "type": "number", "label": "How common lower tiers are", "default": 45, "min": 0, "max": 500, "step": 5, "help": "Percent. At 45, each worse tier is 45% as common as the one above it.", "advanced": true },
+				{ "id": "loot.socketChance", "type": "number", "label": "Chance for a dropped socket", "default": 0, "min": 0, "max": 100, "step": 5, "help": "Percent, checked again for each socket. At 0, sockets only come from crafting.", "advanced": true },
+				{ "id": "loot.socketsMax", "type": "integer", "label": "Most sockets on a drop", "default": 2, "min": 0, "max": 5, "help": "", "advanced": true },
+				{ "id": "loot.scrapMin", "type": "integer", "label": "Scrap pile: least", "default": 1, "min": 1, "max": 1000, "help": "", "advanced": true },
+				{ "id": "loot.scrapMax", "type": "integer", "label": "Scrap pile: most", "default": 4, "min": 1, "max": 1000, "help": "", "advanced": true },
+				{ "id": "loot.goldBase", "type": "number", "label": "Gold pile: base", "default": 8, "min": 0, "max": 10000, "help": "", "advanced": true },
+				{ "id": "loot.goldPerLevel", "type": "number", "label": "Gold pile: per area level", "default": 2, "min": 0, "max": 1000, "step": 0.5, "help": "", "advanced": true },
+				{ "id": "loot.tomeTopLevel", "type": "number", "label": "Area level for the best tomes", "default": 80, "min": 1, "max": 100, "help": "Tomes of the highest level start dropping here.", "advanced": true },
+				{ "id": "loot.tomeSpread", "type": "integer", "label": "Tome level spread", "default": 3, "min": 0, "max": 20, "help": "Tomes can be this many levels below the area's best.", "advanced": true },
+				{ "id": "loot.levelsPerSoulGem", "type": "number", "label": "Area levels per soul gem grade", "default": 12, "min": 1, "max": 100, "help": "A better soul gem starts dropping every this many area levels.", "advanced": true }
+			]
+		},
+		{
+			"id": "loot-world", "label": "Loot in the world",
+			"help": "Where the loot goes.",
+			"settings": [
+				{ "id": "world.enemies", "type": "toggle", "label": "Enemies drop loot", "default": true, "help": "" },
+				{ "id": "world.containers", "type": "toggle", "label": "Containers hold loot", "default": true, "help": "Merchant chests, player homes and anything you own are always left alone." },
+				{ "id": "world.convertGear", "type": "toggle", "label": "Reroll Skyrim's enchanted gear", "default": true, "help": "Random enchanted gear in containers and on enemies becomes Magic or Rare gear. Named and quest items are never changed." },
+				{ "id": "world.removePlain", "type": "toggle", "label": "Tidy away worn-out gear", "default": false, "help": "Removes the plain weapons and armour enemies were wearing once they die, so bodies only hold the new loot." },
+				{ "id": "world.autoStash", "type": "toggle", "label": "Materials go straight to the stash", "default": true, "help": "Currency, fragments, augments, tomes and scrap leave your inventory as soon as you pick them up." },
+				{ "id": "world.soulGems", "type": "toggle", "label": "Soul gems go to the stash too", "default": true, "help": "Turn this off if you want soul gems in your inventory for another mod." },
+				{ "id": "world.areaLevel", "type": "choice", "label": "Area level", "default": "zone", "options": ["zone", "player"], "help": "zone uses the level Skyrim gives the place. player uses your own level." },
+				{ "id": "world.areaLevelBonus", "type": "integer", "label": "Added to every area level", "default": 0, "min": -50, "max": 90, "help": "" }
+			]
+		},
+		{
+			"id": "items", "label": "Items",
+			"help": "What gear can hold.",
+			"settings": [
+				{ "id": "items.magicPerSide", "type": "integer", "label": "Magic: modifiers per side", "default": 1, "min": 0, "max": 6, "help": "Prefixes and suffixes each get this many." },
+				{ "id": "items.rarePerSide", "type": "integer", "label": "Rare: modifiers per side", "default": 2, "min": 0, "max": 6, "help": "2 per side makes the four modifiers of a Rare." },
+				{ "id": "items.requirementPerTier", "type": "number", "label": "Skill needed per tier", "default": 9, "min": 0, "max": 11, "step": 0.5, "help": "Iron needs nothing. Each better material needs this much more of the matching skill, such as One-Handed." },
+				{ "id": "items.enforceRequirement", "type": "toggle", "label": "Requirements block equipping", "default": true, "help": "When off, requirements are only shown." },
+				{ "id": "items.fillTierGaps", "type": "toggle", "label": "Fill missing materials", "default": true, "help": "Some gear has no model for every tier. This reuses the nearest one, so every kind of gear exists in all ten tiers." }
+			]
+		},
+		{
+			"id": "sockets", "label": "Sockets",
+			"help": "Sockets hold supports or augments on weapons and off-hand items, and augments on everything else.",
+			"settings": [
+				{ "id": "sockets.weapon", "type": "integer", "label": "Most on a weapon", "default": 5, "min": 0, "max": 5, "help": "" },
+				{ "id": "sockets.offhand", "type": "integer", "label": "Most on an off-hand item", "default": 5, "min": 0, "max": 5, "help": "" },
+				// Not decided yet, so these start at 0. See docs/open-questions.md.
+				{ "id": "sockets.body", "type": "integer", "label": "Most on body armour", "default": 0, "min": 0, "max": 5, "help": "Placeholder: still to be decided." },
+				{ "id": "sockets.armour", "type": "integer", "label": "Most on helmets, gloves and boots", "default": 0, "min": 0, "max": 5, "help": "Placeholder: still to be decided." },
+				{ "id": "sockets.jewellery", "type": "integer", "label": "Most on jewellery", "default": 0, "min": 0, "max": 5, "help": "Placeholder: still to be decided." },
+				{ "id": "sockets.firstCost", "type": "number", "label": "Cost of the first socket", "default": 1, "min": 1, "max": 1000, "help": "How many of the socket currency it takes." },
+				{ "id": "sockets.costGrowth", "type": "number", "label": "Cost growth", "default": 2, "min": 1, "max": 10, "step": 0.1, "help": "Each socket costs this many times the one before: 1, 2, 4, 8, 16." }
+			]
+		},
+		{
+			"id": "crafting", "label": "Crafting",
+			"help": "Crafting rules and costs.",
+			"settings": [
+				{ "id": "crafting.modsWhenMagic", "type": "integer", "label": "Modifiers when made Magic", "default": 1, "min": 0, "max": 8, "help": "" },
+				{ "id": "crafting.modsWhenRare", "type": "integer", "label": "Modifiers when made Rare at once", "default": 4, "min": 0, "max": 12, "help": "" },
+				{ "id": "crafting.currencyNeedsItemTier", "type": "toggle", "label": "Currency only works on its own tier or better", "default": true, "help": "When on, Glass currency works on Glass gear and better, but not on anything worse. Turn it off to use any currency on any gear." },
+				{ "id": "crafting.augmentLocked", "type": "toggle", "label": "Locked items accept augments", "default": true, "help": "Whether sockets can still be filled after the final craft." },
+				{ "id": "crafting.experience", "type": "number", "label": "Skill experience from crafting", "default": 100, "min": 0, "max": 1000, "step": 10, "help": "Percent." },
+				{ "id": "combine.rate", "type": "integer", "label": "Combining: normal rate", "default": 4, "min": 2, "max": 20, "help": "This many of one tier make one of the next." },
+				{ "id": "combine.skilledRate", "type": "integer", "label": "Combining: skilled rate", "default": 3, "min": 2, "max": 20, "help": "" },
+				{ "id": "combine.skillNeeded", "type": "number", "label": "Skill for the skilled rate", "default": 75, "min": 0, "max": 100, "help": "Alchemy for currency and Enchanting for fragments." },
+				{ "id": "combine.gold", "type": "integer", "label": "Gold per combine", "default": 0, "min": 0, "max": 10000, "step": 5, "help": "" },
+				{ "id": "temper.steps", "type": "integer", "label": "Tempering steps", "default": 6, "min": 0, "max": 20, "help": "" },
+				{ "id": "temper.perStep", "type": "number", "label": "Power per tempering step", "default": 10, "min": 0, "max": 100, "help": "Percent, using Skyrim's own tempering." },
+				{ "id": "temper.scrapPerStep", "type": "number", "label": "Scrap for tempering", "default": 3, "min": 0, "max": 1000, "help": "Each step costs this much more than the last." },
+				{ "id": "reforge.scrap", "type": "number", "label": "Scrap for reforging", "default": 20, "min": 0, "max": 10000, "help": "Moving an item to the next material." },
+				{ "id": "reforge.scrapGrowth", "type": "number", "label": "Reforging cost growth", "default": 1.25, "min": 1, "max": 5, "step": 0.05, "help": "Each better material costs this many times the last." },
+				{ "id": "salvage.normal", "type": "integer", "label": "Scrap from Normal gear", "default": 1, "min": 0, "max": 1000, "help": "" },
+				{ "id": "salvage.magic", "type": "integer", "label": "Scrap from Magic gear", "default": 2, "min": 0, "max": 1000, "help": "" },
+				{ "id": "salvage.rare", "type": "integer", "label": "Scrap from Rare gear", "default": 5, "min": 0, "max": 1000, "help": "" },
+				{ "id": "salvage.unique", "type": "integer", "label": "Scrap from Unique gear", "default": 15, "min": 0, "max": 1000, "help": "" },
+				{ "id": "salvage.shardChance", "type": "number", "label": "Chance to recover a fragment", "default": 20, "min": 0, "max": 100, "step": 5, "help": "Percent, for each modifier on the item." }
+			]
+		},
+		{
+			"id": "skills", "label": "Skills and loadouts",
+			"help": "Tomes, supports and loadouts.",
+			"settings": [
+				{ "id": "skills.maxLevel", "type": "integer", "label": "Highest skill level", "default": 20, "min": 1, "max": 20, "help": "" },
+				{ "id": "skills.requirementPerLevel", "type": "number", "label": "Skill needed per level", "default": 4.5, "min": 0, "max": 10, "step": 0.5, "help": "A level 10 Destruction skill needs ten times this in Destruction. 0 removes requirements." },
+				{ "id": "skills.damage", "type": "number", "label": "Skill damage", "default": 100, "min": 0, "max": 1000, "step": 5, "help": "Percent." },
+				{ "id": "skills.cost", "type": "number", "label": "Skill cost", "default": 100, "min": 0, "max": 1000, "step": 5, "help": "Percent." },
+				{ "id": "skills.castInterval", "type": "number", "label": "Time between casts", "default": 0.7, "min": 0.1, "max": 5, "step": 0.05, "help": "Seconds, before cast speed." },
+				{ "id": "skills.spread", "type": "number", "label": "Angle between projectiles", "default": 7, "min": 0, "max": 45, "help": "Degrees." },
+				{ "id": "skills.critMultiplier", "type": "number", "label": "Critical hit damage", "default": 200, "min": 100, "max": 1000, "step": 10, "help": "Percent, for skills." },
+				{ "id": "loadouts.count", "type": "integer", "label": "Number of loadouts", "default": 2, "min": 1, "max": 8, "help": "The switch key goes through them in order." }
+			]
+		},
+		{
+			"id": "filter", "label": "Loot filter", "personal": true,
+			"help": "Filters are edited in their own screen.",
+			"settings": [
+				{ "id": "filter.active", "type": "text", "label": "Filter in use", "default": "standard", "help": "The file name, without its ending." }
+			]
+		},
+		{
+			"id": "debug", "label": "Testing", "personal": true,
+			"help": "For trying things out.",
+			"settings": [
+				{ "id": "debug.tools", "type": "toggle", "label": "Test tools", "default": false, "help": "Adds a tab here that hands out materials and gear and measures drop rates." },
+				{ "id": "debug.log", "type": "toggle", "label": "Detailed log", "default": false, "help": "Writes much more to PathOfTamriel.log." }
+			]
+		}
+	]
+}

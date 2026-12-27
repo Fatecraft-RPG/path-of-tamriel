@@ -1,0 +1,19 @@
+// Crafting currencies. "action" is the rule it uses, "side" is flavour, and "dropWeight" is how common it is.
+// Names are placeholders. Actions: to-magic, add-magic, to-rare, normal-to-rare, add-rare, clear, socket,
+// reroll-magic, swap, remove, reroll-values, final.
+{
+	"currencies": [
+		{ "id": "breath",   "name": "Kynareth's Breath",  "side": "divine",  "action": "to-magic",       "tiered": true,  "craftSkill": "Alchemy", "dropWeight": 260, "description": "Turns a Normal item Magic, with one modifier." },
+		{ "id": "touch",    "name": "Dibella's Touch",    "side": "divine",  "action": "add-magic",      "tiered": true,  "craftSkill": "Alchemy", "dropWeight": 200, "description": "Adds one modifier to a Magic item." },
+		{ "id": "favour",   "name": "Talos's Favour",     "side": "divine",  "action": "to-rare",        "tiered": true,  "craftSkill": "Alchemy", "dropWeight": 90,  "description": "Turns a Magic item Rare and adds one modifier." },
+		{ "id": "formula",  "name": "Julianos's Formula", "side": "divine",  "action": "normal-to-rare", "tiered": true,  "craftSkill": "Alchemy", "dropWeight": 80,  "description": "Turns a Normal item Rare, with four modifiers." },
+		{ "id": "blessing", "name": "Akatosh's Blessing", "side": "divine",  "action": "add-rare",       "tiered": true,  "craftSkill": "Alchemy", "dropWeight": 55,  "description": "Adds one modifier to a Rare item." },
+		{ "id": "rest",     "name": "Arkay's Rest",       "side": "divine",  "action": "clear",          "tiered": false, "craftSkill": "Alchemy", "dropWeight": 45,  "description": "Removes every modifier. The item becomes Normal again." },
+		{ "id": "bond",     "name": "Mara's Bond",        "side": "divine",  "action": "socket",         "tiered": false, "craftSkill": "Smithing", "dropWeight": 60, "description": "Adds a socket. Each one costs more than the last." },
+		{ "id": "whim",     "name": "Sheogorath's Whim",  "side": "daedric", "action": "reroll-magic",   "tiered": true,  "craftSkill": "Alchemy", "dropWeight": 150, "description": "Rerolls every modifier on a Magic item." },
+		{ "id": "bargain",  "name": "Clavicus's Bargain", "side": "daedric", "action": "swap",           "tiered": true,  "craftSkill": "Alchemy", "dropWeight": 70,  "description": "Swaps one random modifier on a Rare item for another." },
+		{ "id": "hunger",   "name": "Namira's Hunger",    "side": "daedric", "action": "remove",         "tiered": false, "craftSkill": "Alchemy", "dropWeight": 30,  "description": "Removes one random modifier." },
+		{ "id": "luck",     "name": "Nocturnal's Luck",   "side": "daedric", "action": "reroll-values",  "tiered": false, "craftSkill": "Alchemy", "dropWeight": 18,  "description": "Rerolls the value of every modifier, for better or worse." },
+		{ "id": "brand",    "name": "Molag Bal's Brand",  "side": "daedric", "action": "final",          "tiered": false, "craftSkill": "Enchanting", "dropWeight": 14, "description": "Transforms or ruins the item, then locks it forever." }
+	]
+}

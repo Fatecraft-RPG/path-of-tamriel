@@ -1,0 +1,6 @@
+{
+	"name": "Scarce", "help": "Little loot, closer to Skyrim's own pace. Every find matters.",
+	"settings": {
+		"loot.quantity": 35, "loot.share.gold": 60, "loot.rareWeight": 5, "loot.tiersBelow": 4, "combine.rate": 5, "combine.skilledRate": 4, "salvage.shardChance": 10
+	}
+}

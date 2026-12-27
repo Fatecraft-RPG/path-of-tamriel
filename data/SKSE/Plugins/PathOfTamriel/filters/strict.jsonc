@@ -1,0 +1,20 @@
+// Hides most gear. Meant for later, when you know what you are looking for.
+{
+	"name": "Strict",
+	"help": "Shows Rare gear near your level, currency and other valuables. Hides plain and most Magic gear.",
+	"rules": [
+		{ "name": "Uniques", "when": { "category": ["gear"], "rarity": ["unique"] }, "style": { "color": "#d98a3d", "size": "large", "particle": "beam", "sound": "horn" } },
+		{ "name": "Top modifiers", "when": { "category": ["gear"], "modifierTierOrBetter": 1 }, "style": { "color": "#ffdf6b", "size": "large", "particle": "beam", "sound": "bell" } },
+		{ "name": "Outgrown gear", "action": "hide", "when": { "category": ["gear"], "tiersBelowYours": 2 } },
+		{ "name": "Rare gear", "when": { "category": ["gear"], "rarity": ["rare"] }, "style": { "color": "#e8c84f", "size": "normal", "particle": "glow", "sound": "chime" } },
+		{ "name": "Magic jewellery", "when": { "category": ["gear"], "rarity": ["magic"], "group": ["jewellery"] }, "style": { "color": "#7ea6e0", "size": "normal", "particle": "none", "sound": "none" } },
+		{ "name": "Other gear", "action": "hide", "when": { "category": ["gear"] } },
+		{ "name": "Outgrown currency", "action": "hide", "when": { "category": ["currency", "shard", "augment"], "tiersBelowYours": 3 } },
+		{ "name": "Rare currencies", "when": { "category": ["currency"], "id": ["blessing", "rest", "bond", "hunger", "luck", "brand"] }, "style": { "color": "#f1e3b0", "size": "large", "particle": "sparks", "sound": "bell" } },
+		{ "name": "Currency", "when": { "category": ["currency"] }, "style": { "color": "#d9c79a", "size": "normal", "particle": "sparks", "sound": "none" } },
+		{ "name": "Other materials", "when": { "category": ["augment", "tome", "shard", "soulgem"] }, "style": { "color": "#b9a0dc", "size": "normal", "particle": "glow", "sound": "none" } },
+		{ "name": "Scrap", "action": "hide", "when": { "category": ["scrap"] } },
+		{ "name": "Food and clutter", "action": "hide", "when": { "category": ["other"], "id": ["food", "misc", "ingredient"] } }
+	],
+	"default": { "action": "show", "style": { "color": "#d8d4cb", "size": "normal", "particle": "none", "sound": "none" } }
+}

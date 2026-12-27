@@ -1,0 +1,110 @@
+// Augments: Skyrim's enchantments as stones you socket. Each does something different by kind of gear.
+// "values" lists the bonus from tier 9 (worst) to tier 0 (best). An augment can't be taken out, only replaced.
+{
+	"augments": [
+		{
+			"id": "ember", "name": "Ember Stone", "dropWeight": 100,
+			"effects": {
+				"weapon": { "stat": "fireHit", "values": [2, 3, 6, 8, 11, 15, 18, 22, 26, 30] },
+				"offhand": { "stat": "fireResist", "values": [4, 5, 7, 9, 11, 14, 17, 20, 23, 26] },
+				"armour": { "stat": "fireResist", "values": [4, 5, 7, 9, 11, 14, 17, 20, 23, 26] },
+				"jewellery": { "stat": "fireResist", "values": [4, 5, 7, 9, 11, 14, 17, 20, 23, 26] }
+			}
+		},
+		{
+			"id": "rime", "name": "Rime Stone", "dropWeight": 100,
+			"effects": {
+				"weapon": { "stat": "frostHit", "values": [2, 3, 6, 8, 11, 15, 18, 22, 26, 30] },
+				"offhand": { "stat": "frostResist", "values": [4, 5, 7, 9, 11, 14, 17, 20, 23, 26] },
+				"armour": { "stat": "frostResist", "values": [4, 5, 7, 9, 11, 14, 17, 20, 23, 26] },
+				"jewellery": { "stat": "frostResist", "values": [4, 5, 7, 9, 11, 14, 17, 20, 23, 26] }
+			}
+		},
+		{
+			"id": "storm", "name": "Storm Stone", "dropWeight": 100,
+			"effects": {
+				"weapon": { "stat": "shockHit", "values": [2, 3, 6, 8, 11, 15, 18, 22, 26, 30] },
+				"offhand": { "stat": "shockResist", "values": [4, 5, 7, 9, 11, 14, 17, 20, 23, 26] },
+				"armour": { "stat": "shockResist", "values": [4, 5, 7, 9, 11, 14, 17, 20, 23, 26] },
+				"jewellery": { "stat": "shockResist", "values": [4, 5, 7, 9, 11, 14, 17, 20, 23, 26] }
+			}
+		},
+		{
+			"id": "venom", "name": "Venom Stone", "dropWeight": 70,
+			"effects": {
+				"weapon": { "stat": "poisonHit", "values": [2, 4, 6, 9, 12, 16, 19, 23, 28, 32] },
+				"offhand": { "stat": "poisonResist", "values": [5, 7, 9, 12, 15, 19, 22, 26, 31, 35] },
+				"armour": { "stat": "poisonResist", "values": [5, 7, 9, 12, 15, 19, 22, 26, 31, 35] },
+				"jewellery": { "stat": "poisonResist", "values": [5, 7, 9, 12, 15, 19, 22, 26, 31, 35] }
+			}
+		},
+		{
+			"id": "vampire", "name": "Bloodthirst Stone", "dropWeight": 50,
+			"effects": {
+				"weapon": { "stat": "healthOnHit", "values": [1, 1, 2, 3, 3, 4, 5, 6, 7, 8] },
+				"offhand": { "stat": "health", "values": [6, 8, 12, 16, 21, 26, 31, 37, 44, 50] },
+				"armour": { "stat": "health", "values": [6, 8, 12, 16, 21, 26, 31, 37, 44, 50] },
+				"jewellery": { "stat": "health", "values": [6, 8, 12, 16, 21, 26, 31, 37, 44, 50] }
+			}
+		},
+		{
+			"id": "soul", "name": "Soulthirst Stone", "dropWeight": 50,
+			"effects": {
+				"weapon": { "stat": "magickaOnHit", "values": [1, 1, 2, 3, 3, 4, 5, 6, 7, 8] },
+				"offhand": { "stat": "magicka", "values": [6, 8, 12, 16, 21, 26, 31, 37, 44, 50] },
+				"armour": { "stat": "magicka", "values": [6, 8, 12, 16, 21, 26, 31, 37, 44, 50] },
+				"jewellery": { "stat": "magicka", "values": [6, 8, 12, 16, 21, 26, 31, 37, 44, 50] }
+			}
+		},
+		{
+			"id": "breath", "name": "Breath Stone", "dropWeight": 50,
+			"effects": {
+				"weapon": { "stat": "staminaOnHit", "values": [1, 1, 2, 3, 3, 4, 5, 6, 7, 8] },
+				"offhand": { "stat": "stamina", "values": [6, 8, 12, 16, 21, 26, 31, 37, 44, 50] },
+				"armour": { "stat": "stamina", "values": [6, 8, 12, 16, 21, 26, 31, 37, 44, 50] },
+				"jewellery": { "stat": "stamina", "values": [6, 8, 12, 16, 21, 26, 31, 37, 44, 50] }
+			}
+		},
+		{
+			"id": "mending", "name": "Mending Stone", "dropWeight": 60,
+			"effects": {
+				"offhand": { "stat": "healthRegen", "values": [15, 20, 29, 39, 50, 62, 76, 90, 105, 120] },
+				"armour": { "stat": "healthRegen", "values": [15, 20, 29, 39, 50, 62, 76, 90, 105, 120] },
+				"jewellery": { "stat": "healthRegen", "values": [15, 20, 29, 39, 50, 62, 76, 90, 105, 120] }
+			}
+		},
+		{
+			"id": "mind", "name": "Mind Stone", "dropWeight": 60,
+			"effects": {
+				"weapon": { "stat": "spellDamage", "values": [3, 4, 6, 8, 10, 12, 15, 18, 21, 24] },
+				"offhand": { "stat": "magickaRegen", "values": [10, 14, 19, 26, 33, 42, 50, 60, 70, 80] },
+				"armour": { "stat": "magickaRegen", "values": [10, 14, 19, 26, 33, 42, 50, 60, 70, 80] },
+				"jewellery": { "stat": "magickaRegen", "values": [10, 14, 19, 26, 33, 42, 50, 60, 70, 80] }
+			}
+		},
+		{
+			"id": "vigour", "name": "Vigour Stone", "dropWeight": 60,
+			"effects": {
+				"weapon": { "stat": "attackDamage", "values": [3, 4, 6, 8, 10, 12, 15, 18, 21, 24] },
+				"offhand": { "stat": "staminaRegen", "values": [10, 14, 19, 26, 33, 42, 50, 60, 70, 80] },
+				"armour": { "stat": "staminaRegen", "values": [10, 14, 19, 26, 33, 42, 50, 60, 70, 80] },
+				"jewellery": { "stat": "staminaRegen", "values": [10, 14, 19, 26, 33, 42, 50, 60, 70, 80] }
+			}
+		},
+		{
+			"id": "spellguard", "name": "Spellguard Stone", "dropWeight": 40,
+			"effects": {
+				"offhand": { "stat": "magicResist", "values": [2, 3, 4, 5, 6, 7, 9, 11, 12, 14] },
+				"armour": { "stat": "magicResist", "values": [2, 3, 4, 5, 6, 7, 9, 11, 12, 14] },
+				"jewellery": { "stat": "magicResist", "values": [2, 3, 4, 5, 6, 7, 9, 11, 12, 14] }
+			}
+		},
+		{
+			"id": "bulwark", "name": "Bulwark Stone", "dropWeight": 60,
+			"effects": {
+				"offhand": { "stat": "blockChance", "values": [2, 3, 3, 4, 5, 7, 8, 9, 11, 12] },
+				"armour": { "stat": "armour", "values": [6, 9, 14, 21, 27, 35, 43, 52, 61, 70] }
+			}
+		}
+	]
+}

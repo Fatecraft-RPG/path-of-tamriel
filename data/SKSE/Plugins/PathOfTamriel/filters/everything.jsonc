@@ -1,0 +1,12 @@
+// Hides nothing.
+{
+	"name": "Everything",
+	"help": "Shows all loot, coloured by rarity.",
+	"rules": [
+		{ "name": "Uniques", "when": { "rarity": ["unique"] }, "style": { "color": "#d98a3d", "size": "large", "particle": "beam", "sound": "horn" } },
+		{ "name": "Rare gear", "when": { "rarity": ["rare"] }, "style": { "color": "#e8c84f", "size": "normal", "particle": "glow", "sound": "none" } },
+		{ "name": "Magic gear", "when": { "rarity": ["magic"] }, "style": { "color": "#7ea6e0", "size": "normal", "particle": "none", "sound": "none" } },
+		{ "name": "Currency", "when": { "category": ["currency"] }, "style": { "color": "#d9c79a", "size": "normal", "particle": "none", "sound": "none" } }
+	],
+	"default": { "action": "show", "style": { "color": "#d8d4cb", "size": "normal", "particle": "none", "sound": "none" } }
+}

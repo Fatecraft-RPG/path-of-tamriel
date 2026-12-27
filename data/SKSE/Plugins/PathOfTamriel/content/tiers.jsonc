@@ -1,0 +1,16 @@
+// The ladder every item, modifier and currency shares. 9 is the worst tier and 0 the best.
+// levelMin/levelMax: item levels. windowBest/windowWorst: modifier tiers a currency of this tier can roll.
+{
+	"tiers": [
+		{ "id": "9", "tier": 9, "name": "Iron",       "levelMin": 1,  "levelMax": 9,   "windowBest": 9, "windowWorst": 9 },
+		{ "id": "8", "tier": 8, "name": "Steel",      "levelMin": 10, "levelMax": 19,  "windowBest": 8, "windowWorst": 9 },
+		{ "id": "7", "tier": 7, "name": "Orcish",     "levelMin": 20, "levelMax": 29,  "windowBest": 7, "windowWorst": 9 },
+		{ "id": "6", "tier": 6, "name": "Dwarven",    "levelMin": 30, "levelMax": 39,  "windowBest": 6, "windowWorst": 9 },
+		{ "id": "5", "tier": 5, "name": "Elven",      "levelMin": 40, "levelMax": 49,  "windowBest": 5, "windowWorst": 9 },
+		{ "id": "4", "tier": 4, "name": "Nordic",     "levelMin": 50, "levelMax": 59,  "windowBest": 4, "windowWorst": 8 },
+		{ "id": "3", "tier": 3, "name": "Glass",      "levelMin": 60, "levelMax": 69,  "windowBest": 3, "windowWorst": 7 },
+		{ "id": "2", "tier": 2, "name": "Ebony",      "levelMin": 70, "levelMax": 79,  "windowBest": 2, "windowWorst": 6 },
+		{ "id": "1", "tier": 1, "name": "Daedric",    "levelMin": 80, "levelMax": 89,  "windowBest": 1, "windowWorst": 5 },
+		{ "id": "0", "tier": 0, "name": "Dragonbone", "levelMin": 90, "levelMax": 100, "windowBest": 0, "windowWorst": 4 }
+	]
+}

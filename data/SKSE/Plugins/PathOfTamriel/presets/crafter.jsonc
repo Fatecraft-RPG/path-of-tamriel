@@ -1,0 +1,7 @@
+{
+	"name": "Crafter", "help": "Gear drops plain and materials are plentiful, so your best items are the ones you make.",
+	"settings": {
+		"loot.share.gear": 70, "loot.share.currency": 170, "loot.share.shard": 220, "loot.share.scrap": 150, "loot.normalWeight": 88, "loot.magicWeight": 11, "loot.rareWeight": 1,
+		"salvage.shardChance": 35, "combine.skillNeeded": 50
+	}
+}

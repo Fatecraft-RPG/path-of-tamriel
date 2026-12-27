@@ -1,0 +1,49 @@
+// Supports are inscribed soul gems. "values" lists one number per soul gem grade, from Petty to Black.
+// "needs": the skill must have one of these tags. "excludes": and none of these.
+// Effects: set replaces the number, add adds to it, and more multiplies it (in percent, so -20 means 20% less).
+// Numbers a skill has: damage, cost, cooldown, area, projectiles, reserve, speed, critChance, splash, repeat,
+// fireShare, frostShare, shockShare, poisonShare, healthOnHit, resourceOnHit, opener.
+{
+	"soulGems": [
+		{ "id": "petty",   "name": "Petty Soul Gem",   "grade": 1, "dropWeight": 100 },
+		{ "id": "lesser",  "name": "Lesser Soul Gem",  "grade": 2, "dropWeight": 80 },
+		{ "id": "common",  "name": "Common Soul Gem",  "grade": 3, "dropWeight": 55 },
+		{ "id": "greater", "name": "Greater Soul Gem", "grade": 4, "dropWeight": 32 },
+		{ "id": "grand",   "name": "Grand Soul Gem",   "grade": 5, "dropWeight": 16 },
+		{ "id": "black",   "name": "Black Soul Gem",   "grade": 6, "dropWeight": 6 }
+	],
+	"supports": [
+		{ "id": "giants-grip", "name": "Giant's Grip", "needs": ["attack", "spell"], "description": "Deals more damage but costs more.",
+			"effects": [{ "stat": "damage", "op": "more", "values": [18, 22, 26, 30, 35, 40] }, { "stat": "cost", "op": "more", "values": [30, 30, 30, 30, 30, 30] }] },
+		{ "id": "frugal-hand", "name": "Frugal Hand", "needs": ["attack", "spell"], "description": "Costs less.",
+			"effects": [{ "stat": "cost", "op": "more", "values": [-15, -20, -25, -30, -35, -40] }] },
+		{ "id": "twin-paths", "name": "Twin Paths", "needs": ["projectile"], "excludes": ["channelled"], "description": "Fires more projectiles, each a little weaker.",
+			"effects": [{ "stat": "projectiles", "op": "add", "values": [1, 1, 2, 2, 2, 3] }, { "stat": "damage", "op": "more", "values": [-32, -28, -32, -29, -26, -30] }, { "stat": "cost", "op": "more", "values": [20, 20, 25, 25, 25, 30] }] },
+		{ "id": "breaking-wave", "name": "Breaking Wave", "needs": ["attack", "projectile"], "description": "Hits splash onto enemies standing close by.",
+			"effects": [{ "stat": "splash", "op": "add", "values": [25, 30, 35, 40, 46, 52] }, { "stat": "damage", "op": "more", "values": [-10, -10, -10, -10, -10, -10] }] },
+		{ "id": "wide-horizon", "name": "Wide Horizon", "needs": ["area"], "description": "Covers a larger area.",
+			"effects": [{ "stat": "area", "op": "more", "values": [20, 25, 30, 36, 42, 50] }] },
+		{ "id": "restless-tongue", "name": "Restless Tongue", "needs": ["spell"], "description": "Casts faster.",
+			"effects": [{ "stat": "speed", "op": "add", "values": [12, 15, 18, 22, 26, 30] }] },
+		{ "id": "second-voice", "name": "Second Voice", "needs": ["spell"], "excludes": ["channelled", "always-on"], "minGrade": 2, "description": "Has a chance to cast again at once, for free.",
+			"effects": [{ "stat": "repeat", "op": "add", "values": [10, 14, 18, 22, 26, 32] }] },
+		{ "id": "patient-hunter", "name": "Patient Hunter", "needs": ["cooldown"], "description": "Recovers from its cooldown sooner.",
+			"effects": [{ "stat": "cooldown", "op": "more", "values": [-12, -15, -18, -22, -26, -30] }] },
+		{ "id": "forge-heart", "name": "Forge Heart", "needs": ["attack", "spell"], "description": "Adds part of its damage again as fire.",
+			"effects": [{ "stat": "fireShare", "op": "add", "values": [12, 15, 18, 21, 25, 30] }] },
+		{ "id": "winters-bite", "name": "Winter's Bite", "needs": ["attack", "spell"], "description": "Adds part of its damage again as frost.",
+			"effects": [{ "stat": "frostShare", "op": "add", "values": [12, 15, 18, 21, 25, 30] }] },
+		{ "id": "sky-splinter", "name": "Sky Splinter", "needs": ["attack", "spell"], "description": "Adds part of its damage again as shock.",
+			"effects": [{ "stat": "shockShare", "op": "add", "values": [12, 15, 18, 21, 25, 30] }] },
+		{ "id": "serpents-kiss", "name": "Serpent's Kiss", "needs": ["attack", "spell"], "description": "Adds part of its damage again as poison.",
+			"effects": [{ "stat": "poisonShare", "op": "add", "values": [14, 17, 20, 24, 28, 34] }] },
+		{ "id": "red-thirst", "name": "Red Thirst", "needs": ["attack", "spell"], "description": "Each hit restores some health.",
+			"effects": [{ "stat": "healthOnHit", "op": "add", "values": [2, 3, 5, 7, 9, 12] }] },
+		{ "id": "borrowed-breath", "name": "Borrowed Breath", "needs": ["attack", "spell"], "minGrade": 2, "description": "Each hit gives back some of the magicka or stamina this skill uses.",
+			"effects": [{ "stat": "resourceOnHit", "op": "add", "values": [2, 3, 4, 6, 8, 10] }] },
+		{ "id": "thiefs-eye", "name": "Thief's Eye", "needs": ["attack", "spell"], "description": "Lands more critical hits.",
+			"effects": [{ "stat": "critChance", "op": "add", "values": [5, 7, 9, 11, 14, 17] }] },
+		{ "id": "ambushers-due", "name": "Ambusher's Due", "needs": ["attack", "spell"], "description": "Hits enemies at full health much harder.",
+			"effects": [{ "stat": "opener", "op": "add", "values": [40, 50, 60, 72, 85, 100] }] }
+	]
+}

@@ -1,0 +1,35 @@
+// Kinds of gear. "hand" says where its skill goes: main (either hand), off, both, or nothing for gear without skills.
+// "basic" is the skill its plain attack counts as, so supports work on it too.
+{
+	"classes": [
+		{ "id": "sword",      "name": "Sword",       "group": "weapon", "hand": "main", "craftSkill": "Smithing", "useSkill": "OneHanded", "tags": ["melee", "one-handed", "blade", "sword", "temper"], "basic": "strike", "dropWeight": 10 },
+		{ "id": "war-axe",    "name": "War axe",     "group": "weapon", "hand": "main", "craftSkill": "Smithing", "useSkill": "OneHanded", "tags": ["melee", "one-handed", "axe", "temper"], "basic": "strike", "dropWeight": 9 },
+		{ "id": "mace",       "name": "Mace",        "group": "weapon", "hand": "main", "craftSkill": "Smithing", "useSkill": "OneHanded", "tags": ["melee", "one-handed", "blunt", "mace", "temper"], "basic": "strike", "dropWeight": 9 },
+		{ "id": "dagger",     "name": "Dagger",      "group": "weapon", "hand": "main", "craftSkill": "Smithing", "useSkill": "OneHanded", "tags": ["melee", "one-handed", "blade", "dagger", "temper"], "basic": "strike", "dropWeight": 9 },
+		{ "id": "greatsword", "name": "Greatsword",  "group": "weapon", "hand": "both", "craftSkill": "Smithing", "useSkill": "TwoHanded", "tags": ["melee", "two-handed", "blade", "sword", "temper"], "basic": "strike", "dropWeight": 8 },
+		{ "id": "battleaxe",  "name": "Battleaxe",   "group": "weapon", "hand": "both", "craftSkill": "Smithing", "useSkill": "TwoHanded", "tags": ["melee", "two-handed", "axe", "temper"], "basic": "strike", "dropWeight": 7 },
+		{ "id": "warhammer",  "name": "Warhammer",   "group": "weapon", "hand": "both", "craftSkill": "Smithing", "useSkill": "TwoHanded", "tags": ["melee", "two-handed", "blunt", "mace", "temper"], "basic": "strike", "dropWeight": 7 },
+		{ "id": "bow",        "name": "Bow",         "group": "weapon", "hand": "both", "craftSkill": "Smithing", "useSkill": "Archery",   "tags": ["ranged", "two-handed", "bow", "temper"], "basic": "shot", "dropWeight": 9 },
+		{ "id": "crossbow",   "name": "Crossbow",    "group": "weapon", "hand": "both", "craftSkill": "Smithing", "useSkill": "Archery",   "tags": ["ranged", "two-handed", "crossbow", "temper"], "basic": "shot", "dropWeight": 4 },
+		{ "id": "staff",      "name": "Staff",       "group": "weapon", "hand": "main", "craftSkill": "Enchanting", "useSkill": "",        "tags": ["caster", "one-handed", "staff"], "dropWeight": 6, "anyTier": true },
+		{ "id": "shield-heavy", "name": "Heavy shield", "group": "offhand", "hand": "off", "craftSkill": "Smithing", "useSkill": "Block",  "tags": ["shield", "heavy", "temper"], "dropWeight": 6 },
+		{ "id": "shield-light", "name": "Light shield", "group": "offhand", "hand": "off", "craftSkill": "Smithing", "useSkill": "Block",  "tags": ["shield", "light", "temper"], "dropWeight": 5 },
+
+		{ "id": "helmet-heavy", "name": "Heavy helmet", "group": "armour", "craftSkill": "Smithing", "useSkill": "HeavyArmor", "tags": ["heavy", "helmet", "temper"], "dropWeight": 5 },
+		{ "id": "body-heavy",   "name": "Heavy armour", "group": "armour", "craftSkill": "Smithing", "useSkill": "HeavyArmor", "tags": ["heavy", "body", "temper"], "dropWeight": 5 },
+		{ "id": "gloves-heavy", "name": "Gauntlets",    "group": "armour", "craftSkill": "Smithing", "useSkill": "HeavyArmor", "tags": ["heavy", "gloves", "temper"], "dropWeight": 5 },
+		{ "id": "boots-heavy",  "name": "Heavy boots",  "group": "armour", "craftSkill": "Smithing", "useSkill": "HeavyArmor", "tags": ["heavy", "boots", "temper"], "dropWeight": 5 },
+		{ "id": "helmet-light", "name": "Light helmet", "group": "armour", "craftSkill": "Smithing", "useSkill": "LightArmor", "tags": ["light", "helmet", "temper"], "dropWeight": 5 },
+		{ "id": "body-light",   "name": "Light armour", "group": "armour", "craftSkill": "Smithing", "useSkill": "LightArmor", "tags": ["light", "body", "temper"], "dropWeight": 5 },
+		{ "id": "gloves-light", "name": "Bracers",      "group": "armour", "craftSkill": "Smithing", "useSkill": "LightArmor", "tags": ["light", "gloves", "temper"], "dropWeight": 5 },
+		{ "id": "boots-light",  "name": "Light boots",  "group": "armour", "craftSkill": "Smithing", "useSkill": "LightArmor", "tags": ["light", "boots", "temper"], "dropWeight": 5 },
+		{ "id": "hood",         "name": "Hood",         "group": "armour", "craftSkill": "Enchanting", "useSkill": "", "tags": ["robe", "helmet"], "dropWeight": 4, "anyTier": true },
+		{ "id": "robe",         "name": "Robe",         "group": "armour", "craftSkill": "Enchanting", "useSkill": "", "tags": ["robe", "body"], "dropWeight": 5, "anyTier": true },
+		{ "id": "gloves-cloth", "name": "Cloth gloves", "group": "armour", "craftSkill": "Enchanting", "useSkill": "", "tags": ["robe", "gloves"], "dropWeight": 3, "anyTier": true },
+		{ "id": "boots-cloth",  "name": "Shoes",        "group": "armour", "craftSkill": "Enchanting", "useSkill": "", "tags": ["robe", "boots"], "dropWeight": 3, "anyTier": true },
+
+		{ "id": "ring",    "name": "Ring",    "group": "jewellery", "craftSkill": "Enchanting", "useSkill": "", "tags": ["ring"], "dropWeight": 9, "anyTier": true },
+		{ "id": "amulet",  "name": "Amulet",  "group": "jewellery", "craftSkill": "Enchanting", "useSkill": "", "tags": ["amulet"], "dropWeight": 6, "anyTier": true },
+		{ "id": "circlet", "name": "Circlet", "group": "jewellery", "craftSkill": "Enchanting", "useSkill": "", "tags": ["helmet", "circlet"], "dropWeight": 4, "anyTier": true }
+	]
+}

@@ -1,0 +1,86 @@
+// How Skyrim's own gear maps to our item classes and tiers. The plugin reads this when the game loads, looks at every
+// weapon and piece of armour in the listed files, and builds the list of things that can drop. Nothing here needs an
+// ID: it goes by the keywords the game already puts on its gear.
+{
+	// Only gear from these files can drop. Add your own armour or weapon mods here.
+	"files": ["Skyrim.esm", "Update.esm", "Dawnguard.esm", "HearthFires.esm", "Dragonborn.esm"],
+
+	// Weapon type keyword → item class.
+	"weapons": {
+		"WeapTypeSword": "sword", "WeapTypeWarAxe": "war-axe", "WeapTypeMace": "mace", "WeapTypeDagger": "dagger",
+		"WeapTypeGreatsword": "greatsword", "WeapTypeBattleaxe": "battleaxe", "WeapTypeWarhammer": "warhammer",
+		"WeapTypeBow": "bow", "WeapTypeStaff": "staff"
+	},
+	"crossbow": "crossbow",
+
+	// Armour: body part, then weight.
+	"armour": {
+		"head":   { "heavy": "helmet-heavy", "light": "helmet-light", "cloth": "hood" },
+		"body":   { "heavy": "body-heavy",   "light": "body-light",   "cloth": "robe" },
+		"hands":  { "heavy": "gloves-heavy", "light": "gloves-light", "cloth": "gloves-cloth" },
+		"feet":   { "heavy": "boots-heavy",  "light": "boots-light",  "cloth": "boots-cloth" },
+		"shield": { "heavy": "shield-heavy", "light": "shield-light" },
+		"ring": "ring", "amulet": "amulet", "circlet": "circlet"
+	},
+
+	// Material keyword → tier. A few materials get a different tier on bows or light armour.
+	"weaponMaterials": {
+		"WeapMaterialIron": 9, "WeapMaterialSteel": 8, "WeapMaterialSilver": 8, "WeapMaterialImperial": 8, "WeapMaterialOrcish": 7, "WeapMaterialDwarven": 6,
+		"WeapMaterialElven": 5, "DLC2WeaponMaterialNordic": 4, "WeapMaterialGlass": 3, "WeapMaterialEbony": 2,
+		"DLC2WeaponMaterialStalhrim": 2, "WeapMaterialDaedric": 1, "DLC1WeapMaterialDragonbone": 0, "WeapMaterialWood": 9
+	},
+	"heavyMaterials": {
+		"ArmorMaterialIron": 9, "ArmorMaterialIronBanded": 9, "ArmorMaterialSteel": 8, "ArmorMaterialOrcish": 7, "ArmorMaterialDwarven": 6,
+		"ArmorMaterialSteelPlate": 5, "DLC2ArmorMaterialNordicHeavy": 4, "DLC2ArmorMaterialBonemoldHeavy": 5, "DLC2ArmorMaterialChitinHeavy": 3,
+		"ArmorMaterialEbony": 2, "DLC2ArmorMaterialStalhrimHeavy": 2, "ArmorMaterialDaedric": 1, "ArmorMaterialDragonplate": 0
+	},
+	"lightMaterials": {
+		"ArmorMaterialHide": 9, "ArmorMaterialStudded": 9, "ArmorMaterialLeather": 8, "ArmorMaterialImperialLight": 7, "ArmorMaterialStormcloak": 7,
+		"DLC2ArmorMaterialChitinLight": 6, "ArmorMaterialElven": 5, "ArmorMaterialElvenGilded": 4, "ArmorMaterialScaled": 4, "DLC2ArmorMaterialNordicLight": 4,
+		"ArmorMaterialGlass": 3, "DLC2ArmorMaterialStalhrimLight": 2, "ArmorMaterialDragonscale": 0
+	},
+
+	// Mage clothes have no material, so the ones that can drop are listed. Everything else counts as plain clothes.
+	"forms": {
+		"robe": ["Skyrim.esm|0x10D2B4", "Skyrim.esm|0x10CEE4", "Skyrim.esm|0x10CEE3", "Skyrim.esm|0x10D662", "Skyrim.esm|0x10D664",
+			"Skyrim.esm|0x0A199B", "Skyrim.esm|0x106661", "Skyrim.esm|0x0BACF3", "Skyrim.esm|0x0C36EA", "Skyrim.esm|0x0C5D11"],
+		"hood": ["Skyrim.esm|0x10CEE8", "Skyrim.esm|0x10D2B5", "Skyrim.esm|0x10CEE6", "Skyrim.esm|0x0D3DE8", "Skyrim.esm|0x10D6A6", "Skyrim.esm|0x10D6A7"]
+	},
+
+	// What a borrowed model is called when a kind of gear has none in a tier, by how many tiers it was raised.
+	"gapNames": ["{0}", "Reinforced {0}", "Hardened {0}", "Masterwork {0}", "Peerless {0}"],
+
+	// Gear with these keywords is one of a kind: it counts as Unique and takes only sockets and the final craft.
+	"uniqueKeywords": ["DaedricArtifact", "MagicDisallowEnchanting"],
+	// Gear with these keywords never drops and is never changed.
+	"skipKeywords": ["Dummy"],
+	// Quest and hidden gear to leave out, as "File.esm|0xID".
+	"skipForms": [],
+
+	// Which loot source an enemy uses, by keyword or race keyword. The first match wins. Everything else is "enemy".
+	"enemies": [
+		{ "keyword": "ActorTypeDragon", "source": "dragon" },
+		{ "keyword": "ActorTypeAnimal", "source": "creature" },
+		{ "keyword": "ActorTypeCreature", "source": "creature" }
+	],
+	// Location types that mark the boss of a place.
+	"bossRefTypes": ["Boss"],
+	"bossChestRefTypes": ["BossContainer"],
+	// Containers whose model path has one of these words count as chests. The rest are barrels, sacks and the like.
+	"chestModels": ["chest", "strongbox", "safe", "coffer"],
+	// Containers whose model path has one of these words are never given loot.
+	"skipModels": ["merchant"],
+
+	// The models our materials borrow from Skyrim, as "File.esm|0xID". If one is missing, a gold coin is used.
+	"models": {
+		"divine": "Skyrim.esm|0x06851F", "daedric": "Skyrim.esm|0x068521", "shard": "Skyrim.esm|0x067181",
+		"scrap": "Skyrim.esm|0x0C886A", "tome": "Skyrim.esm|0x09CD51", "augment": "Skyrim.esm|0x06851E"
+	},
+
+	// Skyrim's soul gems by grade, empty and filled. Picking one up counts as a blank support.
+	"soulGems": {
+		"1": ["Skyrim.esm|0x02E4E2", "Skyrim.esm|0x02E4E3"], "2": ["Skyrim.esm|0x02E4E4", "Skyrim.esm|0x02E4E5"],
+		"3": ["Skyrim.esm|0x02E4E6", "Skyrim.esm|0x02E4F3"], "4": ["Skyrim.esm|0x02E4F4", "Skyrim.esm|0x02E4FB"],
+		"5": ["Skyrim.esm|0x02E4FC", "Skyrim.esm|0x02E4FF"], "6": ["Skyrim.esm|0x02E500", "Skyrim.esm|0x02E504"]
+	}
+}

@@ -1,0 +1,2 @@
+// A preset sets the listed settings and puts every other rule back to its default. Keys and screen settings stay.
+{ "name": "Standard", "help": "The numbers the mod is designed around.", "settings": {} }
