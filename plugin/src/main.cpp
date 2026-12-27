@@ -190,8 +190,8 @@ namespace pot::game
 				Later([this, form = e.baseObject, on = e.equipped] { Equipped(on ? RE::TESForm::LookupByID(form) : nullptr); });
 		});
 		Sink<RE::TESDeathEvent>::Add(events, [this](const auto& e) {
-			if (e.dead && e.actorDying)
-				Later([this, dying = e.actorDying, killer = e.actorKiller] { Died(dying->template As<RE::Actor>(), killer ? killer->template As<RE::Actor>() : nullptr); });
+			if (e.actorDying)
+				Later([this, dying = e.actorDying, killer = e.actorKiller, done = e.dead] { Died(dying->template As<RE::Actor>(), killer ? killer->template As<RE::Actor>() : nullptr, done); });
 		});
 		Sink<RE::TESHitEvent>::Add(events, [this](const auto& e) {
 			if (e.cause && e.target && e.cause->IsPlayerRef() && !e.target->IsPlayerRef())

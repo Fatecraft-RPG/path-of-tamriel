@@ -10,7 +10,7 @@
 				{ "id": "keys.skills", "type": "key", "label": "Open skills", "default": 37, "help": "Default K." },
 				{ "id": "keys.stash", "type": "key", "label": "Open stash", "default": 49, "help": "Default N." },
 				{ "id": "keys.filter", "type": "key", "label": "Open loot filter", "default": 66, "help": "Default F8." },
-				{ "id": "keys.settings", "type": "key", "label": "Open settings", "default": 67, "help": "Default F9." },
+				{ "id": "keys.settings", "type": "key", "label": "Open settings", "default": 65, "help": "Default F7. Leave F5 and F9 alone: Skyrim saves and loads with them." },
 				{ "id": "keys.swapLoadout", "type": "key", "label": "Switch loadout", "default": 47, "help": "Default V." },
 				{ "id": "keys.powerSkill", "type": "key", "label": "Powers-key skill", "default": 44, "help": "Default Z, the same key Skyrim uses for shouts and powers." },
 				{ "id": "keys.middleSkill", "type": "key", "label": "Middle-mouse skill", "default": 258, "help": "258 is the middle mouse button." },

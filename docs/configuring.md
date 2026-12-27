@@ -2,13 +2,13 @@
 
 Nothing about balance is fixed in the code. There are four ways to change the mod, from easiest to deepest.
 
-## 1. Settings (F9)
+## 1. Settings (F7)
 
 There are more than 100 settings, and each one can be put back to its default. Changes work at once and are saved in `user/settings.json`.
 
 **Presets** change many settings together. Standard, Relaxed, Scarce and Crafter come with the mod, and you can save your own. They never touch your keys, screen or filter choices.
 
-## 2. Game content (F9, Game content)
+## 2. Game content (F7, Game content)
 
 This edits the content itself: names, how common things are, values for every tier, what each support does, drop chances, and whether something is in the game at all. Your changes are saved in `user/overrides.json`, so updating the mod never loses them.
 

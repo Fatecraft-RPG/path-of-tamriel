@@ -115,14 +115,20 @@ namespace pot::game
 		}
 	}
 
-	void Mod::Died(RE::Actor* a_actor, RE::Actor* a_killer)
+	void Mod::Died(RE::Actor* a_actor, RE::Actor* a_killer, bool a_done)
 	{
 		if (!_ready || !a_actor || a_actor->IsPlayerRef())
 			return;
 		auto* player = RE::PlayerCharacter::GetSingleton();
-		if (a_killer == player)
+		logs::debug("{:08X} {} by {:08X}", a_actor->GetFormID(), a_done ? "is dead" : "was killed", a_killer ? a_killer->GetFormID() : 0);
+		// Skyrim reports the killing blow first, and the death once the body is done falling.
+		if (!a_done) {
+			if (a_killer != player)
+				return;
 			if (const auto it = _totals.find("healthOnKill"); it != _totals.end() && it->second > 0)
 				player->AsActorValueOwner()->RestoreActorValue(RE::ActorValue::kHealth, static_cast<float>(it->second));
+			return;
+		}
 
 		if (!_engine->GetSettings().Flag("world.enemies") || a_actor->IsPlayerTeammate() || a_actor->IsCommandedActor() || a_actor->IsSummoned() || a_actor->IsChild() || !_filled.insert(a_actor->GetFormID()).second)
 			return;

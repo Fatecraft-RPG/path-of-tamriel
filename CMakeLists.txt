@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
-project(PathOfTamriel VERSION 0.1.5 LANGUAGES C CXX)
+project(PathOfTamriel VERSION 0.1.6 LANGUAGES C CXX)
 
 option(POT_BUILD_PLUGIN "Build the SKSE plugin (needs a Windows target)" OFF)
 option(POT_BUILD_TESTS "Build the rules engine's tests" ON)

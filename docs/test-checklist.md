@@ -8,7 +8,7 @@ Before you start: use a new save, turn on **Settings, Testing, Test tools** and 
 
 - [x] The main menu loads without a crash or a message from the mod.
 - [x] `PathOfTamriel.log` ends its start-up without the word "error".
-- [ ] In a new game, F9 opens Settings and Esc closes it.
+- [ ] In a new game, F7 opens Settings and Esc closes it.
 - [ ] You can type in the search field, scroll with the mouse wheel, and drag a slider.
 - [ ] After closing, you can move and look around normally.
 - [ ] F8, K and N open their screens.

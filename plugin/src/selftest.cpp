@@ -127,18 +127,25 @@ namespace pot::game
 	{
 		const RE::BSFixedString name{ std::string(RE::ControlMap::GetSingleton()->GetUserEventName(a_code, a_device)).c_str() };
 		const auto              send = [&](float a_value, float a_held) {
+			if (queued) {
+				RE::BSInputEventQueue::GetSingleton()->AddButtonEvent(a_device, static_cast<std::int32_t>(a_code), a_value, a_held, name);
+				return;
+			}
 			auto*           event = RE::ButtonEvent::Create(a_device, name, a_code, a_value, a_held);
 			RE::InputEvent* first = event;
 			RE::BSInputDeviceManager::GetSingleton()->SendEvent(&first);
 			delete event;
 		};
+		// A held button is reported in every frame.
+		const auto start = std::chrono::steady_clock::now();
 		send(1, 0);
-		for (float held = 0.1f; held < a_seconds; held += 0.1f) {
-			co_await Wait{ 0.1f };
-			send(1, held);
+		for (;;) {
+			co_await Wait{ 0.004f };
+			const float held = std::chrono::duration<float>(std::chrono::steady_clock::now() - start).count();
+			send(held < a_seconds ? 1.0f : 0.0f, held);
+			if (held >= a_seconds)
+				break;
 		}
-		co_await Wait{ 0.1f };
-		send(0, a_seconds);
 	}
 
 	SelfTest::Task SelfTest::Run(Mod& m)
@@ -250,6 +257,17 @@ namespace pot::game
 			}
 			return ref;
 		};
+
+		// ---- Buttons ----------------------------------------------------------------------------
+		for (const bool way : { true, false }) {
+			queued = way;
+			m._capturing = true;
+			Press(RE::INPUT_DEVICE::kKeyboard, 100);  // F13
+			co_await Wait{ 0.5f };
+			if (!std::exchange(m._capturing, false))
+				break;
+		}
+		Note(std::format("buttons go {}", queued ? "through Skyrim's queue" : "straight to its listeners"));
 
 		// ---- Items keep their identity ----------------------------------------------------------
 		constexpr auto kSword = "Skyrim.esm|0x012EB7";
@@ -435,7 +453,12 @@ namespace pot::game
 			const float health = Now(player, AV::kHealth);
 			m._seen = {};
 			attack(false);
-			co_await Wait{ 0.4f };
+			for (int i = 0; i < 4; ++i) {
+				co_await Wait{ 0.1f };
+				const auto* handler = RE::PlayerControls::GetSingleton()->attackBlockHandler;
+				logs::debug("attack {}, type {}, count {}, held {}, right {}, ignore {}, time {}", static_cast<int>(player->AsActorState()->GetAttackState()), static_cast<int>(handler->GetAttackData().attackType),
+					handler->GetAttackData().attackCount, handler->heldStateActive, handler->GetStateData().heldRight, handler->GetStateData().ignore, handler->GetRuntimeData().heldTimeMs);
+			}
 			Shot("sword");
 			co_await Wait{ 2.5f };
 			// The iron sword does about 7 and its modifier 20 more.
@@ -458,8 +481,10 @@ namespace pot::game
 		// Every hit is the spell's own damage, 20 from the sword, and the support's 25% on top. Nords resist frost.
 		const auto lost = [&](RE::Actor* a_actor, const std::string& a_skill) {
 			const float damage = static_cast<float>(m._casts.at(a_skill).stats.at("damage"));
+			const auto& effect = m._spells.at(a_skill)->GetCostliestEffectItem()->baseEffect->data;
+			const float burning = damage * effect.taperWeight * effect.taperDuration / (effect.taperCurve + 1);  // Skyrim's fire burns on
 			const float resist = a_skill == "ice-spike" ? Now(a_actor, AV::kResistFrost) / 100 : 0;
-			return (damage * (1 - resist) + 20 + damage / 4) * share;
+			return ((damage + burning) * (1 - resist) + 20 + damage / 4) * share;
 		};
 		for (const std::string skill : { "firebolt", "ice-spike", "lightning-bolt", "fireball" }) {
 			const auto target = fight(400);
@@ -474,14 +499,14 @@ namespace pot::game
 			const float before = Now(actor, AV::kHealth), magicka = Now(player, AV::kMagicka);
 			m._seen = {};
 			attack(false);
+			co_await Wait{ 0.15f };
 			const float left = Now(player, AV::kMagicka);
 			const bool  fired = player->AsActorState()->GetAttackState() == RE::ATTACK_STATE_ENUM::kNone;
-			co_await Wait{ 0.15f };
 			Shot(("cast-" + skill).c_str());
 			co_await Wait{ 1.5f };
 			Check(std::format("a click casts {} instead of swinging", skill), refusal.empty() && fired && left < magicka, refusal.empty() ? Numbers(magicka, left) : refusal);
 			const float expected = refusal.empty() ? lost(actor, skill) : 0;
-			Check(std::format("{} hits once, for {:.1f}", skill, expected), m._seen.hits == 1 && std::abs(before - Now(actor, AV::kHealth) - expected) < 3, std::format("{} hits, {}", m._seen.hits, Numbers(before, Now(actor, AV::kHealth))));
+			Check(std::format("{} hits once, for {:.1f}", skill, expected), m._seen.hits == 1 && std::abs(before - Now(actor, AV::kHealth) - expected) < 1.5f, std::format("{} hits, {}", m._seen.hits, Numbers(before, Now(actor, AV::kHealth))));
 			target->Disable();
 		}
 		if (const auto target = fight(90)) {
@@ -499,7 +524,7 @@ namespace pot::game
 			co_await Wait{ 1.5f };
 			Shot("hud");
 			const float expected = static_cast<float>(m._seen.hits) * lost(actor, "firebolt");
-			Check(std::format("three projectiles hit {} times, for {:.1f}", m._seen.hits, expected), refusal.empty() && m._seen.hits >= 1 && m._seen.hits <= 3 && std::abs(before - Now(actor, AV::kHealth) - expected) < 4, refusal.empty() ? Numbers(before, Now(actor, AV::kHealth)) : refusal);
+			Check(std::format("three projectiles hit {} times, for {:.1f}", m._seen.hits, expected), refusal.empty() && m._seen.hits >= 1 && m._seen.hits <= 3 && std::abs(before - Now(actor, AV::kHealth) - expected) < 1.5f, refusal.empty() ? Numbers(before, Now(actor, AV::kHealth)) : refusal);
 
 			// The last hit: 10 health for each hit and 20 for the kill.
 			actor->AsActorValueOwner()->DamageActorValue(AV::kHealth, Now(actor, AV::kHealth) - 1);
@@ -540,6 +565,7 @@ namespace pot::game
 				key("keys.powerSkill");
 			else
 				Press(RE::INPUT_DEVICE::kMouse, static_cast<std::uint32_t>(m._engine->GetSettings().Int("keys.middleSkill")) - SKSE::InputMap::kMacro_MouseButtonOffset);
+			co_await Wait{ 0.2f };
 			const float left = Now(player, AV::kMagicka);
 			co_await Wait{ 1 };
 			Check(std::format("the button for \"{}\" casts its skill", slot), refusal.empty() && left < magicka, refusal.empty() ? Numbers(magicka, left) : refusal);
@@ -583,7 +609,7 @@ namespace pot::game
 			const bool open = m.Focused();
 			Shot(screen);
 			co_await Wait{ 2 };
-			m.Close();
+			m._prisma->Invoke(m._view, "close()");
 			co_await Wait{ 1 };
 			Check(std::format("the {} screen opens and closes", screen), open && !m.Focused(), std::format("open {}, closed {}", open, !m.Focused()));
 		}
@@ -625,29 +651,62 @@ namespace pot::game
 		menu(RE::MagicMenu::MENU_NAME, true);
 		Check("Skyrim's magic menu makes way for the skills", co_await Until{ [&] { return m.Focused() && !ui->IsMenuOpen(RE::MagicMenu::MENU_NAME); }, 5 });
 		co_await Wait{ 1 };
-		m.Received(R"({ "op": "ui.vanilla", "menu": "magic" })");
+		const char* const vanilla = "document.querySelector('.top-end button').click()";
+		m._prisma->Invoke(m._view, vanilla);
 		co_await Wait{ 2 };
 		Check("the button for Skyrim's own menu opens it", !m.Focused() && ui->IsMenuOpen(RE::MagicMenu::MENU_NAME));
 		menu(RE::MagicMenu::MENU_NAME, false);
 		co_await Wait{ 1 };
+		const auto gone = [=] { return !ui->IsMenuOpen(RE::CraftingMenu::MENU_NAME) && !player->GetOccupiedFurniture(); };
+		const auto cancel = [=] {
+			RE::BSFixedString event = RE::UserEvents::GetSingleton()->cancel;
+			if (const auto crafting = ui->GetMenu<RE::CraftingMenu>(); crafting && crafting->GetCraftingSubMenu())
+				crafting->GetCraftingSubMenu()->ProcessUserEvent(&event);
+		};
 		for (const auto& [name, id] : std::map<std::string, RE::FormID>{ { "forge", 0x0CAE0B }, { "enchanting table", 0x0BAD0D } }) {
 			const auto station = place(id, 200);
 			if (!station)
 				continue;
 			co_await Wait{ 2 };
 			station->ActivateRef(player, 0, nullptr, 0, false);
-			const bool ours = co_await Until{ [&] { return m.Focused(); }, 15 };
+			const bool ours = co_await Until{ [&] { return m.Focused(); }, 12 };
 			co_await Wait{ 1 };
 			Shot(name == "forge" ? "forge" : "enchanting");
 			Check(std::format("the {} opens the crafting screen", name), ours && m._station.get().get() == station.get() && !ui->IsMenuOpen(RE::CraftingMenu::MENU_NAME));
+			co_await Wait{ 1 };
+			m._prisma->Invoke(m._view, "close()");
+			bool left = co_await Until{ gone, 6 };
+			Check(std::format("the player leaves the {} after closing the screen", name), left);
+			if (!left) {
+				// What does get the player up?
+				const std::vector<std::pair<const char*, std::function<void()>>> ways{
+					{ "moving", [&] { Press(RE::INPUT_DEVICE::kKeyboard, RE::ControlMap::GetSingleton()->GetMappedKey(RE::UserEvents::GetSingleton()->forward, RE::INPUT_DEVICE::kKeyboard), 0.5f); } },
+					{ "activating", [&] { Press(RE::INPUT_DEVICE::kKeyboard, RE::ControlMap::GetSingleton()->GetMappedKey(RE::UserEvents::GetSingleton()->activate, RE::INPUT_DEVICE::kKeyboard)); } },
+					{ "a get-up package", [&] { player->InitiateGetUpPackage(); } },
+					{ "leaving Skyrim's own menu", [&] { m._vanillaNext = true; menu(RE::CraftingMenu::MENU_NAME, true); m.After(1.5f, cancel); } },
+					{ "stopping at once", [&] { player->StopInteractingQuick(true); } },
+				};
+				for (const auto& [way, act] : ways) {
+					act();
+					left = co_await Until{ [&, start = m._clock] { return m._clock > start + 2 && gone(); }, 5 };
+					Note(std::format("{} {}", way, left ? "gets the player up" : "doesn't get the player up"));
+					if (left)
+						break;
+				}
+			}
 			co_await Wait{ 2 };
-			m.Received(R"({ "op": "ui.vanilla", "menu": "crafting" })");
-			const bool theirs = co_await Until{ [&] { return ui->IsMenuOpen(RE::CraftingMenu::MENU_NAME); }, 15 };
-			co_await Wait{ 2 };
+			station->ActivateRef(player, 0, nullptr, 0, false);
+			co_await Until{ [&] { return m.Focused(); }, 12 };
+			co_await Wait{ 1 };
+			m._prisma->Invoke(m._view, vanilla);
+			const bool theirs = co_await Until{ [&] { return ui->IsMenuOpen(RE::CraftingMenu::MENU_NAME); }, 5 };
+			co_await Wait{ 1.5f };
+			Shot(name == "forge" ? "forge-skyrim" : "enchanting-skyrim");
 			Check(std::format("the {} can open Skyrim's crafting menu", name), theirs && ui->IsMenuOpen(RE::CraftingMenu::MENU_NAME) && !m.Focused());
-			menu(RE::CraftingMenu::MENU_NAME, false);
-			Check(std::format("the player leaves the {}", name), co_await Until{ [&] { return !ui->IsMenuOpen(RE::CraftingMenu::MENU_NAME) && !player->GetOccupiedFurniture(); }, 15 });
-			co_await Wait{ 2 };
+			co_await Wait{ 1 };
+			cancel();
+			Check(std::format("the player leaves Skyrim's crafting menu at the {}", name), co_await Until{ gone, 8 });
+			co_await Wait{ 1 };
 			station->Disable();
 		}
 

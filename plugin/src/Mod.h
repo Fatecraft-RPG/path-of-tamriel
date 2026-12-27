@@ -81,7 +81,7 @@ namespace pot::game
 		void Reset(RE::FormID a_ref);
 
 		// loot.cpp
-		void Died(RE::Actor* a_actor, RE::Actor* a_killer);
+		void Died(RE::Actor* a_actor, RE::Actor* a_killer, bool a_done);
 		void LookedAt(RE::TESObjectREFR* a_ref);
 		void TakeAll();
 
@@ -153,7 +153,9 @@ namespace pot::game
 		void               Send(const Json& a_message);
 		void               Received(const std::string& a_text);
 		void               Open(const std::string& a_screen);
-		void               Close();
+		void Close(bool a_leave = true);
+		/// Gets the player up from the crafting station.
+		static void LeaveStation();
 		void               Notify(const std::string& a_text, const std::string& a_color = {});
 		void               ShowSkills();
 		[[nodiscard]] bool InGameplay() const;

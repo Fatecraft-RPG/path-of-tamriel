@@ -74,14 +74,15 @@ namespace pot::game
 			_capturing = Get(request, "on", true);
 		} else if (op == "ui.vanilla") {
 			// Back to Skyrim's own version of this screen, once.
-			Close();
+			Close(false);
 			const auto station = _station.get();
 			if (Get<std::string>(request, "menu", "") == "magic") {
 				_vanillaNext = true;
 				ShowMenu(kMagic, true);
 			} else if (station) {
+				// The player is still at the station, so its menu only has to come back.
 				_vanillaNext = true;
-				station->ActivateRef(RE::PlayerCharacter::GetSingleton(), 0, nullptr, 0, false);
+				ShowMenu(kCrafting, true);
 			}
 		} else {
 			auto answer = _engine->Handle(request);
@@ -120,14 +121,23 @@ namespace pot::game
 		MenuChanged({}, true);
 	}
 
-	void Mod::Close()
+	void Mod::LeaveStation()
+	{
+		const auto seat = RE::PlayerCharacter::GetSingleton()->GetOccupiedFurniture().get();
+		if (IsOurStation(seat.get()) && !RE::UI::GetSingleton()->IsMenuOpen(kCrafting))
+			RE::CraftingMenu::QuitMenu();
+	}
+
+	void Mod::Close(bool a_leave)
 	{
 		_capturing = false;
 		if (_prisma && _prisma->HasFocus(_view))
 			_prisma->Unfocus(_view);
-		Later([this] {
+		Later([this, a_leave] {
 			SyncSoon();
 			MenuChanged({}, false);
+			if (a_leave)
+				LeaveStation();
 		});
 	}
 
