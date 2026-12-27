@@ -42,6 +42,11 @@ namespace pot::game
 			return;
 		}
 		_view = _prisma->CreateView("PathOfTamriel/index.html");
+		if (auto* newer = PRISMA_UI_API::RequestPluginAPI<PRISMA_UI_API::IVPrismaUI2>())
+			newer->RegisterConsoleCallback(_view, [](PrismaView, PRISMA_UI_API::ConsoleMessageLevel a_level, const char* a_text) {
+				if (a_level == PRISMA_UI_API::ConsoleMessageLevel::Error || a_level == PRISMA_UI_API::ConsoleMessageLevel::Warning)
+					logs::warn("screens: {}", a_text ? a_text : "");
+			});
 		_prisma->RegisterJSListener(_view, "potSend", [](const char* a_text) {
 			SKSE::GetTaskInterface()->AddTask([text = std::string(a_text ? a_text : "")] { Self().Received(text); });
 		});

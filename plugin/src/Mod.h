@@ -85,6 +85,7 @@ namespace pot::game
 		void MenuChanged(std::string_view a_menu, bool a_opening);
 
 	private:
+		friend class SelfTest;
 		using Uid = std::uint64_t;
 
 		// main.cpp

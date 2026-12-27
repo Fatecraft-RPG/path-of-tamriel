@@ -1,13 +1,13 @@
 # Test checklist
 
-**Nothing below has been tried in the game yet.** The order matters: the first parts carry everything after them, so stop and report if one fails. Each entry names what is most likely to go wrong.
+**So far only the first two points have been seen working in the game.** The order matters: the first parts carry everything after them, so stop and report if one fails. Each entry names what is most likely to go wrong.
 
 Before you start: use a new save, turn on **Settings, Testing, Test tools** and **Detailed log**, and keep a second save to go back to. Test tools hand out materials and gear, so you don't have to farm.
 
 ## 1. It starts
 
-- [ ] The main menu loads without a crash or a message from the mod.
-- [ ] `PathOfTamriel.log` ends its start-up without the word "error".
+- [x] The main menu loads without a crash or a message from the mod.
+- [x] `PathOfTamriel.log` ends its start-up without the word "error".
 - [ ] In a new game, F9 opens Settings and Esc closes it.
 - [ ] You can type in the search field, scroll with the mouse wheel, and drag a slider.
 - [ ] After closing, you can move and look around normally.

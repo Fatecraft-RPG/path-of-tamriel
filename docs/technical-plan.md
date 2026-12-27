@@ -22,6 +22,10 @@ The screens never decide anything. They ask the rules what is possible, what it 
 - Mutagen, for the plugin file.
 - nlohmann/json, for the content files.
 
+## Testing in the game
+
+`tools/selftest.ps1` starts Skyrim with `POT_SELFTEST=1`. The mod then starts a new game in a test room and tries items, crafting, modifiers, loot, a skill, the screens and saving by itself. It writes PASS or FAIL for each to `PathOfTamriel.log`, saves pictures of the screens, and closes the game. How things look and feel still needs a person.
+
 ## Choices I made
 
 The blueprint left these open or didn't mention them. All of them are settings or content unless noted.
@@ -54,7 +58,7 @@ The blueprint left these open or didn't mention them. All of them are settings o
 ## Next
 
 1. Chloe checks [the skill list](skill-list.md) and answers [the open questions](open-questions.md).
-2. The first test in the game, with [the checklist](test-checklist.md). Everything after this depends on it.
+2. The first test in the game, with the self-test and [the checklist](test-checklist.md). Everything after this depends on it.
 3. The first set of skills, starting with the ones that use Skyrim's own spells.
 4. Hits on everything in a swing, dash, parry and casting animations.
 5. Flasks, the Tab compass, enemy health bars and the constellation tree.

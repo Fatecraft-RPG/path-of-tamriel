@@ -1,4 +1,5 @@
 #include "Mod.h"
+#include "selftest.h"
 
 #include <random>
 
@@ -129,7 +130,8 @@ namespace pot::game
 		_engine = std::make_unique<Engine>("Data/SKSE/Plugins/PathOfTamriel");
 		for (const auto& p : _engine->GetProblems())
 			logs::warn("{}: {}", p.where, p.message);
-		if (!RE::TESDataHandler::GetSingleton()->LookupLoadedModByName(Forms::kFile)) {
+		// It is a light plugin, and Skyrim lists those apart from the others.
+		if (auto* data = RE::TESDataHandler::GetSingleton(); !data->LookupLoadedLightModByName(Forms::kFile) && !data->LookupLoadedModByName(Forms::kFile)) {
 			logs::error("PathOfTamriel.esp is not loaded");
 			RE::DebugMessageBox("Path of Tamriel is switched off because PathOfTamriel.esp is not active. Turn it on in your mod manager and start again.");
 			return;
@@ -163,6 +165,7 @@ namespace pot::game
 		CreateView();
 		Hook();
 		Listen();
+		SelfTest::Begin(*this);
 	}
 
 	void Mod::Listen()

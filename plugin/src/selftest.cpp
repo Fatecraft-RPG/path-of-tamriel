@@ -1,0 +1,453 @@
+#include "selftest.h"
+
+#include "Mod.h"
+
+#include <chrono>
+#include <coroutine>
+#include <fstream>
+#include <thread>
+
+namespace pot::game
+{
+	namespace
+	{
+		int passed = 0, failed = 0;
+
+		void Check(std::string_view a_what, bool a_ok, const std::string& a_detail = {})
+		{
+			++(a_ok ? passed : failed);
+			logs::info("SELFTEST {} {}{}{}", a_ok ? "PASS" : "FAIL", a_what, a_detail.empty() ? "" : ": ", a_detail);
+		}
+
+		void Note(const std::string& a_text) { logs::info("SELFTEST note {}", a_text); }
+
+		/// Continues on the main thread after this much real time, also while the game is paused or loading.
+		void Resume(std::coroutine_handle<> a_handle, std::function<bool()> a_until, float a_left, bool* a_result)
+		{
+			constexpr float kStep = 0.1f;
+			std::thread([=] {
+				std::this_thread::sleep_for(std::chrono::duration<float>(a_until ? kStep : a_left));
+				SKSE::GetTaskInterface()->AddTask([=] {
+					const bool there = !a_until || a_until();
+					if (!there && a_left > kStep)
+						return Resume(a_handle, a_until, a_left - kStep, a_result);
+					if (a_result)
+						*a_result = there;
+					a_handle.resume();
+				});
+			}).detach();
+		}
+
+		struct Wait
+		{
+			float seconds;
+			bool  await_ready() const noexcept { return false; }
+			void  await_suspend(std::coroutine_handle<> a_handle) const { Resume(a_handle, {}, seconds, nullptr); }
+			void  await_resume() const noexcept {}
+		};
+
+		struct Until
+		{
+			std::function<bool()> what;
+			float                 seconds;
+			bool                  met{ false };
+			bool                  await_ready() const noexcept { return false; }
+			void                  await_suspend(std::coroutine_handle<> a_handle) { Resume(a_handle, what, seconds, &met); }
+			bool                  await_resume() const noexcept { return met; }
+		};
+
+		void Console(const char* a_command, RE::TESObjectREFR* a_target = nullptr)
+		{
+			auto* factory = RE::IFormFactory::GetConcreteFormFactoryByType<RE::Script>();
+			if (auto* script = factory ? factory->Create() : nullptr) {
+				script->SetCommand(a_command);
+				script->CompileAndRun(a_target);
+				delete script;
+			}
+		}
+
+		void SetIni(const char* a_name, bool a_value)
+		{
+			for (RE::INISettingCollection* list : { RE::INISettingCollection::GetSingleton(), static_cast<RE::INISettingCollection*>(RE::INIPrefSettingCollection::GetSingleton()) })
+				if (auto* setting = list ? list->GetSetting(a_name) : nullptr)
+					setting->data.b = a_value;
+		}
+
+		/// A picture of the game, without anything else on the screen.
+		void Shot(const char* a_what)
+		{
+			Note(std::format("screenshot of {}: {}", a_what, RE::MenuControls::GetSingleton()->QueueScreenshot() ? "taken" : "not possible"));
+		}
+
+		/// How much of this the actor can have, with everything that is worn.
+		float Most(RE::Actor* a_actor, RE::ActorValue a_value)
+		{
+			return a_actor->AsActorValueOwner()->GetPermanentActorValue(a_value) + a_actor->GetActorValueModifier(RE::ACTOR_VALUE_MODIFIER::kTemporary, a_value);
+		}
+
+		float Now(RE::Actor* a_actor, RE::ActorValue a_value) { return a_actor->AsActorValueOwner()->GetActorValue(a_value); }
+
+		std::string Numbers(double a_before, double a_after) { return std::format("{:.1f} -> {:.1f}", a_before, a_after); }
+	}
+
+	struct SelfTest::Task
+	{
+		struct promise_type
+		{
+			Task                get_return_object() { return {}; }
+			std::suspend_never  initial_suspend() noexcept { return {}; }
+			std::suspend_never  final_suspend() noexcept { return {}; }
+			void                return_void() {}
+			void                unhandled_exception()
+			{
+				try {
+					throw;
+				} catch (const std::exception& e) {
+					Check("the test ran to its end", false, e.what());
+				}
+			}
+		};
+	};
+
+	void SelfTest::Begin(Mod& a_mod)
+	{
+		std::size_t size = 0;
+		char        value[16]{};
+		if (getenv_s(&size, value, "POT_SELFTEST") == 0 && size > 1)
+			Run(a_mod);
+	}
+
+	SelfTest::Task SelfTest::Run(Mod& m)
+	{
+		using AV = RE::ActorValue;
+		auto* const ui = RE::UI::GetSingleton();
+		auto* const player = RE::PlayerCharacter::GetSingleton();
+		auto* const equip = RE::ActorEquipManager::GetSingleton();
+		auto&       state = m._engine->GetState();
+		const auto& content = m._engine->GetContent();
+		const auto  playing = [=] {
+			return player->Is3DLoaded() && player->GetParentCell() && !ui->IsMenuOpen(RE::LoadingMenu::MENU_NAME) && !ui->IsMenuOpen(RE::MainMenu::MENU_NAME);
+		};
+
+		Note("started");
+		SetIni("bAlwaysActive:General", true);
+		SetIni("bDisableAutoSave:SaveGame", true);
+		SetIni("bAllowScreenshot:Display", true);
+		co_await Until{ [=] { return ui->IsMenuOpen(RE::MainMenu::MENU_NAME); }, 90 };
+
+		// ---- Start-up ---------------------------------------------------------------------------
+		Check("the screens page loaded", co_await Until{ [&] { return m._viewReady; }, 20 });
+		Check("the content has no problems", m._engine->GetProblems().empty(), std::format("{}", m._engine->GetProblems().size()));
+		Check("every material has its item", m._materials.size() == Forms::kMaterialKinds.size(), std::format("{} of {}", m._materials.size(), Forms::kMaterialKinds.size()));
+		std::size_t spells = 0;
+		for (const auto& skill : content.skills.All())
+			spells += skill.enabled && !skill.form.empty();
+		Check("every skill has its spell", m._spells.size() == spells, std::format("{} of {}", m._spells.size(), spells));
+		Check("every element has its hit spell", std::all_of(m._hitSpells.begin(), m._hitSpells.end(), [](const auto& a_entry) { return a_entry.second != nullptr; }));
+		if (const auto folder = SKSE::log::log_directory()) {
+			std::ofstream file(*folder / "PathOfTamriel-gear.tsv");
+			for (const auto& base : m._engine->GetCatalogue().All())
+				file << (base.dropWeight > 0 ? "drops" : "known") << '\t' << base.cls << '\t' << base.tier << '\t' << base.name << '\t' << base.key << '\n';
+		}
+
+		// ---- A new game -------------------------------------------------------------------------
+		co_await Wait{ 2 };
+		Console("coc QASmoke");
+		const bool in = co_await Until{ playing, 120 };
+		Check("the test room loaded", in);
+		if (!in) {
+			RE::Main::GetSingleton()->GetRuntimeData().quitGame = true;
+			co_return;
+		}
+		co_await Wait{ 3 };
+		Note(std::format("Skyrim announced the new game by itself: {}", m._ready));
+		if (!m._ready) {
+			m.Revert();
+			m.GameStarted();
+		}
+		m._engine->SetStation(true);
+		co_await Wait{ 1 };
+		const auto position = player->GetPosition();
+		Note(std::format("level {}, health {:.0f}, at {:.0f} {:.0f} {:.0f}", player->GetLevel(), Most(player, AV::kHealth), position.x, position.y, position.z));
+
+		const auto make = [&](const char* a_key, Rarity a_rarity, std::vector<ModRoll> a_mods = {}) -> Uid {
+			const auto* base = m._engine->GetCatalogue().Find(a_key);
+			if (!base) {
+				Check("the test's gear exists", false, a_key);
+				return 0;
+			}
+			const auto uid = m._engine->Adopt(*base, 1, a_rarity);
+			if (!a_mods.empty())
+				state.items.at(uid).mods = std::move(a_mods);
+			m.Give(player, uid);
+			return uid;
+		};
+		const auto craft = [&](const Json& a_action) {
+			const auto answer = m._engine->Handle({ { "op", "craft.do" }, { "action", a_action } });
+			return answer.value("ok", false) ? std::string() : answer.dump();
+		};
+		const auto wear = [&](Uid a_uid, bool a_on) {
+			const auto held = m.Find(a_uid);
+			if (!held)
+				return false;
+			if (a_on)
+				equip->EquipObject(player, held->object, held->list, 1, nullptr, false, false, false, true);
+			else
+				equip->UnequipObject(player, held->object, held->list, 1, nullptr, false, false, false, true);
+			return true;
+		};
+		const auto place = [&](RE::FormID a_id, float a_distance) -> RE::NiPointer<RE::TESObjectREFR> {
+			auto* form = RE::TESForm::LookupByID<RE::TESBoundObject>(a_id);
+			auto  ref = form ? player->PlaceObjectAtMe(form, false) : nullptr;
+			if (ref) {
+				auto        where = player->GetPosition();
+				const float heading = player->GetAngleZ();
+				where.x += std::sin(heading) * a_distance;
+				where.y += std::cos(heading) * a_distance;
+				ref->SetPosition(where);
+			}
+			return ref;
+		};
+
+		// ---- Items keep their identity ----------------------------------------------------------
+		constexpr auto kSword = "Skyrim.esm|0x012EB7";
+		const auto     a = make(kSword, Rarity::Normal), b = make(kSword, Rarity::Normal);
+		co_await Wait{ 1 };
+		{
+			const auto one = m.Find(a), two = m.Find(b);
+			Check("two equal swords stay two items", one && two && one->list != two->list);
+			Check("both count as carried", m._carried.contains(a) && m._carried.contains(b));
+		}
+		state.Add("currency:formula:9", 5);
+		state.Add("scrap:9", 500);
+		state.Add("scrap:8", 500);
+		auto refusal = craft({ { "type", "currency" }, { "currency", "formula" }, { "tier", 9 }, { "item", a } });
+		Check("a currency works on a sword", refusal.empty() && state.items.at(a).rarity == Rarity::Rare, refusal);
+		Check("the other sword is unchanged", state.items.at(b).rarity == Rarity::Normal && state.items.at(b).mods.empty());
+		if (const auto held = m.Find(a)) {
+			const auto* text = held->list->GetByType<RE::ExtraTextDisplayData>();
+			Check("Skyrim shows the crafted name", text && text->displayName == DisplayName(state.items.at(a), content).c_str(), text ? text->displayName.c_str() : "no name");
+		}
+		refusal = craft({ { "type", "temper" }, { "item", a } });
+		co_await Wait{ 1 };
+		{
+			const auto  held = m.Find(a);
+			const auto* health = held ? held->list->GetByType<RE::ExtraHealth>() : nullptr;
+			Check("tempering makes the sword stronger", refusal.empty() && health && health->health > 1.0f, refusal.empty() ? std::format("{:.2f}", health ? health->health : 0) : refusal);
+		}
+		const auto mods = state.items.at(a).mods.size();
+		refusal = craft({ { "type", "reforge" }, { "item", b } });
+		co_await Wait{ 1 };
+		{
+			const auto held = m.Find(b);
+			Check("reforging changes the material", refusal.empty() && held && m.FormOf(state.items.at(b)) == held->object && state.items.at(b).tier == 8,
+				refusal.empty() ? std::format("{} (tier {})", held ? held->object->GetName() : "lost", state.items.at(b).tier) : refusal);
+		}
+		if (const auto held = m.Find(a)) {
+			const auto dropped = player->DropObject(held->object, held->list, 1).get();
+			co_await Wait{ 1.5f };
+			Check("a dropped sword leaves the inventory", dropped && !m.Find(a));
+			if (dropped)
+				player->PickUpObject(dropped.get(), 1);
+			co_await Wait{ 1.5f };
+			Check("it is the same sword when picked up", m.Find(a).has_value() && state.items.contains(a) && state.items.at(a).mods.size() == mods);
+		}
+		if (const auto chest = place(0x020673, 150)) {
+			co_await Wait{ 1 };
+			if (const auto held = m.Find(a))
+				player->RemoveItem(held->object, 1, RE::ITEM_REMOVE_REASON::kStoreInContainer, held->list, chest.get());
+			co_await Wait{ 1 };
+			const bool left = !m.Find(a);
+			RE::ExtraDataList*  list = nullptr;
+			RE::TESBoundObject* object = nullptr;
+			if (auto* changes = chest->GetInventoryChanges(); changes && changes->entryList)
+				for (auto* entry : *changes->entryList)
+					if (entry && entry->extraLists)
+						for (auto* each : *entry->extraLists)
+							if (each && m.Identify(each, entry->object, {}) == a) {
+								list = each;
+								object = entry->object;
+							}
+			Check("the sword is known inside a chest", left && list);
+			if (list)
+				chest->RemoveItem(object, 1, RE::ITEM_REMOVE_REASON::kRemove, list, player);
+			co_await Wait{ 1 };
+			Check("it comes back from the chest", m.Find(a).has_value());
+		}
+
+		// ---- Modifiers --------------------------------------------------------------------------
+		co_await Wait{ 1 };
+		const auto  necklace = make("Skyrim.esm|0x0877D5", Rarity::Magic, { { "hardy", 5, 30 } });
+		const auto  boots = make("Skyrim.esm|0x013910", Rarity::Magic, { { "of-swiftness", 5, 20 } });
+		co_await Wait{ 1 };
+		const float health = Most(player, AV::kHealth), speed = Now(player, AV::kSpeedMult);
+		wear(necklace, true);
+		wear(boots, true);
+		co_await Wait{ 2 };
+		Check("a necklace with 30 health gives 30", std::abs(Most(player, AV::kHealth) - health - 30) < 0.5f, Numbers(health, Most(player, AV::kHealth)));
+		Check("boots with 20% speed give 20", std::abs(Now(player, AV::kSpeedMult) - speed - 20) < 0.5f, Numbers(speed, Now(player, AV::kSpeedMult)));
+		wear(necklace, false);
+		co_await Wait{ 2 };
+		Check("the health goes when it comes off", std::abs(Most(player, AV::kHealth) - health) < 0.5f, Numbers(health, Most(player, AV::kHealth)));
+		for (int i = 0; i < 10; ++i) {
+			wear(necklace, i % 2 == 0);
+			co_await Wait{ 0.15f };
+		}
+		wear(necklace, true);
+		co_await Wait{ 2.5f };
+		Check("ten quick changes still give 30", std::abs(Most(player, AV::kHealth) - health - 30) < 0.5f, Numbers(health, Most(player, AV::kHealth)));
+
+		// ---- Loot -------------------------------------------------------------------------------
+		std::vector<RE::NiPointer<RE::TESObjectREFR>> bodies;
+		for (int i = 0; i < 6; ++i)
+			if (auto ref = place(i % 2 ? 0x03DE8A : 0x03DE89, 200.0f + 40 * static_cast<float>(i)))
+				bodies.push_back(ref);
+		co_await Wait{ 3 };
+		for (const auto& body : bodies)
+			if (auto* actor = body->As<RE::Actor>())
+				actor->KillImmediate();
+		co_await Wait{ 3 };
+		std::size_t looted = 0, drops = 0;
+		for (const auto& body : bodies) {
+			looted += m._filled.contains(body->GetFormID());
+			drops += m._placed.contains(body->GetFormID()) ? m._placed.at(body->GetFormID()).size() : 0;
+		}
+		Check("dead enemies are given loot", !bodies.empty() && looted == bodies.size(), std::format("{} of {} bodies, {} drops of ours", looted, bodies.size(), drops));
+		std::size_t opened = 0;
+		for (const RE::FormID id : { 0x020671, 0x020672, 0x020673, 0x07AA90 }) {
+			const auto chest = place(id, 150);
+			if (!chest)
+				continue;
+			co_await Wait{ 1 };
+			m.LookedAt(chest.get());
+			opened += m._filled.contains(chest->GetFormID());
+			drops += m._placed.contains(chest->GetFormID()) ? m._placed.at(chest->GetFormID()).size() : 0;
+		}
+		Check("chests are given loot", opened == 4, std::format("{} of 4", opened));
+		Check("something of ours dropped", drops > 0, std::format("{}", drops));
+		for (const auto& body : bodies) {
+			if (!m._placed.contains(body->GetFormID()))
+				continue;
+			const auto uids = m._placed.at(body->GetFormID());
+			m.LookedAt(body.get());
+			Check("the quick loot list shows a body's loot", m._lootShown, std::format("{} lines", m._lootLines.size()));
+			co_await Wait{ 1 };
+			Shot("the quick loot list");
+			co_await Wait{ 1 };
+			m.LookedAt(body.get());
+			m.TakeAll();
+			co_await Wait{ 2 };
+			std::size_t here = 0, gear = 0;
+			for (const auto uid : uids)
+				if (state.items.contains(uid)) {
+					++gear;
+					here += m._carried.contains(uid);
+				}
+			Check("take all moves it to the player", here == gear && std::none_of(uids.begin(), uids.end(), [&](Uid a_uid) { return state.bundles.contains(a_uid); }), std::format("{} of {} pieces of gear", here, gear));
+			break;
+		}
+
+		// ---- Skills and hits --------------------------------------------------------------------
+		const auto fight = [&](float a_distance) {
+			auto  ref = place(0x03DE8A, a_distance);
+			auto* actor = ref ? ref->As<RE::Actor>() : nullptr;
+			if (actor)
+				actor->EnableAI(false);
+			return ref;
+		};
+		const auto blade = make(kSword, Rarity::Magic, { { "ember", 5, 20 } });
+		state.skills["firebolt"] = 1;
+		co_await Wait{ 1 };
+		auto loadouts = m._engine->GetLoadouts();
+		refusal = loadouts.SetWeapon(state.active, "main", blade);
+		m.EquipLoadout();
+		co_await Wait{ 2.5f };
+		{
+			const auto held = m.Find(blade);
+			Check("the loadout equips its weapon", refusal.empty() && held && held->worn, refusal);
+		}
+		player->DrawWeaponMagicHands(true);
+		if (const auto target = fight(100)) {
+			co_await Wait{ 3 };
+			auto* const actor = target->As<RE::Actor>();
+			const float before = Now(actor, AV::kHealth);
+			player->NotifyAnimationGraph("attackStart");
+			co_await Wait{ 2 };
+			Check("a sword hit lands with its fire damage", before - Now(actor, AV::kHealth) >= 20, Numbers(before, Now(actor, AV::kHealth)));
+			actor->KillImmediate();
+			co_await Wait{ 1 };
+			target->Disable();
+		}
+		refusal = m._engine->GetLoadouts().SetSkill(state.active, "main", "firebolt");
+		m.RefreshSkills();
+		if (const auto target = fight(400)) {
+			co_await Wait{ 3 };
+			auto* const actor = target->As<RE::Actor>();
+			const float before = Now(actor, AV::kHealth), magicka = Now(player, AV::kMagicka);
+			const bool  fired = m.Fire("main", true);
+			const float left = Now(player, AV::kMagicka);
+			co_await Wait{ 0.2f };
+			Shot("a cast");
+			co_await Wait{ 2 };
+			Check("casting a skill costs magicka", refusal.empty() && fired && left < magicka, refusal.empty() ? Numbers(magicka, left) : refusal);
+			Check("the skill hits its target", before - Now(actor, AV::kHealth) >= 10, Numbers(before, Now(actor, AV::kHealth)));
+			actor->KillImmediate();
+		}
+		const auto bow = make("Skyrim.esm|0x013985", Rarity::Normal);
+		co_await Wait{ 1 };
+		refusal = m._engine->GetLoadouts().SetWeapon((state.active + 1) % static_cast<int>(state.loadouts.size()), "main", bow);
+		m._engine->GetLoadouts().Cycle();
+		m.EquipLoadout();
+		co_await Wait{ 2.5f };
+		{
+			const auto held = m.Find(bow);
+			Check("switching loadouts equips the bow", refusal.empty() && held && held->worn, refusal);
+		}
+		m._engine->GetLoadouts().Activate(0);
+		m.EquipLoadout();
+		co_await Wait{ 2.5f };
+		{
+			const auto held = m.Find(blade);
+			Check("switching back equips the sword", held && held->worn);
+		}
+
+		// ---- Screens ----------------------------------------------------------------------------
+		for (const char* screen : { "crafting", "skills", "stash", "filter", "settings" }) {
+			m.Open(screen);
+			co_await Wait{ 1.5f };
+			const bool open = m.Focused();
+			Shot(screen);
+			co_await Wait{ 1 };
+			m.Close();
+			co_await Wait{ 1 };
+			Check(std::format("the {} screen opens and closes", screen), open && !m.Focused(), std::format("open {}, closed {}", open, !m.Focused()));
+		}
+
+		// ---- Saving -----------------------------------------------------------------------------
+		constexpr auto kSave = "PathOfTamrielSelfTest";
+		const Json     items = m._engine->SaveGame()["items"];
+		const float    worn = Most(player, AV::kHealth);
+		RE::BGSSaveLoadManager::GetSingleton()->Save(kSave);
+		co_await Wait{ 5 };
+		state.skills.clear();  // the load has to bring this back
+		RE::BGSSaveLoadManager::GetSingleton()->Load(kSave, true);
+		const bool reset = co_await Until{ [&] { return !m._ready; }, 30 };
+		const bool back = reset && co_await Until{ [&] { return m._ready && playing(); }, 120 };
+		co_await Wait{ 4 };
+		Check("the save loads", back);
+		if (back) {
+			Check("the items are the same after loading", m._engine->SaveGame()["items"] == items, std::format("{} before, {} after", items.size(), state.items.size()));
+			Check("the skills are back after loading", state.skills.contains("firebolt"));
+			const auto held = m.Find(a);
+			Check("the crafted sword is still that sword", held && held->list && held->object == m.FormOf(state.items.at(a)));
+			Check("worn health counts once after loading", std::abs(Most(player, AV::kHealth) - worn) < 0.5f, Numbers(worn, Most(player, AV::kHealth)));
+		}
+
+		const auto start = std::chrono::steady_clock::now();
+		m.Sync();
+		Note(std::format("one inventory check takes {:.2f} ms", std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count()));
+		logs::info("SELFTEST DONE {} passed, {} failed", passed, failed);
+		co_await Wait{ 1 };
+		RE::Main::GetSingleton()->GetRuntimeData().quitGame = true;
+	}
+}
