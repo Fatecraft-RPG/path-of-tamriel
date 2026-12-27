@@ -62,7 +62,7 @@ const tests = {
 		await shard.click();
 		await settle();
 		await p.click('#craft-go');
-		await p.waitForFunction(() => itemBy(Craft.item).mods.some(m => m.id === 'heavy'));
+		await p.waitForFunction(() => itemBy(Craft.item).mods.some(m => m.id === 'weighty'));
 		await p.locator('.stone', { hasText: "Clavicus's Bargain" }).dispatchEvent('mousedown', { button: 2 });
 		await p.waitForTimeout(80);
 		await settle();

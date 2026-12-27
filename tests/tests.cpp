@@ -401,12 +401,12 @@ namespace
 		CHECK_EQ(Error(g.Use("favour", 3, uid)), "");
 		while (!g.At(uid).mods.empty())
 			CHECK_EQ(Error(g.Use("hunger", -1, uid)), "");
-		for (const char* id : { "sharp", "heavy", "of-precision", "of-thirst" }) {
+		for (const char* id : { "sharp", "weighty", "of-the-quick-hand", "of-thirst" }) {
 			g.Give(MakeKey("shard", id, 5));
 			CHECK_EQ(Error(g.Do({ { "type", "shard" }, { "modifier", id }, { "tier", 5 }, { "item", uid } })), "");
 		}
 		g.Give("shard:burning:5");
-		CHECK_EQ(Error(g.Do({ { "type", "shard" }, { "modifier", "burning" }, { "tier", 5 }, { "item", uid } })), "no-prefix-room");
+		CHECK_EQ(Error(g.Do({ { "type", "shard" }, { "modifier", "ember" }, { "tier", 5 }, { "item", uid } })), "no-prefix-room");
 		CHECK_EQ(Error(g.Do({ { "type", "shard" }, { "modifier", "sharp" }, { "tier", 5 }, { "item", uid } })), "not-better");
 		g.Give("shard:sharp:3");
 		CHECK_EQ(Error(g.Do({ { "type", "shard" }, { "modifier", "sharp" }, { "tier", 3 }, { "item", uid } })), "");
@@ -479,7 +479,7 @@ namespace
 		std::set<std::string> seen;
 		for (int i = 0; i < 400; ++i) {
 			const auto uid = g.Make("sword", 3, Rarity::Rare);
-			g.At(uid).mods = { { "sharp", 3, 40, false }, { "heavy", 3, 25, false }, { "of-precision", 3, 13, false }, { "of-thirst", 3, 7, false } };
+			g.At(uid).mods = { { "sharp", 3, 40, false }, { "weighty", 3, 25, false }, { "of-the-quick-hand", 3, 13, false }, { "of-thirst", 3, 7, false } };
 			const auto reply = g.Use("brand", -1, uid);
 			CHECK_EQ(Error(reply), "");
 			const auto& item = g.At(uid);
