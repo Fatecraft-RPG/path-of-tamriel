@@ -44,9 +44,16 @@ jobs:
           path: ~/xwin
           key: xwin-0.10.0
       - name: Windows toolchain
+        id: toolchain
         run: |
           sudo tools/setup-linux-toolchain.sh "$HOME/xwin"
           sudo chown -R "$USER" "$HOME/xwin"
+          echo "clang=$(clang-cl-20 --version | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+      # Keeps the finished CommonLibSSE. The mod's own files are always newer than the cache, so they are always rebuilt.
+      - uses: actions/cache@v4
+        with:
+          path: build
+          key: plugin-${{ steps.toolchain.outputs.clang }}-${{ hashFiles('cmake/**', '**/CMakeLists.txt', 'tools/setup-linux-toolchain.sh') }}
       - name: Plugin
         run: |
           export XWIN_SYSROOT="$HOME/xwin"
