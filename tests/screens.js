@@ -174,6 +174,7 @@ const tests = {
 		await p.waitForFunction(() => setting('loot.quantity') !== 250);
 
 		await page('Game content');
+		await p.waitForSelector('.page .card b');  // the list takes a moment, and an empty one would skip these checks
 		for (const name of await p.locator('.page .card b').allInnerTexts()) {
 			await p.locator('.page .card', { has: p.locator(`b:text-is("${name}")`) }).click();
 			await p.waitForSelector('.content-editor .field');
