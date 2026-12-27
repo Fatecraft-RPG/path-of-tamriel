@@ -67,8 +67,8 @@ namespace pot
 		void              Forget(std::uint64_t a_uid);
 		/// Moves a bundle into the wallet. Returns nothing if there is no such bundle.
 		std::optional<Bundle> Collect(std::uint64_t a_uid);
-		/// Gold stays in Skyrim's own inventory, so the plugin tells the engine how much there is.
-		void              SetGold(long long a_count) { a_count > 0 ? void(_state.wallet["gold"] = a_count) : void(_state.wallet.erase("gold")); }
+		/// Some things stay in Skyrim's own inventory, such as gold, so the plugin tells the engine how many there are.
+		void              Mirror(const std::string& a_key, long long a_count) { a_count > 0 ? void(_state.wallet[a_key] = a_count) : void(_state.wallet.erase(a_key)); }
 
 		/// The loot list, filtered and sorted, ready to draw.
 		[[nodiscard]] Json LootView(const std::vector<LootLine>& a_lines) const;

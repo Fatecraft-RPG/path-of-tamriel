@@ -56,5 +56,11 @@
 	"refuse.no-filter": "That filter doesn't exist.",
 	"refuse.needs-name": "Give it a name first.",
 	"refuse.cannot-write": "The file couldn't be saved. Check that the game may write to its folder.",
-	"refuse.debug-off": "Turn on Test tools in Settings first."
+	"refuse.debug-off": "Turn on Test tools in Settings first.",
+
+	// Short notes while playing.
+	"hud.evaded": "Evaded",
+	"hud.blocked": "Blocked",
+	"hud.not-yours": "These things belong to someone else.",
+	"hud.needs": "{0} needs {1} {2}"
 }

@@ -277,6 +277,8 @@ namespace pot
 		r = Resolve(*skill, level, supports);
 		if (basic)
 			return r;
+		r.stats["damage"] *= _settings.Num("skills.damage") / 100.0;
+		r.stats["cost"] *= _settings.Num("skills.cost") / 100.0;
 		if (owned == _state.skills.end())
 			r.problem = "not-owned";
 		else if (!CanUse(*skill, a_slot, cls))

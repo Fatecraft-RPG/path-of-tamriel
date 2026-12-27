@@ -16,7 +16,7 @@
 				{ "id": "keys.middleSkill", "type": "key", "label": "Middle-mouse skill", "default": 258, "help": "258 is the middle mouse button." },
 				{ "id": "keys.takeAll", "type": "key", "label": "Take all shown loot", "default": 19, "help": "Default R. Takes everything the quick loot list shows, and leaves what the filter hides." },
 				{ "id": "keys.modifier", "type": "key", "label": "Gamepad: hold for skill buttons", "default": 0, "help": "0 means none. While this button is held, the gamepad buttons below fire skills.", "advanced": true },
-				{ "id": "keys.padPower", "type": "key", "label": "Gamepad: powers-key skill", "default": 274, "help": "274 is the left shoulder button.", "advanced": true },
+				{ "id": "keys.padPower", "type": "key", "label": "Gamepad: powers-key skill", "default": 275, "help": "275 is the right shoulder button, the one Skyrim uses for shouts.", "advanced": true },
 				{ "id": "keys.padMiddle", "type": "key", "label": "Gamepad: middle-mouse skill", "default": 0, "advanced": true, "help": "0 means none." }
 			]
 		},
@@ -102,7 +102,8 @@
 				{ "id": "items.rarePerSide", "type": "integer", "label": "Rare: modifiers per side", "default": 2, "min": 0, "max": 6, "help": "2 per side makes the four modifiers of a Rare." },
 				{ "id": "items.requirementPerTier", "type": "number", "label": "Skill needed per tier", "default": 9, "min": 0, "max": 11, "step": 0.5, "help": "Iron needs nothing. Each better material needs this much more of the matching skill, such as One-Handed." },
 				{ "id": "items.enforceRequirement", "type": "toggle", "label": "Requirements block equipping", "default": true, "help": "When off, requirements are only shown." },
-				{ "id": "items.fillTierGaps", "type": "toggle", "label": "Fill missing materials", "default": true, "help": "Some gear has no model for every tier. This reuses the nearest one, so every kind of gear exists in all ten tiers." }
+				{ "id": "items.fillTierGaps", "type": "toggle", "label": "Fill missing materials", "default": true, "help": "Some gear has no model for every tier. This reuses the nearest one, so every kind of gear exists in all ten tiers." },
+				{ "id": "items.gapPower", "type": "number", "label": "Strength of filled materials", "help": "Percent of Skyrim's own tempering added for each tier a borrowed item was raised, so it is as strong as its tier.", "default": 15, "min": 0, "max": 100, "step": 1, "advanced": true }
 			]
 		},
 		{
@@ -154,6 +155,7 @@
 				{ "id": "skills.cost", "type": "number", "label": "Skill cost", "default": 100, "min": 0, "max": 1000, "step": 5, "help": "Percent." },
 				{ "id": "skills.castInterval", "type": "number", "label": "Time between casts", "default": 0.7, "min": 0.1, "max": 5, "step": 0.05, "help": "Seconds, before cast speed." },
 				{ "id": "skills.spread", "type": "number", "label": "Angle between projectiles", "default": 7, "min": 0, "max": 45, "help": "Degrees." },
+				{ "id": "skills.splashRadius", "type": "number", "label": "Splash distance", "help": "Feet. How far splash damage reaches from the enemy that was hit.", "default": 10, "min": 1, "max": 50, "step": 1, "advanced": true },
 				{ "id": "skills.critMultiplier", "type": "number", "label": "Critical hit damage", "default": 200, "min": 100, "max": 1000, "step": 10, "help": "Percent, for skills." },
 				{ "id": "loadouts.count", "type": "integer", "label": "Number of loadouts", "default": 2, "min": 1, "max": 8, "help": "The switch key goes through them in order." }
 			]
