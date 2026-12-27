@@ -58,10 +58,17 @@ namespace pot
 		void               LoadGame(const Json& a_save);
 		[[nodiscard]] Json SaveGame() const { return _state.ToJson(); }
 
-		/// Rolls loot from the save's own random stream and registers any gear. Returned items have their uid set.
+		/// Rolls loot from the save's own random stream and registers it, so each drop has the uid the plugin puts on it.
 		std::vector<Drop> RollLoot(std::string_view a_source, int a_areaLevel, double a_rarityBonus = 0);
 		std::uint64_t     Register(Item a_item);
+		std::uint64_t     Register(Bundle a_bundle);
+		/// Takes on an item the game made itself.
+		std::uint64_t     Adopt(const Base& a_base, int a_level, Rarity a_rarity);
 		void              Forget(std::uint64_t a_uid);
+		/// Moves a bundle into the wallet. Returns nothing if there is no such bundle.
+		std::optional<Bundle> Collect(std::uint64_t a_uid);
+		/// Gold stays in Skyrim's own inventory, so the plugin tells the engine how much there is.
+		void              SetGold(long long a_count) { a_count > 0 ? void(_state.wallet["gold"] = a_count) : void(_state.wallet.erase("gold")); }
 
 		/// The loot list, filtered and sorted, ready to draw.
 		[[nodiscard]] Json LootView(const std::vector<LootLine>& a_lines) const;

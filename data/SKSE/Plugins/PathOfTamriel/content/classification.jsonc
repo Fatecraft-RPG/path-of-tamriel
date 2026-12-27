@@ -34,6 +34,13 @@
 		"ArmorMaterialSteelPlate": 5, "DLC2ArmorMaterialNordicHeavy": 4, "DLC2ArmorMaterialBonemoldHeavy": 5, "DLC2ArmorMaterialChitinHeavy": 3,
 		"ArmorMaterialEbony": 2, "DLC2ArmorMaterialStalhrimHeavy": 2, "ArmorMaterialDaedric": 1, "ArmorMaterialDragonplate": 0
 	},
+	// Gear the mod recognises and takes on when you pick it up, but that never drops by itself.
+	"foundMaterials": {
+		"WeapMaterialDraugr": 9, "WeapMaterialDraugrHoned": 8, "WeapMaterialFalmer": 7, "WeapMaterialFalmerHoned": 5,
+		"ArmorMaterialImperialHeavy": 8, "ArmorMaterialImperialStudded": 8, "ArmorMaterialForsworn": 8, "ArmorMaterialBearStormcloak": 6,
+		"ArmorMaterialPenitus": 5, "ArmorMaterialThievesGuild": 6, "ArmorMaterialThievesGuildLeader": 3, "ArmorMaterialBlades": 5, "ArmorMaterialFalmer": 7,
+		"DLC1ArmorMaterialFalmerHardened": 5, "DLC1ArmorMaterialDawnguard": 6, "DLC1ArmorMaterialHunter": 6, "DLC1ArmorMaterialVampire": 4, "DLC2ArmorMaterialMoragTong": 4
+	},
 	"lightMaterials": {
 		"ArmorMaterialHide": 9, "ArmorMaterialStudded": 9, "ArmorMaterialLeather": 8, "ArmorMaterialImperialLight": 7, "ArmorMaterialStormcloak": 7,
 		"DLC2ArmorMaterialChitinLight": 6, "ArmorMaterialElven": 5, "ArmorMaterialElvenGilded": 4, "ArmorMaterialScaled": 4, "DLC2ArmorMaterialNordicLight": 4,
@@ -49,11 +56,14 @@
 
 	// What a borrowed model is called when a kind of gear has none in a tier, by how many tiers it was raised.
 	"gapNames": ["{0}", "Reinforced {0}", "Hardened {0}", "Masterwork {0}", "Peerless {0}"],
+	"gapWorse": "Worn {0}",
 
 	// Gear with these keywords is one of a kind: it counts as Unique and takes only sockets and the final craft.
 	"uniqueKeywords": ["DaedricArtifact", "MagicDisallowEnchanting"],
 	// Gear with these keywords never drops and is never changed.
-	"skipKeywords": ["Dummy"],
+	"skipKeywords": ["Dummy", "VendorNoSale"],
+	// Classes whose gear keeps its built-in enchantment, because that is what makes it work.
+	"keepEnchanted": ["staff"],
 	// Quest and hidden gear to leave out, as "File.esm|0xID".
 	"skipForms": [],
 

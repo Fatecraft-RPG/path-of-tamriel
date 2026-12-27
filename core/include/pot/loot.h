@@ -6,9 +6,10 @@ namespace pot
 {
 	struct Drop
 	{
-		std::string key;  // wallet key, or empty for a piece of gear
-		long long   count{ 1 };
-		Item        item;  // uid stays 0 until it is added to the state
+		std::string   key;  // wallet key, or empty for a piece of gear
+		long long     count{ 1 };
+		Item          item;
+		std::uint64_t uid{ 0 };  // set once the engine has registered it; gold and soul gems have none
 	};
 
 	class LootRoller

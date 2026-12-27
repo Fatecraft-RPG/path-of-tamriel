@@ -167,8 +167,40 @@ namespace pot
 		return uid;
 	}
 
+	std::uint64_t Engine::Register(Bundle a_bundle)
+	{
+		const auto uid = _state.nextUid++;
+		_state.bundles[uid] = std::move(a_bundle);
+		return uid;
+	}
+
+	std::uint64_t Engine::Adopt(const Base& a_base, int a_level, Rarity a_rarity)
+	{
+		const LootRoller roller(_content, _settings, _catalogue);
+		Item             item = roller.Plain(a_base, _content.TierForLevel(a_level), a_level);
+		if (a_rarity == Rarity::Unique)
+			item.rarity = a_rarity;
+		else
+			roller.MakeRarity(item, a_rarity, _state.lootRng);
+		return Register(std::move(item));
+	}
+
+	std::optional<Bundle> Engine::Collect(std::uint64_t a_uid)
+	{
+		const auto it = _state.bundles.find(a_uid);
+		if (it == _state.bundles.end())
+			return std::nullopt;
+		auto bundle = std::move(it->second);
+		_state.bundles.erase(it);
+		_state.Add(bundle.key, bundle.count);
+		return bundle;
+	}
+
 	void Engine::Forget(std::uint64_t a_uid)
 	{
+		_state.bundles.erase(a_uid);
+		if (!_state.items.contains(a_uid))
+			return;
 		_state.items.erase(a_uid);
 		_carried.erase(a_uid);
 		GetLoadouts().Normalise();
@@ -178,9 +210,12 @@ namespace pot
 	{
 		const LootRoller roller(_content, _settings, _catalogue);
 		auto             drops = roller.Roll(a_source, a_areaLevel, _state.lootRng, a_rarityBonus);
-		for (auto& drop : drops)
+		for (auto& drop : drops) {
 			if (drop.key.empty())
-				drop.item.uid = Register(drop.item);
+				drop.uid = drop.item.uid = Register(drop.item);
+			else if (const auto kind = ParseKey(drop.key).kind; kind != "gold" && kind != "soulgem")
+				drop.uid = Register(Bundle{ drop.key, drop.count });
+		}
 		return drops;
 	}
 
@@ -301,7 +336,11 @@ namespace pot
 		};
 		std::vector<Row> rows;
 		int              hidden = 0;
-		for (const auto& line : a_lines) {
+		for (auto line : a_lines) {
+			if (const auto it = _state.bundles.find(line.uid); it != _state.bundles.end()) {
+				line.key = it->second.key;
+				line.count = it->second.count;
+			}
 			FilterVerdict verdict;
 			Json          row{ { "ref", line.ref }, { "name", line.name }, { "count", line.count }, { "rarity", "" }, { "tier", -1 }, { "kind", line.kind } };
 			int           rarity = -1;

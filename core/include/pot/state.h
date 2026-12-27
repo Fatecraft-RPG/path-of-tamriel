@@ -11,6 +11,13 @@ namespace pot
 		std::string   power, middle;
 	};
 
+	/// A stack of materials lying in the world. Picking it up adds it to the wallet.
+	struct Bundle
+	{
+		std::string key;
+		long long   count{ 1 };
+	};
+
 	/// Everything the mod keeps in the save file.
 	struct State
 	{
@@ -18,6 +25,7 @@ namespace pot
 
 		std::uint64_t                               nextUid{ 1 };
 		std::map<std::uint64_t, Item>               items;
+		std::map<std::uint64_t, Bundle>             bundles;
 		/// Stackable things by key: "currency:<id>:<tier>", "currency:<id>" (no tiers), "shard:<modifier>:<tier>",
 		/// "augment:<id>:<tier>", "scrap:<tier>", "tome:<level>", "soulgem:<grade>", "gold".
 		std::map<std::string, long long, std::less<>> wallet;
@@ -44,7 +52,7 @@ namespace pot
 		[[nodiscard]] double Skill(std::string_view a_id) const;
 	};
 
-	/// The items the loaded game can hand out.
+	/// The items the loaded game can hand out. A base with dropWeight 0 is known but never drops.
 	class Catalogue
 	{
 	public:
@@ -57,6 +65,10 @@ namespace pot
 		std::vector<Base>                               _bases;
 		std::map<std::string, std::size_t, std::less<>> _index;
 	};
+
+	/// Some gear has no model in every tier. This adds the missing tiers with the nearest worse model, under a key that
+	/// ends in "@<tier>", so every class can drop and be reforged in all ten.
+	void FillTierGaps(std::vector<Base>& a_bases, const Content& a_content);
 
 	/// A wallet key split into its parts.
 	struct Key

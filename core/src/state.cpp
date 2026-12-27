@@ -32,10 +32,13 @@ namespace pot
 		Json itemList = Json::array();
 		for (const auto& [uid, item] : items)
 			itemList.push_back(item);
+		Json bundleList = Json::array();
+		for (const auto& [uid, bundle] : bundles)
+			bundleList.push_back({ uid, bundle.key, bundle.count });
 		Json loadoutList = Json::array();
 		for (const auto& l : loadouts)
 			loadoutList.push_back({ { "main", l.main }, { "off", l.off }, { "power", l.power }, { "middle", l.middle } });
-		return { { "version", kVersion }, { "nextUid", nextUid }, { "items", itemList }, { "wallet", wallet }, { "skills", skills },
+		return { { "version", kVersion }, { "nextUid", nextUid }, { "items", itemList }, { "bundles", bundleList }, { "wallet", wallet }, { "skills", skills },
 			{ "supports", supports }, { "loadouts", loadoutList }, { "active", active }, { "craftRng", craftRng.State() }, { "lootRng", lootRng.State() } };
 	}
 
@@ -50,6 +53,13 @@ namespace pot
 				continue;
 			s.nextUid = std::max(s.nextUid, item.uid + 1);
 			s.items[item.uid] = std::move(item);
+		}
+		for (const auto& b : a_json.value("bundles", Json::array())) {
+			if (!b.is_array() || b.size() != 3)
+				continue;
+			const auto uid = b[0].get<std::uint64_t>();
+			s.nextUid = std::max(s.nextUid, uid + 1);
+			s.bundles[uid] = { b[1].get<std::string>(), b[2].get<long long>() };
 		}
 		const auto wallet = a_json.value("wallet", Json::object());
 		for (const auto& [key, count] : wallet.items())
@@ -98,9 +108,45 @@ namespace pot
 		if (a_family.empty())
 			return nullptr;
 		for (const auto& base : _bases)
-			if (base.family == a_family && base.tier == a_tier)
+			if (base.family == a_family && base.tier == a_tier && base.dropWeight > 0)
 				return &base;
 		return nullptr;
+	}
+
+	void FillTierGaps(std::vector<Base>& a_bases, const Content& a_content)
+	{
+		const auto names = a_content.classification.value("gapNames", std::vector<std::string>{});
+		const auto worse = Get<std::string>(a_content.classification, "gapWorse", "{0}");
+		for (const auto& cls : a_content.classes.All()) {
+			if (cls.anyTier)
+				continue;
+			std::array<std::optional<Base>, kTierCount> first;
+			for (const auto& base : a_bases)
+				if (base.cls == cls.id && base.tier >= 0 && base.dropWeight > 0 && !first[static_cast<std::size_t>(base.tier)])
+					first[static_cast<std::size_t>(base.tier)] = base;
+			for (int tier = kWorstTier; tier >= 0; --tier) {
+				if (first[static_cast<std::size_t>(tier)])
+					continue;
+				int from = tier + 1;
+				while (from <= kWorstTier && !first[static_cast<std::size_t>(from)])
+					++from;
+				const bool raised = from <= kWorstTier;
+				if (!raised)
+					for (from = tier - 1; from >= 0 && !first[static_cast<std::size_t>(from)];)
+						--from;
+				if (from < 0)
+					break;  // this class has no gear at all
+				Base        base = *first[static_cast<std::size_t>(from)];
+				std::string pattern = raised ? "{0}" : worse;
+				if (raised && !names.empty())
+					pattern = names[std::min(names.size() - 1, static_cast<std::size_t>(from - tier))];
+				base.key += "@" + std::to_string(tier);
+				base.name = Format(pattern, { base.name });
+				base.tier = tier;
+				base.family = cls.id;
+				a_bases.push_back(std::move(base));
+			}
+		}
 	}
 
 	Key ParseKey(std::string_view a_key)

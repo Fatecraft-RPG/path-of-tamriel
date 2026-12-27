@@ -585,6 +585,13 @@ namespace
 		for (int i = 0; i < 6000; ++i) {
 			for (const auto& drop : g.engine.RollLoot("enemy", 45)) {
 				if (!drop.key.empty()) {
+					CHECK_EQ(drop.uid != 0, ParseKey(drop.key).kind != "gold" && ParseKey(drop.key).kind != "soulgem");
+					if (drop.uid && i % 2) {
+						const auto had = g.engine.GetState().Count(drop.key);
+						CHECK(g.engine.Collect(drop.uid).has_value());
+						CHECK_EQ(g.engine.GetState().Count(drop.key), had + drop.count);
+						CHECK(!g.engine.Collect(drop.uid));
+					}
 					const auto key = ParseKey(drop.key);
 					++kinds[key.kind];
 					if (key.kind == "currency" && c.currencies.Find(key.id)->tiered)
@@ -608,12 +615,38 @@ namespace
 		CHECK(gear > 2000);
 		CHECK(std::abs(100.0 * rares / gear - 7) < 1.5);
 		CHECK(below > gear / 3 && below < gear * 2 / 3);
+		const auto adopted = g.engine.Adopt(*g.engine.GetCatalogue().Find("sword-8"), 12, Rarity::Magic);
+		CHECK(g.At(adopted).tier == 8 && !g.At(adopted).mods.empty());
 		CHECK_EQ(c.TierForLevel(1), 9);
 		CHECK_EQ(c.TierForLevel(89), 1);
 		CHECK_EQ(c.TierForLevel(100), 0);
 		g.Ask({ { "op", "settings.set" }, { "setting", "loot.quantity" }, { "value", 0 } });
 		for (int i = 0; i < 100; ++i)
 			CHECK(g.engine.RollLoot("dragon", 45).empty());
+	}
+
+	void TestTierGaps()
+	{
+		Game       g;
+		const auto& c = g.engine.GetContent();
+		std::vector<Base> bases;
+		for (const auto& [cls, tier] : std::vector<std::pair<std::string, int>>{ { "sword", 8 }, { "sword", 5 }, { "bow", 9 } }) {
+			Base b;
+			b.key = cls + std::to_string(tier);
+			b.name = cls;
+			b.cls = b.family = cls;
+			b.tier = tier;
+			bases.push_back(b);
+		}
+		FillTierGaps(bases, c);
+		CHECK_EQ(bases.size(), 20u);  // both classes that exist, in every tier
+		Catalogue catalogue;
+		catalogue.Set(bases);
+		CHECK_EQ(catalogue.InFamily("sword", 7)->name, "Reinforced sword");
+		CHECK_EQ(catalogue.InFamily("sword", 7)->key, "sword8@7");
+		CHECK_EQ(catalogue.InFamily("sword", 9)->name, "Worn sword");
+		CHECK_EQ(catalogue.InFamily("sword", 0)->key, "sword5@0");
+		CHECK_EQ(catalogue.InFamily("bow", 0)->name, "Peerless bow");
 	}
 
 	void TestFilter()
@@ -741,7 +774,7 @@ int main()
 		{ "every refusal has text", TestEveryRefusalHasText }, { "jsonc", TestJsonc }, { "currencies", TestCurrencies }, { "windows", TestWindows }, { "odds match rolls", TestOddsMatchRolls },
 		{ "refusals cost nothing", TestRefusalsCostNothing }, { "exact choice route", TestExactChoiceRoute }, { "sockets and augments", TestSocketsAndAugments },
 		{ "combine, temper, reforge, salvage", TestCombineTemperReforgeSalvage }, { "final craft", TestFinalCraft }, { "tomes and soul gems", TestTomesAndSoulGems }, { "loadouts", TestLoadouts },
-		{ "loot", TestLoot }, { "filter", TestFilter }, { "settings", TestSettings }, { "content editing", TestContentEditing }, { "save round trip", TestSaveRoundTrip },
+		{ "loot", TestLoot }, { "tier gaps", TestTierGaps }, { "filter", TestFilter }, { "settings", TestSettings }, { "content editing", TestContentEditing }, { "save round trip", TestSaveRoundTrip },
 	};
 	for (const auto& [name, run] : tests) {
 		const int before = g_failed;
