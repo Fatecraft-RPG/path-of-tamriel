@@ -453,12 +453,7 @@ namespace pot::game
 			const float health = Now(player, AV::kHealth);
 			m._seen = {};
 			attack(false);
-			for (int i = 0; i < 4; ++i) {
-				co_await Wait{ 0.1f };
-				const auto* handler = RE::PlayerControls::GetSingleton()->attackBlockHandler;
-				logs::debug("attack {}, type {}, count {}, held {}, right {}, ignore {}, time {}", static_cast<int>(player->AsActorState()->GetAttackState()), static_cast<int>(handler->GetAttackData().attackType),
-					handler->GetAttackData().attackCount, handler->heldStateActive, handler->GetStateData().heldRight, handler->GetStateData().ignore, handler->GetRuntimeData().heldTimeMs);
-			}
+			co_await Wait{ 0.4f };
 			Shot("sword");
 			co_await Wait{ 2.5f };
 			// The iron sword does about 7 and its modifier 20 more.
@@ -675,7 +670,10 @@ namespace pot::game
 			Check(std::format("the {} opens the crafting screen", name), ours && m._station.get().get() == station.get() && !ui->IsMenuOpen(RE::CraftingMenu::MENU_NAME));
 			co_await Wait{ 1 };
 			m._prisma->Invoke(m._view, "close()");
-			bool left = co_await Until{ gone, 6 };
+			co_await Wait{ 0.5f };
+			Check(std::format("the game goes on after closing the screen at the {}", name), !ui->GameIsPaused() && !m.Focused() && !ui->IsMenuOpen(RE::TutorialMenu::MENU_NAME));
+			Shot(name == "forge" ? "forge-closed" : "enchanting-closed");
+			bool left = co_await Until{ gone, 8 };
 			Check(std::format("the player leaves the {} after closing the screen", name), left);
 			if (!left) {
 				// What does get the player up?
@@ -696,7 +694,7 @@ namespace pot::game
 			}
 			co_await Wait{ 2 };
 			station->ActivateRef(player, 0, nullptr, 0, false);
-			co_await Until{ [&] { return m.Focused(); }, 12 };
+			Check(std::format("the {} works again", name), co_await Until{ [&] { return m.Focused(); }, 12 });
 			co_await Wait{ 1 };
 			m._prisma->Invoke(m._view, vanilla);
 			const bool theirs = co_await Until{ [&] { return ui->IsMenuOpen(RE::CraftingMenu::MENU_NAME); }, 5 };

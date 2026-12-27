@@ -234,6 +234,10 @@ namespace pot::game
 			}
 		} else if (!a_opening && !_openNext.empty() && (a_menu == kMagic || a_menu == kCrafting)) {
 			Open(std::exchange(_openNext, {}));
+		} else if (a_opening && a_menu == RE::TutorialMenu::MENU_NAME && (!_openNext.empty() || !RE::UI::GetSingleton()->IsMenuOpen(kCrafting)) && settings.Flag("ui.replaceStations") &&
+				   IsOurStation(RE::PlayerCharacter::GetSingleton()->GetOccupiedFurniture().get().get())) {
+			// The first time at a station, Skyrim explains its own menu there and pauses the game. That menu isn't open.
+			ShowMenu(a_menu, false);
 		}
 		Send({ { "type", "visible" }, { "on", InGameplay() } });
 	}

@@ -24,7 +24,15 @@ The screens never decide anything. They ask the rules what is possible, what it 
 
 ## Testing in the game
 
-`tools/selftest.ps1` starts Skyrim with `POT_SELFTEST=1`. The mod then starts a new game in a test room and tries items, crafting, modifiers, loot, a skill, the screens and saving by itself. It writes PASS or FAIL for each to `PathOfTamriel.log`, saves pictures of the screens, and closes the game. How things look and feel still needs a person.
+`tools/selftest.ps1` starts Skyrim with `POT_SELFTEST=1`. The mod then starts a new game in a test room and tries items, crafting, modifiers, loot, skills, the screens, saving and crafting stations by itself. It presses real buttons through Skyrim's own input. It writes PASS or FAIL for each to `PathOfTamriel.log`, saves pictures with `-Pictures`, and closes the game. How things look and feel still needs a person.
+
+What the game has taught us so far:
+
+- Skyrim reports one spell hit several times, all alike. The mod counts when the spell's main effect lands.
+- An explosion's push is reported as a punch. The mod ignores it.
+- What Skyrim notes about a blow is only there while the blow happens.
+- Fire keeps burning for a moment, which adds about 10% to a firebolt and 20% to a fireball.
+- Tasks and events run on several threads, so everything that touches the mod holds one lock.
 
 ## Choices I made
 
