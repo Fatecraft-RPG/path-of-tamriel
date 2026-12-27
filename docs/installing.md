@@ -5,10 +5,10 @@
 ## You need
 
 1. **Skyrim Special Edition or Anniversary Edition from Steam**, version 1.6.1170 or 1.7.104. Other versions haven't been considered.
-2. **SKSE64** for your game version.
-3. **Address Library for SKSE Plugins** for your game version.
+2. **SKSE64** for your game version. For 1.7.104 that is build 2.3.1.
+3. **Address Library for SKSE Plugins**. For 1.7.104, take the All in One file, version 13 or newer.
 4. **Prisma UI** 1.5.0 or newer, which draws the screens.
-5. **Media Keys Fix SKSE**, which Prisma UI needs.
+5. **Media Keys Fix SKSE**, which Prisma UI needs. For 1.7.104, take 1.0.2 or newer.
 6. **Microsoft Visual C++ Redistributable 2015–2022 (x64)**. Most gaming PCs already have it.
 
 The Dawnguard, Dragonborn and Hearthfire files that come with the game are used too.
