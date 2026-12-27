@@ -53,6 +53,8 @@ namespace pot
 		void SetCharacter(Character a_character) { _character = std::move(a_character); }
 		/// Which items the player is carrying. Others exist in the world and stay out of the screens.
 		void SetCarried(std::set<std::uint64_t> a_carried) { _carried = std::move(a_carried); }
+		/// Whether the player stands at a forge or enchanting table. crafting.station decides what needs one.
+		void SetStation(bool a_at) { _atStation = a_at; }
 
 		void               NewGame(std::uint64_t a_seed);
 		void               LoadGame(const Json& a_save);
@@ -112,6 +114,8 @@ namespace pot
 		Character               _character;
 		Filter                  _filter;
 		std::set<std::uint64_t> _carried;
+		bool _atStation{ true };
+		[[nodiscard]] bool NeedsStation(const Json& a_action) const;
 		Problems                _problems;
 		Json                    _overrides = Json::object();
 		Listener                _listener;

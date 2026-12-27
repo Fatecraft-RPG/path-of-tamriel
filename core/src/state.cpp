@@ -192,7 +192,7 @@ namespace pot
 		}
 		if (key.kind == "shard") {
 			const auto* m = a_content.modifiers.Find(key.id);
-			return Format(a_content.String("name.shard"), { tier, m ? m->name : key.id });
+			return Format(a_content.String(m && !m->prefix ? "name.shardSuffix" : "name.shard"), { tier, m ? m->name : key.id });
 		}
 		if (key.kind == "augment") {
 			const auto* a = a_content.augments.Find(key.id);

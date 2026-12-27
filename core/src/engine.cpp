@@ -473,6 +473,14 @@ namespace pot
 		return Refuse("unknown-action");
 	}
 
+	bool Engine::NeedsStation(const Json& a_action) const
+	{
+		const auto rule = _settings.Text("crafting.station");
+		if (_atStation || rule == "nothing")
+			return false;
+		return rule == "everything" || Contains({ "currency", "shard", "augment", "temper", "reforge" }, Get<std::string>(a_action, "type", ""));
+	}
+
 	Json Engine::CraftOps(const std::string& a_op, const Json& a_request)
 	{
 		auto       crafter = MakeCrafter();
@@ -480,8 +488,12 @@ namespace pot
 		// Items lying in the world are not the player's to craft on.
 		const auto carried = [&](std::uint64_t a_uid) { return a_uid == 0 || _carried.contains(a_uid); };
 
-		if (a_op == "craft.plan")
-			return Ok({ { "plan", PlanView(crafter.Plan(action)) } });
+		if (a_op == "craft.plan") {
+			auto plan = crafter.Plan(action);
+			if (plan.refusal.empty() && NeedsStation(action))
+				plan.refusal = "needs-station";
+			return Ok({ { "plan", PlanView(plan) } });
+		}
 
 		if (a_op == "craft.options") {
 			// Why each material the player owns can or can't be used on this item.
@@ -509,6 +521,8 @@ namespace pot
 			for (const auto uid : Get(action, "items", std::vector<std::uint64_t>{}))
 				if (!carried(uid))
 					return Refuse("no-item");
+			if (NeedsStation(action))
+				return Refuse("needs-station");
 			const auto result = crafter.Craft(action);
 			if (!result.refusal.empty())
 				return Refuse(result.refusal);
@@ -666,7 +680,7 @@ namespace pot
 		}
 		if (a_op == "filter.get") {
 			const auto it = filters.find(id);
-			return it == filters.end() ? Refuse("no-filter") : Ok({ { "id", it->first }, { "filter", it->second } });
+			return it == filters.end() ? Refuse("no-filter") : Ok({ { "file", it->first }, { "filter", it->second } });
 		}
 		if (a_op == "filter.select") {
 			if (!filters.contains(id))
@@ -755,6 +769,16 @@ namespace pot
 				const auto change = a_request.value("change", Json::object());
 				if (id.empty() || !change.is_object())
 					return Refuse("unknown-action");
+				for (const auto& entry : _content.editable.value("tables", Json::array()))
+					if (Get<std::string>(entry, "id", "") == table)
+						for (const auto& field : entry.value("fields", Json::array())) {
+							const auto it = change.find(Get<std::string>(field, "id", ""));
+							if (it == change.end() || !it->is_number())
+								continue;
+							const double value = it->get<double>();
+							if (value < Get(field, "min", -1e9) || value > Get(field, "max", 1e9))
+								return { { "ok", false }, { "error", "invalid" }, { "message", _content.String(field.contains("max") ? "refuse.out-of-range" : "refuse.too-low") } };
+						}
 				next[table][id].merge_patch(change);
 			} else if (id.empty()) {
 				next.erase(table);

@@ -109,6 +109,7 @@ namespace pot::game
 			return;
 		}
 		Sync(true);
+		_engine->SetStation(static_cast<bool>(_station.get()));
 		Send({ { "type", "open" }, { "screen", a_screen }, { "station", static_cast<bool>(_station.get()) } });
 		_prisma->Focus(_view, _engine->GetSettings().Flag("ui.pause"));
 		MenuChanged({}, true);

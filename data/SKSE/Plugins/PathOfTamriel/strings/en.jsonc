@@ -2,12 +2,14 @@
 {
 	"name.tiered": "{0} {1}",
 	"name.shard": "{0} Rune Fragment: {1}",
+	"name.shardSuffix": "{0} Rune Fragment {1}",
 	"name.scrap": "{0} Scrap",
 	"name.tome": "Blank Tome (level {0})",
 	"name.gold": "Gold",
 	"item.inactiveModifier": "An unknown modifier (its add-on is missing)",
 
 	"refuse.unknown-action": "That can't be done.",
+	"refuse.needs-station": "Go to a forge or an enchanting table to do this.",
 	"refuse.missing-materials": "You don't have enough materials.",
 	"refuse.unknown-material": "That material doesn't exist any more.",
 	"refuse.no-item": "Choose an item first.",
@@ -56,6 +58,8 @@
 	"refuse.no-filter": "That filter doesn't exist.",
 	"refuse.needs-name": "Give it a name first.",
 	"refuse.cannot-write": "The file couldn't be saved. Check that the game may write to its folder.",
+	"refuse.too-low": "That number is too low.",
+	"refuse.out-of-range": "That number is too low or too high.",
 	"refuse.debug-off": "Turn on Test tools in Settings first.",
 
 	// Short notes while playing.

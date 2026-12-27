@@ -20,7 +20,11 @@ namespace
 				Base b;
 				b.key = cls.id + "-" + std::to_string(tier);
 				b.tier = cls.anyTier ? -1 : tier;
-				b.name = cls.anyTier ? cls.name : a_content.tiers[static_cast<std::size_t>(tier)].name + " " + cls.name;
+				auto noun = cls.name;
+				for (std::size_t i = 1; i < noun.size(); ++i)
+					if (noun[i - 1] == ' ')
+						noun[i] = static_cast<char>(std::toupper(noun[i]));
+				b.name = cls.anyTier ? noun : a_content.tiers[static_cast<std::size_t>(tier)].name + " " + noun;
 				b.cls = b.family = cls.id;
 				const int strength = kWorstTier - tier;
 				if (cls.group == "weapon" && !cls.anyTier)

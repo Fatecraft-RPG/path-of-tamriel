@@ -124,6 +124,7 @@
 			"id": "crafting", "label": "Crafting",
 			"help": "Crafting rules and costs.",
 			"settings": [
+				{ "id": "crafting.station", "type": "choice", "label": "What needs a station", "default": "items", "options": ["items", "everything", "nothing"], "help": "items: changing gear needs a forge or enchanting table, while combining, inscribing and breaking down work anywhere." },
 				{ "id": "crafting.modsWhenMagic", "type": "integer", "label": "Modifiers when made Magic", "default": 1, "min": 0, "max": 8, "help": "" },
 				{ "id": "crafting.modsWhenRare", "type": "integer", "label": "Modifiers when made Rare at once", "default": 4, "min": 0, "max": 12, "help": "" },
 				{ "id": "crafting.currencyNeedsItemTier", "type": "toggle", "label": "Currency only works on its own tier or better", "default": true, "help": "When on, Glass currency works on Glass gear and better, but not on anything worse. Turn it off to use any currency on any gear." },

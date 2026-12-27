@@ -364,6 +364,31 @@ namespace
 		CHECK(g.engine.SaveGame().dump() == before);  // wallet, items and both random streams are untouched
 	}
 
+	void TestStation()
+	{
+		Game       g;
+		const auto sword = g.Make("sword", 5);
+		g.Give("currency:breath:5");
+		g.Give("currency:breath:6");
+		const Json use{ { "type", "currency" }, { "currency", "breath" }, { "tier", 5 }, { "item", sword } };
+		const Json combine{ { "type", "combine" }, { "key", "currency:breath:6" }, { "count", 1 } };
+		const auto planned = [&](const Json& a_action) { return g.Ask({ { "op", "craft.plan" }, { "action", a_action } })["plan"]["refusal"].get<std::string>(); };
+		const auto rule = [&](const char* a_value) { CHECK(g.Ask({ { "op", "settings.set" }, { "setting", "crafting.station" }, { "value", a_value } })["ok"]); };
+
+		g.engine.SetStation(false);
+		CHECK_EQ(planned(use), "needs-station");
+		CHECK_EQ(g.Do(use)["error"].get<std::string>(), "needs-station");
+		CHECK_EQ(g.engine.GetState().Count("currency:breath:5"), 100);
+		CHECK(g.Do(combine)["ok"]);
+		rule("everything");
+		CHECK_EQ(g.Do(combine)["error"].get<std::string>(), "needs-station");
+		rule("nothing");
+		CHECK_EQ(planned(use), "");
+		rule("items");
+		g.engine.SetStation(true);
+		CHECK(g.Do(use)["ok"]);
+	}
+
 	void TestExactChoiceRoute()
 	{
 		// Four chosen modifiers through fragments alone, then an upgrade of one of them.
@@ -723,6 +748,8 @@ namespace
 		CHECK_EQ(g.engine.GetContent().currencies.Find("breath")->name, "Morning Breath");
 		CHECK_EQ(edit("currencies", "breath", { { "action", "explode" } }), "invalid");
 		CHECK_EQ(g.engine.GetContent().currencies.Find("breath")->action, "to-magic");
+		CHECK_EQ(edit("modifiers", "sharp", { { "weight", -5 } }), "invalid");
+		CHECK_EQ(edit("tiers", "3", { { "windowBest", 12 } }), "invalid");
 		CHECK_EQ(edit("modifiers", "sharp", { { "enabled", false } }), "");
 		Engine again(g.root);
 		CHECK(!again.GetContent().modifiers.Find("sharp")->enabled);
@@ -772,7 +799,7 @@ int main()
 	const std::pair<const char*, void (*)()> tests[]{
 		{ "content is clean", TestContentIsClean }, { "every item can be fully crafted", TestEveryItemCanBeFullyCrafted }, { "settings used in code exist", TestSettingsUsedInCodeExist },
 		{ "every refusal has text", TestEveryRefusalHasText }, { "jsonc", TestJsonc }, { "currencies", TestCurrencies }, { "windows", TestWindows }, { "odds match rolls", TestOddsMatchRolls },
-		{ "refusals cost nothing", TestRefusalsCostNothing }, { "exact choice route", TestExactChoiceRoute }, { "sockets and augments", TestSocketsAndAugments },
+		{ "refusals cost nothing", TestRefusalsCostNothing }, { "station", TestStation }, { "exact choice route", TestExactChoiceRoute }, { "sockets and augments", TestSocketsAndAugments },
 		{ "combine, temper, reforge, salvage", TestCombineTemperReforgeSalvage }, { "final craft", TestFinalCraft }, { "tomes and soul gems", TestTomesAndSoulGems }, { "loadouts", TestLoadouts },
 		{ "loot", TestLoot }, { "tier gaps", TestTierGaps }, { "filter", TestFilter }, { "settings", TestSettings }, { "content editing", TestContentEditing }, { "save round trip", TestSaveRoundTrip },
 	};
