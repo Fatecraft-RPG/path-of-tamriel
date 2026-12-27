@@ -16,3 +16,4 @@ fi
 cp -r data/PrismaUI/views/PathOfTamriel/. "$OUT/"
 cp tools/preview/preview.js "$OUT/"
 sed -i 's#<script src="app.js"></script>#<script src="engine.js"></script><script src="preview.js"></script><script src="app.js"></script>#' "$OUT/index.html"
+sed -i 's#<title>.*#<title>Path of Tamriel screens</title>\n<meta name="claude:search" content="A playable preview of the crafting, skills, stash, loot filter and settings screens of a Skyrim overhaul mod. Craft on made-up gear with the mod'"'"'s real rules in the browser. Dark Nordic look, like an action RPG inventory and crafting bench.">#' "$OUT/index.html"

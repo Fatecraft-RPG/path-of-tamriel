@@ -125,7 +125,7 @@ SCREENS.skills = {
 		}
 		const filled = kind === 'weapon' ? loadout[slot] : kind === 'skill' ? loadout[slot === 'power' || slot === 'middle' ? slot : 'slots'] && (loadout.slots[slot] || {}).skill : true;
 		const clear = () => done(loadoutDo(kind, kind === 'weapon' ? { hand: slot, item: 0 } : kind === 'skill' ? { slot, skill: '' } : { hand: slot, socket: index, support: '' }));
-		return h('section.panel.library', {}, h('div.picker-head', {}, button(icon('cross'), () => skillsPick(null), 'quiet', { 'aria-label': t('back') }), h('div', {}, h('h2', {}, title), h('small', {}, t('slot.' + slot)))), searchBox('skills-search', Skills.search, v => { Skills.search = v; draw(); }), kind === 'support' ? h('p.note', {}, t('skills.usedOnce')) : null,
+		return h('section.panel.library', {}, h('div.picker-head', {}, button(icon('left'), () => skillsPick(null), 'quiet', { 'aria-label': t('back') }), h('div', {}, h('h2', {}, title), h('small', {}, t('slot.' + slot)))), searchBox('skills-search', Skills.search, v => { Skills.search = v; draw(); }), kind === 'support' ? h('p.note', {}, t('skills.usedOnce')) : null,
 			h('div.list', { 'data-keep': 'skills-picker' }, filled ? h('button.entry.quiet', { type: 'button', onclick: clear }, icon('cross'), h('span', {}, h('b', {}, t('skills.takeOut')))) : null, rows, rows.length ? null : h('p.empty', {}, kind === 'support' ? t('skills.noSupports') : t('craft.noMatch'))));
 	},
 };

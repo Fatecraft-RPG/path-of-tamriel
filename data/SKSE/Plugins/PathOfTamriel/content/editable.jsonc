@@ -19,7 +19,7 @@
 			{ "id": "form", "type": "text", "label": "Spell it casts" }, { "id": "description", "type": "text", "label": "Text" } ] },
 		{ "id": "supports", "label": "Supports", "fields": [
 			{ "id": "name", "type": "text", "label": "Name" }, { "id": "enabled", "type": "toggle", "label": "In the game", "default": true },
-			{ "id": "minGrade", "type": "number", "label": "Lowest soul gem grade", "min": 1, "max": 6 }, { "id": "effects", "type": "grades", "label": "Values by soul gem" },
+			{ "id": "minGrade", "type": "number", "label": "Lowest soul gem grade", "default": 1, "min": 1, "max": 6 }, { "id": "effects", "type": "grades", "label": "Values by soul gem" },
 			{ "id": "description", "type": "text", "label": "Text" } ] },
 		{ "id": "outcomes", "label": "Final craft", "fields": [
 			{ "id": "name", "type": "text", "label": "Name" }, { "id": "weight", "type": "number", "label": "How likely", "min": 0 },

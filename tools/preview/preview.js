@@ -44,7 +44,7 @@
 	bar.id = 'preview-bar';
 	bar.hidden = true;
 	const style = document.createElement('style');
-	style.textContent = `#preview-scene{position:fixed;inset:0;z-index:-1}#preview-scene svg{width:100%;height:100%}#preview-bar{position:fixed;left:1rem;top:1rem;display:flex;flex-wrap:wrap;gap:.4rem;z-index:4;max-width:calc(100vw - 2rem)}#preview-bar p{flex-basis:100%;background:#171b1dcc;padding:.4rem .8rem;max-width:44rem}`;
+	style.textContent = `#preview-scene{position:fixed;inset:0;z-index:-1}#preview-scene svg{width:100%;height:100%}#preview-bar{position:fixed;left:1rem;top:1rem;display:flex;flex-wrap:wrap;gap:.4rem;z-index:4;max-width:calc(100vw - 2rem)}#preview-bar p{flex-basis:100%;background:#171b1dcc;padding:.4rem .8rem;max-width:44rem}@media(max-width:700px){#hud-loot{left:auto!important;right:1rem}}`;
 	document.head.append(style);
 	document.body.prepend(scene);
 	document.body.append(bar);

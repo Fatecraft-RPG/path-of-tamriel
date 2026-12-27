@@ -57,7 +57,7 @@ const ICONS = {
 	filter: '<path class="f" d="M5 8h38L29 25v14l-10 5V25z"/><path d="M5 8h38L29 25v14l-10 5V25z"/>',
 	settings: '<circle cx="24" cy="24" r="6"/><path class="f" d="M20 4h8l1 6 5 2 5-3 5 6-3 5 1 5 5 3-3 7-6-1-4 4v6h-8l-2-6"/><path d="M20 4h8l1.500 6 4.500 2 5.500-3 5 6.500-3.500 5V25l5 4-3.500 7-6-1-4.500 3-1.500 6h-8l-2-6-4.500-3-6 1-3.500-7 5-4v-4.500L4 15.500 9 9l5.500 3 4.500-2z"/>',
 	lock: '<path class="f" d="M10 21h28v22H10z"/><path d="M10 21h28v22H10zM16 21v-6a8 8 0 0116 0v6M24 29v7"/>',
-	up: '<path d="M12 29l12-12 12 12"/>', down: '<path d="M12 19l12 12 12-12"/>', check: '<path d="M10 25l10 10 19-22"/>', cross: '<path d="M13 13l22 22M35 13L13 35"/>',
+	up: '<path d="M12 29l12-12 12 12"/>', left: '<path d="M29 12L17 24l12 12"/>', down: '<path d="M12 19l12 12 12-12"/>', check: '<path d="M10 25l10 10 19-22"/>', cross: '<path d="M13 13l22 22M35 13L13 35"/>',
 	beam: '<path class="f" d="M20 3h8l3 42H17z"/>', sparks: '<path d="M24 6v10M24 32v10M6 24h10M32 24h10M12 12l6 6M30 30l6 6M36 12l-6 6M18 30l-6 6"/>', glow: '<circle class="f" cx="24" cy="24" r="16"/><circle cx="24" cy="24" r="6"/>',
 	smoke: '<path d="M12 42c-6-10 8-12 4-21-3-6 2-12 7-15M26 42c-6-10 8-12 4-21-3-6 2-12 7-15"/>',
 };
