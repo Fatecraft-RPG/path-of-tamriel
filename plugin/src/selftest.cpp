@@ -377,10 +377,6 @@ namespace pot::game
 			}
 			return ref;
 		};
-		const auto reports = [&](RE::TESObjectREFR* a_target, RE::FormID a_source) {
-			const auto it = m._reports.find({ a_target->GetFormID(), a_source });
-			return it == m._reports.end() ? Mod::Reports{} : it->second;
-		};
 		const auto blade = make(kSword, Rarity::Magic, { { "ember", 5, 20 } });
 		state.skills["firebolt"] = 1;
 		co_await Wait{ 1 };
@@ -410,15 +406,15 @@ namespace pot::game
 			co_await Wait{ 3 };
 			auto* const actor = target->As<RE::Actor>();
 			const float before = Now(actor, AV::kHealth);
+			m._seen = {};
 			player->NotifyAnimationGraph("attackStart");
 			co_await Wait{ 0.4f };
 			Shot("sword");
 			co_await Wait{ 2.5f };
 			// The iron sword does about 7 and its modifier 20 more.
 			const float dealt = before - Now(actor, AV::kHealth);
-			const auto  report = reports(target.get(), 0x012EB7);
 			Check("a sword hit lands with its fire damage once", dealt > 21 * share && dealt < 32 * share, Numbers(before, Now(actor, AV::kHealth)));
-			Check("the mod knows what the sword did", report.counted == 1 && report.damage > 3 && report.damage < 15, std::format("{} hits, {:.1f} damage", report.counted, report.damage));
+			Check("the mod knows what the sword did", m._seen.hits == 1 && m._seen.damage > 3 && m._seen.damage < 15 && !m._seen.left, std::format("{} hits, {:.1f} damage", m._seen.hits, m._seen.damage));
 
 			// A support on the plain attack: 25% of its damage again as fire.
 			auto& item = state.items.at(blade);
@@ -431,39 +427,64 @@ namespace pot::game
 			co_await Wait{ 2.5f };
 			target->Disable();
 		}
-		refusal = m._engine->GetLoadouts().SetSkill(state.active, "main", "firebolt");
-		m.RefreshSkills();
-		if (const auto target = fight(300)) {
-			co_await Wait{ 3 };
+		// Every hit is the spell's own damage, 20 from the sword, and the support's 25% on top. Nords resist frost.
+		const auto lost = [&](RE::Actor* a_actor, const std::string& a_skill) {
+			const float damage = static_cast<float>(m._casts.at(a_skill).stats.at("damage"));
+			const float resist = a_skill == "ice-spike" ? Now(a_actor, AV::kResistFrost) / 100 : 0;
+			return (damage * (1 - resist) + 20 + damage / 4) * share;
+		};
+		for (const std::string skill : { "firebolt", "ice-spike", "lightning-bolt", "fireball" }) {
+			const auto target = fight(400);
+			if (!target)
+				continue;
+			state.skills[skill] = 1;
+			refusal = m._engine->GetLoadouts().SetSkill(state.active, "main", skill);
+			m.RefreshSkills();
+			co_await Wait{ 2.5f };
+			player->AsActorValueOwner()->RestoreActorValue(AV::kMagicka, 1000);
 			auto* const actor = target->As<RE::Actor>();
 			const float before = Now(actor, AV::kHealth), magicka = Now(player, AV::kMagicka);
+			m._seen = {};
 			const bool  fired = m.Fire("main", true);
 			const float left = Now(player, AV::kMagicka);
-			Shot("cast");
-			co_await Wait{ 2.5f };
-			Check("casting a skill costs magicka", refusal.empty() && fired && left < magicka, refusal.empty() ? Numbers(magicka, left) : refusal);
-			// 25 from the skill, 20 from the sword, 6 from the support, and a little burning.
-			const float dealt = before - Now(actor, AV::kHealth);
-			const auto  spell = m._spells.at("firebolt")->GetFormID();
-			Check("the skill hits its target once", dealt > 46 * share && dealt < 58 * share, Numbers(before, Now(actor, AV::kHealth)));
-
+			co_await Wait{ 0.15f };
+			Shot(("cast-" + skill).c_str());
+			co_await Wait{ 1.5f };
+			Check(std::format("casting {} costs magicka", skill), refusal.empty() && fired && left < magicka, refusal.empty() ? Numbers(magicka, left) : refusal);
+			const float expected = refusal.empty() ? lost(actor, skill) : 0;
+			Check(std::format("{} hits once, for {:.1f}", skill, expected), m._seen.hits == 1 && std::abs(before - Now(actor, AV::kHealth) - expected) < 3, std::format("{} hits, {}", m._seen.hits, Numbers(before, Now(actor, AV::kHealth))));
+			target->Disable();
+		}
+		if (const auto target = fight(90)) {
 			state.supports["twin-paths"] = 3;
+			m._engine->GetLoadouts().SetSkill(state.active, "main", "firebolt");
 			refusal = m._engine->GetLoadouts().SetSupport(state.active, "main", 1, "twin-paths");
 			m.RefreshSkills();
-			auto close = player->GetPosition();
-			close.x += std::sin(player->GetAngleZ()) * 90;
-			close.y += std::cos(player->GetAngleZ()) * 90;
-			target->SetPosition(close);
-			co_await Wait{ 1 };
+			co_await Wait{ 2.5f };
+			auto* const actor = target->As<RE::Actor>();
+			const float before = Now(actor, AV::kHealth);
+			m._seen = {};
 			m.Fire("main", true);
-			co_await Wait{ 0.12f };
-			Shot("three");
-			Check("three projectiles are three hits at most", refusal.empty() && reports(target.get(), spell).counted <= 3, refusal.empty() ? std::format("{} hits", reports(target.get(), spell).counted) : refusal);
 			player->AsActorValueOwner()->DamageActorValue(AV::kHealth, 40);
 			player->AsActorValueOwner()->DamageActorValue(AV::kStamina, 40);
 			co_await Wait{ 1.5f };
 			Shot("hud");
+			const float expected = static_cast<float>(m._seen.hits) * lost(actor, "firebolt");
+			Check(std::format("three projectiles hit {} times, for {:.1f}", m._seen.hits, expected), refusal.empty() && m._seen.hits >= 1 && m._seen.hits <= 3 && std::abs(before - Now(actor, AV::kHealth) - expected) < 4, refusal.empty() ? Numbers(before, Now(actor, AV::kHealth)) : refusal);
 			co_await Wait{ 1 };
+			target->Disable();
+		}
+		const auto dagger = make("Skyrim.esm|0x01397E", Rarity::Normal);
+		co_await Wait{ 1 };
+		refusal = m._engine->GetLoadouts().SetWeapon(state.active, "off", dagger);
+		m._engine->GetLoadouts().SetSkill(state.active, "main", "");
+		m.EquipLoadout();
+		if (const auto target = fight(90)) {
+			co_await Wait{ 3 };
+			m._seen = {};
+			player->NotifyAnimationGraph("attackStartLeftHand");
+			co_await Wait{ 2 };
+			Check("an off-hand hit counts for the off hand", refusal.empty() && m._seen.hits == 1 && m._seen.left && m._seen.damage > 1, refusal.empty() ? std::format("{} hits, {:.1f} damage, left {}", m._seen.hits, m._seen.damage, m._seen.left) : refusal);
 			target->Disable();
 		}
 		const auto bow = make("Skyrim.esm|0x013985", Rarity::Normal);

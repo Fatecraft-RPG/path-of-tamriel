@@ -81,6 +81,8 @@ namespace pot::game
 				main->effectItem.area = static_cast<std::uint32_t>(std::lround(Stat(r, "area")));
 		}
 		_casts[skill.id] = r;
+		if (const auto* main = spell->second->GetCostliestEffectItem(); main && main->baseEffect)
+			_castOf[main->baseEffect->GetFormID()] = skill.id;
 		const int projectiles = std::max(1, static_cast<int>(std::lround(Stat(r, "projectiles"))));
 		Cast(skill, projectiles);
 		if (Roll(Stat(r, "repeat")))
@@ -132,7 +134,32 @@ namespace pot::game
 		caster->CastSpellImmediate(it->second, false, a_target, 1.0f, false, 0.0f, RE::PlayerCharacter::GetSingleton());
 	}
 
-	void Mod::Hit(RE::Actor* a_target, RE::FormID a_source, std::uint64_t a_kind)
+	Blow Mod::LastBlow(RE::TESObjectREFR* a_target)
+	{
+		const auto* actor = a_target ? a_target->As<RE::Actor>() : nullptr;
+		const auto* process = actor ? actor->GetActorRuntimeData().currentProcess : nullptr;
+		const auto* hit = process && process->middleHigh ? process->middleHigh->lastHitData : nullptr;
+		if (!hit)
+			return {};
+		if (spdlog::should_log(spdlog::level::debug)) {
+			std::string raw;
+			for (std::size_t i = 0; i < 0xB0; i += 4) {
+				const auto word = *reinterpret_cast<const std::uint32_t*>(reinterpret_cast<const char*>(hit) + i);
+				raw += std::format(" {:X}:{:X}", i, word);
+			}
+			logs::debug("blow:{}", raw);
+		}
+		return { hit->totalDamage, hit->flags.any(RE::HitData::Flag::kLeftHand) };
+	}
+
+	void Mod::EffectLanded(RE::Actor* a_target, RE::FormID a_effect)
+	{
+		if (const auto it = _castOf.find(a_effect); it != _castOf.end())
+			if (const auto spell = _spells.find(it->second); spell != _spells.end())
+				Hit(a_target, spell->second->GetFormID());
+	}
+
+	void Mod::Hit(RE::Actor* a_target, RE::FormID a_source, Blow a_blow)
 	{
 		if (!_ready || !a_target)
 			return;
@@ -140,17 +167,9 @@ namespace pot::game
 			if (spell && spell->GetFormID() == a_source)
 				return;  // our own added damage
 
-		// As many real hits as the kind of report that came most often. Several projectiles can land at the same moment.
-		std::erase_if(_reports, [&](const auto& a_entry) { return _clock > a_entry.second.start + 0.15f; });
-		auto& reports = _reports.try_emplace({ a_target->GetFormID(), a_source }, Reports{ .start = _clock }).first->second;
-		const int same = ++reports.kinds[a_kind];
-		logs::debug("report {} of kind {:X}: {:08X} was hit with {:08X}", same, a_kind, a_target->GetFormID(), a_source);
-		if (same <= reports.counted)
-			return;
-		reports.counted = same;
-
 		const ResolvedSkill* r = nullptr;
 		double               damage = 0;
+		bool                 left = false;
 		std::string_view     element = "physical";
 		if (const auto skill = _skillOf.find(a_source); skill != _skillOf.end()) {
 			const auto cast = _casts.find(skill->second);
@@ -162,17 +181,12 @@ namespace pot::game
 				if (Contains(r->skill->tags, each))
 					element = each;
 		} else if (const auto* form = RE::TESForm::LookupByID(a_source); form && form->Is(RE::FormType::Weapon)) {
-			const auto* process = a_target->GetActorRuntimeData().currentProcess;
-			const auto* hit = process && process->middleHigh ? process->middleHigh->lastHitData : nullptr;
-			if (!hit || hit->aggressor.get().get() != RE::PlayerCharacter::GetSingleton())
-				return;
-			const bool left = hit->flags.any(RE::HitData::Flag::kLeftHand);
-			logs::debug("weapon damage: total {:.1f}, physical {:.1f}, resisted {:.1f}, flags {:X}", hit->totalDamage, hit->physicalDamage, hit->resistedPhysicalDamage, hit->flags.underlying());
-			// Skyrim may have used the numbers up by now. What the weapon says it does is close enough then.
-			damage = hit->totalDamage > 0 ? hit->totalDamage : hit->physicalDamage - hit->resistedPhysicalDamage;
-			if (auto* player = RE::PlayerCharacter::GetSingleton(); damage <= 0)
-				if (auto* weapon = player->GetEquippedEntryData(left))
-					damage = player->GetDamage(weapon);
+			auto* player = RE::PlayerCharacter::GetSingleton();
+			left = a_blow.left || (player->GetEquippedObject(true) == form && player->GetEquippedObject(false) != form);
+			damage = a_blow.damage;
+			// Without a number from Skyrim, what the weapon says it does is close enough.
+			if (auto* weapon = damage > 0 ? nullptr : player->GetEquippedEntryData(left))
+				damage = player->GetDamage(weapon);
 			const auto slot = _slots.find(left ? "off" : "main");
 			if (slot != _slots.end() && slot->second.skill && IsPlain(slot->second))
 				r = &slot->second;
@@ -180,7 +194,7 @@ namespace pot::game
 			return;
 		}
 
-		reports.damage = damage;
+		_seen = { _seen.hits + 1, damage, left };
 
 		// What the gear adds to every hit.
 		const auto total = [&](const std::string& a_stat) {

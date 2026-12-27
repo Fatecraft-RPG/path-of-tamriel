@@ -16,7 +16,7 @@ The Dawnguard, Dragonborn and Hearthfire files that come with the game are used 
 ## Steps
 
 1. Install the list above.
-2. Install `PathOfTamriel-0.1.3.zip` with Mod Organizer 2 or Vortex, like any other mod.
+2. Install `PathOfTamriel-0.1.4.zip` with Mod Organizer 2 or Vortex, like any other mod.
 3. Make sure `PathOfTamriel.esp` is active. It is a light plugin, so it takes no load order slot.
 4. Start the game through SKSE and begin a new game.
 5. Press **F9**. If the settings screen opens, the mod is running.

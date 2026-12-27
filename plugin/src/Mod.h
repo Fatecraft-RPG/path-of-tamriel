@@ -37,6 +37,13 @@ namespace pot::game
 		int                 count{ 1 };
 	};
 
+	/// What Skyrim noted about the last blow an actor took.
+	struct Blow
+	{
+		float damage{ 0 };
+		bool  left{ false };
+	};
+
 	/// Connects the rules engine to Skyrim.
 	class Mod
 	{
@@ -78,9 +85,11 @@ namespace pot::game
 		void TakeAll();
 
 		// combat.cpp
-		/// Skyrim reports one hit several times: once for the projectile and once for the spell, for example. a_kind
-		/// tells those reports apart.
-		void                      Hit(RE::Actor* a_target, RE::FormID a_source, std::uint64_t a_kind);
+		/// This has to be read before the blow is over.
+		[[nodiscard]] static Blow LastBlow(RE::TESObjectREFR* a_target);
+		void                      Hit(RE::Actor* a_target, RE::FormID a_source, Blow a_blow = {});
+		/// Skyrim reports the hit of one spell several times, but its main effect takes hold only once.
+		void                      EffectLanded(RE::Actor* a_target, RE::FormID a_effect);
 		[[nodiscard]] const char* Avoids();  // whether the player blocks or evades this blow, and what to call it
 		/// Whether the mod handles this button instead of Skyrim.
 		bool AttackButton(const RE::ButtonEvent* a_event);
@@ -184,15 +193,13 @@ namespace pot::game
 		std::map<std::string, float>                      _cooldowns;  // skill id → when it is ready
 		std::map<std::string, ResolvedSkill>              _casts;      // skill id → how it was last cast
 		float                                             _nextCast{ 0 }, _nextLook{ 0 };
-		/// The reports of the last moments, by target and source.
-		struct Reports
+		std::map<RE::FormID, std::string>                 _castOf;  // a spell's main effect → the skill last cast with it
+		struct                                            // for the self-test
 		{
-			float                        start{ 0 };
-			int                          counted{ 0 };
-			std::map<std::uint64_t, int> kinds;
-			double                       damage{ 0 };
-		};
-		std::map<std::pair<RE::FormID, RE::FormID>, Reports> _reports;
+			int    hits{ 0 };
+			double damage{ 0 };
+			bool   left{ false };
+		} _seen;
 
 		PRISMA_UI_API::IVPrismaUI1* _prisma{ nullptr };
 		PrismaView                  _view{ 0 };

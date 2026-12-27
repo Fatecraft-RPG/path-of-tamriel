@@ -195,7 +195,14 @@ namespace pot::game
 		});
 		Sink<RE::TESHitEvent>::Add(events, [this](const auto& e) {
 			if (e.cause && e.target && e.cause->IsPlayerRef() && !e.target->IsPlayerRef())
-				Later([this, target = e.target, source = e.source, kind = std::uint64_t{ e.projectile } << 8 | e.flags.underlying()] { Hit(target->template As<RE::Actor>(), source, kind); });
+				Later([this, target = e.target, source = e.source, blow = LastBlow(e.target.get())] {
+					if (!_skillOf.contains(source))
+						Hit(target->template As<RE::Actor>(), source, blow);
+				});
+		});
+		Sink<RE::TESMagicEffectApplyEvent>::Add(events, [this](const auto& e) {
+			if (e.caster && e.target && e.caster->IsPlayerRef() && !e.target->IsPlayerRef())
+				Later([this, target = e.target, effect = e.magicEffect] { EffectLanded(target->template As<RE::Actor>(), effect); });
 		});
 		Sink<RE::TESResetEvent>::Add(events, [this](const auto& e) {
 			if (e.object)
@@ -343,7 +350,7 @@ namespace pot::game
 		_slots.clear();
 		_cooldowns.clear();
 		_casts.clear();
-		_reports.clear();
+		_castOf.clear();
 		_lootLines.clear();
 		_lootShown = false;
 		_nextCast = _nextLook = _swapUntil = _clock = 0;
