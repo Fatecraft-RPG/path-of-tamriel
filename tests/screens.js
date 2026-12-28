@@ -118,9 +118,12 @@ const tests = {
 		await p.waitForFunction(() => S.state.loadouts.list[1].always.includes('packrats-pride'));
 		check(await held() > 0, 'switched on, it holds back some stamina');
 		check((await p.locator('.always h2').innerText()).includes('%'), 'and the screen says how much');
+		const raw = await p.evaluate(() => S.content.supports.filter(s => !s.values).flatMap(s => (s.effects || []).filter(e => tOr('num.' + e.stat, '') === '').map(e => s.name + ': ' + e.stat))
+			.concat(S.content.supports.filter(s => /\b[a-z]+[A-Z]/.test(supportSays(s, 1)) || !supportSays(s, 1)).map(s => s.name)));
+		check(raw.length === 0, 'every support speaks in plain words', raw.join(', '));
 		const open = await p.evaluate(() => S.content.skills.concat(S.content.supports).flatMap(s => {
-			const text = S.content.supports.includes(s) ? supportSays(s, 1) + supportSays(s, 6) : skillText(s) + skillText(s, { damage: 10 });
-			return /[{}]|undefined|NaN/.test(text) ? [s.id] : [];
+			const text = S.content.supports.includes(s) ? [1, 2, 3, 4, 5, 6].map(g => supportSays(s, g)).join(' ') : skillText(s) + skillText(s, { damage: 10 });
+			return /[{}]|undefined|NaN|\ba (8|11|18)\b/.test(text) ? [s.id] : [];
 		}));
 		check(open.length === 0, 'every skill and support says all its numbers', open.join(' '));
 	},

@@ -230,10 +230,10 @@ Weapons, skills and supports that are planned but not built are in [planned-skil
 
 | Support | What it does |
 | --- | --- |
-| **Good Enough** | Works with whatever stamina or magicka you have left, even if it isn't enough. Deals 20–0% less damage. |
+| **Good Enough** | Works with whatever stamina or magicka you have left, even if it isn't enough. Deals 20–3% less damage. |
 | **Red Ink** | Costs health instead, and deals 20–46% more damage. |
 | **Money Back** | If it hits nobody within two seconds, you get 60–120% of what it cost back. |
-| **Free Sample** | Has a 15–36% chance to cost nothing. |
+| **Free Sample** | Costs nothing 15–36% of the time. |
 | **Wait One Hour** | Stand still for 4–1.8 seconds and it is ready again. It worked for the shopkeeper's gold, too. |
 | **Through the Gap** | Finds the hole in the armour every time: up to 25–66% more damage, the most against the best armour. |
 | **Feet off the Floor** | Deals 30–70% more damage while you're in the air. Hopping counts. |
@@ -245,14 +245,14 @@ Weapons, skills and supports that are planned but not built are in [planned-skil
 | **Heavy Purse** | Deals 1% more damage for every 500–250 gold you carry, up to 25–60%. |
 | **Loaded Dice** | Deals 30% less damage, and then up to 90–185% more. Every hit rolls again. |
 | **Sinks In Later** | Three seconds after a hit, 25–56% of it happens again. |
-| **Counted Twice** | Has a 5–12% chance that one hit counts as four. Somebody should look into that. |
+| **Counted Twice** | 5–12% of hits count as four. Somebody should look into that. |
 | **Watch Your Step** | Has a 10–24% chance to throw the enemy off its feet, and off anything else it was standing on. |
-| **Butterfingers** | Has a 6–16% chance to knock the weapon out of the enemy's hand. |
-| **Cold Feet** | Enemies below 40% health have a 18–44% chance to remember something urgent elsewhere. |
+| **Butterfingers** | 6–16% of hits knock the weapon out of the enemy's hand. |
+| **Cold Feet** | 18–44% of hits on enemies below 40% health remind them of something urgent elsewhere. |
 | **Knee-Deep** | Hits slow the enemy by 15–34% for four seconds. |
 | **Smaller Every Time** | Every hit shrinks the enemy by 4–10% for eight seconds, down to a third of its size. Small enemies fly further. |
 | **Rude Awakening** | Deals 25–60% more damage to enemies that are on the ground, in the air, staggered or can't move. |
-| **Nobody Saw That** | Has a 15–40% chance on a kill that everyone forgets you were ever there. |
+| **Nobody Saw That** | After 15–40% of kills, everyone forgets you were ever there. |
 | **Pass the Parcel** | Enemies this kills are thrown at the next one, who takes 60–140% of the hit that did it. |
 | **Through the Roof** | Enemies this kills leave straight up. Where they come down, everyone takes 50–120% of the hit that did it. |
 | **Small Change** | Kills pay 0.5–2 gold for every level the enemy had. |

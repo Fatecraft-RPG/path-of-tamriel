@@ -32,7 +32,7 @@ const supportText = (support, grade) => (support.effects || []).map(e => {
 	const share = e.op === 'more' || ['critChance', 'splash', 'repeat', 'speed', 'opener'].includes(e.stat) || e.stat.endsWith('Share');
 	return `${v > 0 ? '+' : ''}${fmt(v)}${share ? '%' : ''} ${name}`;
 }).join(', ');
-const supportSays = (support, grade) => [supportText(support, grade), support.values ? supportWords(support, grade) : ''].filter(Boolean).join('. ');
+const supportSays = (support, grade) => (support.values ? supportWords : supportText)(support, grade);
 
 async function loadoutDo(op, data) {
 	const answer = await tryAsk('loadout.' + op, { loadout: Skills.loadout, ...data });
@@ -121,7 +121,7 @@ SCREENS.skills = {
 		const chosen = list.find(s => s.id === Skills.chosen) || list[0], gems = S.state.wallet.filter(w => w.kind === 'soulgem').sort((a, b) => b.tier - a.tier);
 		const grade = chosen && S.state.supports[chosen.id] || 0;
 		return [h('p.note', {}, t('skills.supportsHelp')), h('div.list', { 'data-keep': 'skills-supports' }, list.map(s => h('button.entry', { type: 'button', class: s === chosen ? 'on' : '', onclick: () => { Skills.chosen = s.id; draw(); } }, icon('support', S.state.supports[s.id] ? 'g' + S.state.supports[s.id] : 'dull'), h('span', {}, h('b', {}, s.name), h('small', {}, S.state.supports[s.id] ? t('skills.grade', gemName(S.state.supports[s.id])) : t('skills.notOwned')))))),
-			chosen ? h('div.chosen', {}, h('h3', {}, chosen.name), h('p', {}, supportWords(chosen, grade || chosen.minGrade || 1)), grade && supportText(chosen, grade) ? h('p.note', {}, `${gemName(grade)}: ${supportText(chosen, grade)}`) : null,
+			chosen ? h('div.chosen', {}, h('h3', {}, chosen.name), h('p', {}, supportWords(chosen, grade || chosen.minGrade || 1)), grade && !chosen.values && supportText(chosen, grade) ? h('p.note', {}, `${gemName(grade)}: ${supportText(chosen, grade)}`) : null,
 				h('h4', {}, t('skills.soulGems')), gems.length ? h('div.gems', {}, gems.map(w => {
 					const weak = w.tier < (chosen.minGrade || 1), useful = w.tier > grade && !weak;
 					return h('button', { type: 'button', class: useful ? '' : 'dull', onclick: () => this.inscribe({ type: 'inscribe-support', support: chosen.id, grade: w.tier }) }, h('span', {}, h('b', {}, gemName(w.tier)), h('small', {}, weak ? t('skills.minGrade', gemName(chosen.minGrade)) : supportSays(chosen, w.tier))), h('b', {}, '× ' + w.count));
