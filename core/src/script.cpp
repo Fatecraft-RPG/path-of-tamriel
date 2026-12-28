@@ -491,6 +491,8 @@ namespace pot
 			return;
 		}
 		const auto wanted = [&](const Scene& a_in) {
+			if (_rehearsing)
+				return true;
 			const auto condition = a_step.numbers.find("if");
 			if (condition != a_step.numbers.end() && Work(condition->second, a_in) == 0)
 				return false;

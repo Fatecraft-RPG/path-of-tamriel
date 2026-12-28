@@ -527,7 +527,6 @@ namespace pot::game
 		auto*       player = Player();
 		auto*       controller = player->GetCharController();
 		const auto  at = player->GetPosition();
-		const float scale = RE::bhkWorld::GetWorldScale();
 		const double age = _clock - d.began;
 		const float flat = std::hypot(d.speed.x, d.speed.y);
 		d.top = std::max(d.top, at.z);
@@ -542,50 +541,30 @@ namespace pot::game
 		if (d.rising && ((age > 0.5 && !_now.air) || age > 6))
 			d.over = true;
 
-		if (!d.over && controller && (_clock < d.until || (d.rising && _now.air))) {
-			if (!d.carried) {
-				RE::hkVector4 now;
-				controller->GetLinearVelocityImpl(now);
-				float values[4];
-				_mm_storeu_ps(values, now.quad);
-				const bool first = age <= a_seconds * 1.5;
-				values[0] = d.speed.x * scale;
-				values[1] = d.speed.y * scale;
-				if (first || guided)
-					values[2] = d.speed.z * scale;
-				const RE::hkVector4 speed(values[0], values[1], values[2], 0);
-				if ((d.rising && first) || guided) {
-					controller->context.currentState = RE::hkpCharacterStateType::kInAir;
-					controller->wantState = RE::hkpCharacterStateType::kInAir;
-				}
-				controller->SetLinearVelocityImpl(speed);
-				controller->velocityMod = speed;
-				controller->velocityTime = 0.05f;
-				d.meant += flat * a_seconds;
-				// Not every way of moving works on every ground. If this one doesn't, the player is carried.
-				if (age > 0.12 && (d.gone < d.meant * 0.4f || (d.rising && d.speed.z > 0 && d.top - d.from.z < 10)))
-					d.carried = true;
-			}
-			if (d.carried) {
-				auto       step = d.speed * a_seconds;
-				const auto chest = at + RE::NiPoint3{ 0, 0, 70 }, ahead = Flat(d.speed) * 30.0f;
-				const auto wall = flat > 0 ? Ray(chest, chest + RE::NiPoint3{ step.x, step.y, 0 } + ahead) : std::nullopt;
-				if (wall) {
+		// Skyrim ignores a push that comes from outside, so the player is carried, a little further every frame.
+		if (!d.over && (_clock < d.until || (d.rising && _now.air))) {
+			auto step = d.speed * a_seconds;
+			if (flat > 0) {
+				const auto chest = at + RE::NiPoint3{ 0, 0, 70 };
+				if (Ray(chest, chest + RE::NiPoint3{ step.x, step.y, 0 } + Flat(d.speed) * 30.0f)) {
 					d.over = !d.rising;
 					step.x = step.y = 0;
 				}
-				auto next = at + step;
-				if (d.rising) {
-					d.speed.z -= kGravity * a_seconds;
-					if (const auto ground = Ray(at + RE::NiPoint3{ 0, 0, 60 }, next); ground && d.speed.z < 0) {
-						next = *ground;
-						d.over = true;
-					}
-				} else if (!guided) {
-					next = Floor(next, 3, 5);
-				}
-				player->SetPosition(next, true);
 			}
+			d.meant += flat * a_seconds;
+			auto next = at + step;
+			if (d.rising) {
+				d.speed.z -= kGravity * a_seconds;
+				if (const auto ground = Ray(at + RE::NiPoint3{ 0, 0, 60 }, next); ground && d.speed.z < 0) {
+					next = *ground;
+					d.over = true;
+				}
+			} else if (!guided) {
+				next = Floor(next, 3, 5);
+			}
+			player->SetPosition(next, true);
+			if (controller)
+				controller->SetLinearVelocityImpl(RE::hkVector4(0.0f, 0.0f, 0.0f, 0.0f));
 		}
 		d.last = at;
 		if (!d.over)
@@ -593,9 +572,7 @@ namespace pot::game
 
 		const Dash done = std::move(*_dash);
 		_dash.reset();
-		_notes.push_back(std::format("dash: {:.0f} ft of {:.0f} in {:.2f} s, {:.0f} ft up, {}", done.gone / kUnitsPerFoot, done.meant / kUnitsPerFoot, age, (done.top - done.from.z) / kUnitsPerFoot, done.carried ? "carried" : "pushed"));
-		if (controller && !done.rising)
-			controller->SetLinearVelocityImpl(RE::hkVector4(0.0f, 0.0f, 0.0f, 0.0f));
+		_notes.push_back(std::format("dash: {:.0f} ft of {:.0f} in {:.2f} s, {:.0f} ft up", done.gone / kUnitsPerFoot, done.meant / kUnitsPerFoot, age, (done.top - done.from.z) / kUnitsPerFoot));
 		_softUntil = std::min(_softUntil, _clock + 1);
 		if (done.landing) {
 			Scene scene = done.scene;

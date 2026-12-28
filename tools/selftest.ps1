@@ -1,7 +1,8 @@
 # Starts Skyrim through SKSE with the mod's own test switched on, waits for it to finish, and prints the results.
 # The test starts a new game in a test room, saves once as "PathOfTamrielSelfTest", and closes the game at the end.
 # With -Pictures it also saves pictures of the game's window in that folder, but only while the game is in front.
-# -Part '2/3' tests the second third of all skills and supports instead of everything else.
+# -Part '2/4' tests the second quarter of all skills and supports instead of everything else, and
+# -Part 'only:pincushion,winch' just these.
 #   powershell -ExecutionPolicy Bypass -File tools\selftest.ps1 -Game "D:\SteamLibrary\steamapps\common\Skyrim Special Edition"
 param([Parameter(Mandatory)][string]$Game, [string]$Pictures, [int]$Minutes = 6, [string]$Part = '1')
 $log = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'My Games\Skyrim Special Edition\SKSE\PathOfTamriel.log'

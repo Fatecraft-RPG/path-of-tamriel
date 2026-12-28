@@ -24,19 +24,42 @@ namespace pot::game
 		auto*       world = cell ? cell->GetbhkWorld() : nullptr;
 		if (!world)
 			return std::nullopt;
-		const float     scale = RE::bhkWorld::GetWorldScale();
-		RE::bhkPickData pick;
-		pick.rayInput.from = RE::hkVector4(a_from * scale);
-		pick.rayInput.to = RE::hkVector4(a_to * scale);
+		const float scale = RE::bhkWorld::GetWorldScale();
+		const auto  way = a_to - a_from;
 		// Being of the player's own group, it goes through the player.
 		RE::CFilter filter;
 		player->GetCollisionFilterInfo(filter);
-		pick.rayInput.filterInfo.filter = (filter.filter & 0xFFFF0000) | static_cast<std::uint32_t>(RE::COL_LAYER::kLOS);
+		filter.filter = (filter.filter & 0xFFFF0000) | static_cast<std::uint32_t>(RE::COL_LAYER::kLOS);
 		const RE::BSReadLockGuard lock(world->worldLock);
-		world->PickObject(pick);
-		if (!pick.rayOutput.HasHit())
-			return std::nullopt;
-		return a_from + (a_to - a_from) * pick.rayOutput.hitFraction;
+		// Bodies and loose things are no walls, so the line goes on behind them.
+		float gone = 0;
+		for (int i = 0; i < 12 && gone < 1; ++i) {
+			RE::bhkPickData pick;
+			pick.rayInput.from = RE::hkVector4((a_from + way * gone) * scale);
+			pick.rayInput.to = RE::hkVector4(a_to * scale);
+			pick.rayInput.filterInfo = filter;
+			world->PickObject(pick);
+			if (!pick.rayOutput.HasHit())
+				return std::nullopt;
+			gone += (1 - gone) * pick.rayOutput.hitFraction;
+			using Layer = RE::COL_LAYER;
+			switch (static_cast<Layer>(pick.rayOutput.rootCollidable->broadPhaseHandle.collisionFilterInfo.filter & 0x7F)) {
+			case Layer::kBiped:
+			case Layer::kBipedNoCC:
+			case Layer::kDeadBip:
+			case Layer::kCharController:
+			case Layer::kClutter:
+			case Layer::kWeapon:
+			case Layer::kProjectile:
+			case Layer::kSpell:
+			case Layer::kDebrisSmall:
+				gone += 4 / std::max(4.0f, way.Length());
+				break;
+			default:
+				return a_from + way * gone;
+			}
+		}
+		return std::nullopt;
 	}
 
 	RE::NiPoint3 Floor(const RE::NiPoint3& a_point, float a_up, float a_down)

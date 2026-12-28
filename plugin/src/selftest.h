@@ -16,8 +16,11 @@ namespace pot::game
 		using Uid = std::uint64_t;
 		struct Task;
 		static Task Run(Mod& m, std::string a_part);
-		/// Uses every skill and support of this part once on real enemies, and writes down what each did.
-		static Task Skills(Mod& m, int a_part, int a_parts);
+		/// Asks everything a formula can ask, in situations where the answer is known.
+		static Task Traits(Mod& m, std::function<void()> a_then);
+		/// Uses every skill and support of a part ("2/4") on real enemies, or only some ("only:pincushion,winch"), until
+		/// each of their steps has run, and writes down what they did.
+		static Task Skills(Mod& m, std::string a_part);
 		/// Holds a key or mouse button down, as if the player did it.
 		static Task Press(RE::INPUT_DEVICE a_device, std::uint32_t a_code, float a_seconds = 0.1f);
 		static void Attack(bool a_left, float a_seconds = 0.1f);

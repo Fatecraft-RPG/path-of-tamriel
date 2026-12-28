@@ -225,7 +225,7 @@ namespace pot::game
 		if (const auto use = skill.moments.find("use"); use != skill.moments.end() && skill.form.empty()) {
 			Scene scene = Begin(r, a_slot == "off");
 			scene.values = &skill.values;
-			const bool idle = std::none_of(use->second->begin(), use->second->end(), [&](const Step& a_step) {
+			const bool idle = !_runner.Rehearsing() && std::none_of(use->second->begin(), use->second->end(), [&](const Step& a_step) {
 				const auto condition = a_step.numbers.find("if");
 				return a_step.verb != "let" && (condition == a_step.numbers.end() || a_step.words.contains("each") || _runner.Work(condition->second, scene) != 0);
 			});
@@ -475,8 +475,8 @@ namespace pot::game
 		blow.held = std::clamp(hit->percentBlocked, 0.0f, 1.0f);
 		blow.left = hit->flags.any(Flag::kLeftHand) || (hit->attackData && hit->attackData->IsLeftAttack());
 		blow.weapon = hit->weapon || !hit->sourceRef;
-		if (a_event.projectile)
-			blow.projectile = hit->sourceRef.native_handle();
+		// The event itself never names an arrow. A blow by hand comes from nothing.
+		blow.projectile = hit->sourceRef.native_handle();
 		if (hit->weapon || hit->sourceRef)
 			logs::debug("blow with {:08X}: damage {:.1f}, flags {:X}, attack {}, from {:08X}", hit->weapon ? hit->weapon->GetFormID() : 0, hit->totalDamage, hit->flags.underlying(),
 				hit->attackData ? hit->attackData->event.c_str() : "unknown", hit->sourceRef.native_handle());
@@ -549,7 +549,9 @@ namespace pot::game
 				scene = arrow->second.scene;
 				part = arrow->second.part;
 			}
-		} else if (!IsBow(form)) {
+		} else if (IsBow(form)) {
+			logs::debug("nobody knows arrow {:08X}, out of {}", a_blow.projectile, _arrows.size());
+		} else {
 			if (const auto& armed = _armed[left ? 1 : 0]) {
 				scene = *armed;
 				part = scene.skill->Stat("damage");

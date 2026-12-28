@@ -99,7 +99,7 @@ namespace pot::game
 		double       began{ 0 }, until{ 0 };
 		RE::NiPoint3 from, last;
 		float        gone{ 0 }, meant{ 0 }, top{ 0 };
-		bool         rising{ false }, carried{ false }, over{ false };
+		bool         rising{ false }, over{ false };
 	};
 
 	/// Connects the rules engine to Skyrim, and is the world its skills act in.

@@ -183,6 +183,9 @@ namespace pot
 		[[nodiscard]] double Work(const Formula& a_formula, const Scene& a_scene) const;
 
 		[[nodiscard]] const std::vector<Gauge>& Gauges() const { return _gauges; }
+		/// For tests: every "if" and every "chance" counts as met, so that each step runs.
+		void               Rehearse(bool a_on) { _rehearsing = a_on; }
+		[[nodiscard]] bool Rehearsing() const { return _rehearsing; }
 
 	private:
 		void Perform(const Steps& a_list, const Step& a_step, Scene& a_scene, bool a_now);
@@ -205,5 +208,6 @@ namespace pot
 		double                                              _barrier{ 0 }, _barrierUntil{ 0 }, _lastTick{ 0 };
 		unsigned                                            _life{ 0 };  // goes up with every Clear
 		int                                                 _depth{ 0 };
+		bool                                                _rehearsing{ false };
 	};
 }

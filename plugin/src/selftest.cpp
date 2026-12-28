@@ -157,8 +157,12 @@ namespace pot::game
 		}
 		m._engine->SetStation(true);
 		co_await Wait{ 1 };
-		if (const auto slash = a_part.find('/'); slash != std::string::npos) {
-			Skills(m, std::atoi(a_part.c_str()), std::atoi(a_part.c_str() + slash + 1));
+		if (a_part.starts_with("1/")) {
+			Traits(m, [&m, a_part] { Skills(m, a_part); });
+			co_return;
+		}
+		if (a_part.contains('/') || a_part.starts_with("only:")) {
+			Skills(m, a_part);
 			co_return;
 		}
 		const auto position = player->GetPosition();
