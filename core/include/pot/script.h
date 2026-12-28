@@ -65,6 +65,10 @@ namespace pot
 	[[nodiscard]] const std::vector<std::string>& MomentNames();
 	/// What a formula can ask about an actor, as self.<name> or target.<name>.
 	[[nodiscard]] const std::vector<std::string>& Traits();
+	/// The names formulas can use for the moment itself.
+	[[nodiscard]] const std::vector<std::string>& SceneNames();
+	/// The words some fields are limited to.
+	[[nodiscard]] const std::map<std::string, std::vector<std::string>>& WordChoices();
 
 	/// Names a script may use beyond the fixed ones.
 	struct Vocabulary

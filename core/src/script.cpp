@@ -243,8 +243,6 @@ namespace pot
 
 	namespace
 	{
-		const std::vector<std::string> kSceneNames{ "damage", "area", "projectiles", "level", "cost", "hit", "heavy", "left", "i", "found", "fall", "weight", "gold", "food", "taken", "melee", "magic", "blow", "slam", "reserve" };
-
 		Steps ReadSteps(const Json& a_json);
 
 		Formula ReadNumber(const Json& a_json, const std::string& a_name)
@@ -325,13 +323,23 @@ namespace pot
 					ForEachStep(steps, a_work);
 			}
 		}
+	}
 
-		const std::map<std::string, std::vector<std::string>> kChoices{
+	const std::vector<std::string>& SceneNames()
+	{
+		static const std::vector<std::string> names{ "damage", "area", "projectiles", "level", "cost", "hit", "heavy", "left", "i", "found", "fall", "weight", "gold", "food", "taken", "melee", "magic", "blow", "slam", "reserve" };
+		return names;
+	}
+
+	const std::map<std::string, std::vector<std::string>>& WordChoices()
+	{
+		static const std::map<std::string, std::vector<std::string>> choices{
 			{ "each", { "near", "front", "others", "corpses" } }, { "on", { "target", "self" } }, { "at", { "self", "target", "aim", "ahead", "above", "behind" } },
 			{ "element", { "physical", "fire", "frost", "shock", "poison" } }, { "what", { "health", "stamina", "magicka", "resource", "armour", "speed", "damage", "attackSpeed", "fireResist", "frostResist", "shockResist", "poisonResist", "magicResist", "paralysis", "fear", "calm", "rage" } },
 			{ "from", { "self", "target", "spot", "above", "behind" } }, { "to", { "aim", "target", "spot", "self", "behind", "ahead", "swap", "away", "near" } },
 			{ "way", { "forward", "back", "up", "move", "aim", "target", "spot" } }
 		};
+		return choices;
 	}
 
 	Moments ReadMoments(const Json& a_json)
@@ -366,7 +374,7 @@ namespace pot
 		const auto  known = [&](const std::string& a_name) {
 			const auto dot = a_name.find('.');
 			if (dot == std::string::npos)
-				return Contains(kSceneNames, a_name) || a_known.gauges.contains(a_name);
+				return Contains(SceneNames(), a_name) || a_known.gauges.contains(a_name);
 			const auto part = a_name.substr(0, dot), name = a_name.substr(dot + 1);
 			if (part == "self" || part == "target")
 				return Contains(Traits(), name) || a_known.marks.contains(name);
@@ -383,8 +391,8 @@ namespace pot
 						if (!known(name))
 							fail("unknown name '" + name + "' in " + id);
 				for (const auto& [id, word] : a_step.words) {
-					const auto choices = kChoices.find(id);
-					if (choices != kChoices.end() && !Contains(choices->second, word) && !(id == "each" && word.starts_with("marked:") && a_known.marks.contains(word.substr(7))))
+					const auto choices = WordChoices().find(id);
+					if (choices != WordChoices().end() && !Contains(choices->second, word) && !(id == "each" && word.starts_with("marked:") && a_known.marks.contains(word.substr(7))))
 						fail("unknown " + id + " '" + word + "'");
 				}
 				if (a_step.verb == "gauge" && !a_known.gauges.contains(a_step.words.at("name")))

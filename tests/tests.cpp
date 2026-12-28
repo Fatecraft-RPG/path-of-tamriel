@@ -176,9 +176,12 @@ namespace
 				for (const auto& name : *list)
 					named(name);
 		}
-		for (const auto* list : { &Traits(), &MomentNames() })
+		for (const auto* list : { &Traits(), &MomentNames(), &SceneNames() })
 			for (const auto& name : *list)
 				named(name);
+		for (const auto& [field, words] : WordChoices())
+			for (const auto& word : words)
+				named(word);
 
 		// Its example has to work as it stands.
 		const auto from = guide->find("```json\n") + 8;
