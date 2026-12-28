@@ -45,6 +45,7 @@ What the game has taught us so far:
 - Setting the player's speed does nothing, so a dash carries the player a little further every frame.
 - A line of sight also stops at bodies and loose things, so the mod looks on behind them.
 - Bodies that have come to rest don't move until they are woken.
+- The first time health, magicka or stamina runs low, Skyrim stops the game for a help box until somebody clicks. Chloe saw it stop a self-test.
 
 ## Choices I made
 

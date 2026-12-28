@@ -151,6 +151,9 @@ namespace pot::game
 			RE::Main::GetSingleton()->GetRuntimeData().quitGame = true;
 			co_return;
 		}
+		// The first time something runs low, Skyrim stops the game for a help box until somebody clicks it away.
+		auto& told = RE::PlayerCharacter::GetSingleton()->GetPlayerFlags();
+		told.healthTutorialShown = told.magickaTutorialShown = told.staminaTutorialShown = true;
 		co_await Wait{ 3 };
 		Note(std::format("Skyrim announced the new game by itself: {}", m._ready));
 		if (!m._ready) {
