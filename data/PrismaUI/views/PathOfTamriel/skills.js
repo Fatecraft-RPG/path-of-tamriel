@@ -5,6 +5,21 @@ const SLOT_ICONS = { main: 'sword', off: 'shield', power: 'shock', middle: 'fire
 const skillLevel = id => (S.state.skills.find(s => s.id === id) || { level: 0, qualified: 0 });
 const gemName = grade => (S.content.soulGems.find(g => g.grade === grade) || { name: t('item.tier', grade) }).name;
 
+/// "OneHanded|TwoHanded" as words.
+const needs = text => (text || '').split('|').filter(Boolean).map(id => tOr('skill.' + id, id)).reduce((all, x) => all ? t('skills.or', all, x) : x, '');
+/// The description with its numbers filled in. A number is one of the skill's own values, or one that levels and supports change.
+function skillText(skill, stats) {
+	const values = { ...skill, ...skill.values, ...stats };
+	return (skill.description || '').replace(/\{(\w+)\}/g, (all, id) => typeof values[id] === 'number' ? fmt(values[id]) : all);
+}
+/// The same for a support, whose values have one number for each soul gem grade.
+function supportWords(support, grade) {
+	const at = v => Array.isArray(v) ? v[Math.min(Math.max(1, grade), v.length) - 1] : v;
+	return (support.description || '').replace(/\{(\w+)\}/g, (all, id) => support.values && id in support.values ? fmt(at(support.values[id])) : all);
+}
+/// Which weapons a skill needs, in words.
+const heldIn = skill => skill.trigger === 'always' ? '' : (skill.weapons || []).length ? skill.weapons.map(w => tOr('weapon.' + w, w)).reduce((all, x) => all ? t('skills.or', all, x) : x, '') : t('skills.anyHand');
+const resourceName = skill => t('resource.' + (skill.resource || 'magicka'));
 /// Numbers of a skill worth showing, in a fixed order.
 function skillNumbers(stats, tags) {
 	const show = [['damage', v => String(Math.round(v))], ['cost', v => String(Math.round(v))], ['interval', v => t('num.seconds', fmt(v))], ['cooldown', v => t('num.seconds', fmt(v))], ['projectiles', v => v > 1 ? fmt(v) : ''], ['area', v => t('num.feet', fmt(v))],
@@ -17,6 +32,7 @@ const supportText = (support, grade) => (support.effects || []).map(e => {
 	const share = e.op === 'more' || ['critChance', 'splash', 'repeat', 'speed', 'opener'].includes(e.stat) || e.stat.endsWith('Share');
 	return `${v > 0 ? '+' : ''}${fmt(v)}${share ? '%' : ''} ${name}`;
 }).join(', ');
+const supportSays = (support, grade) => [supportText(support, grade), support.values ? supportWords(support, grade) : ''].filter(Boolean).join('. ');
 
 async function loadoutDo(op, data) {
 	const answer = await tryAsk('loadout.' + op, { loadout: Skills.loadout, ...data });
@@ -49,7 +65,7 @@ SCREENS.skills = {
 		return [h('div.loadout', { 'data-keep': 'loadout' },
 			h('div.loadout-bar', {}, h('div.tabs', {}, list.map((_, i) => button([t('skills.loadout', i + 1), i === active ? h('small', {}, t('skills.active')) : null], () => { Skills.loadout = i; skillsPick(null); }, i === Skills.loadout ? 'on' : ''))),
 				Skills.loadout === active ? h('small', {}, t('skills.switchKey', keyName(setting('keys.swapLoadout')))) : button(t('skills.activate'), () => loadoutDo('activate', {}))),
-			h('div.hands', {}, this.hand('main', loadout), this.hand('off', loadout)), h('div.hands.loose', {}, this.loose('power', loadout), this.loose('middle', loadout))), this.side()];
+			h('div.hands', {}, this.hand('main', loadout), this.hand('off', loadout)), h('div.hands.loose', {}, this.loose('power', loadout), this.loose('middle', loadout)), this.always(loadout)), this.side()];
 	},
 	hand(slot, loadout) {
 		const item = itemBy(loadout[slot] || (slot === 'off' && 0)), main = itemBy(loadout.main), both = slot === 'off' && main && main.hand === 'both';
@@ -62,7 +78,7 @@ SCREENS.skills = {
 			holding ? h('div.support-row', {}, holding.sockets.map((s, i) => {
 				const id = supports[i], support = id && table('supports', id), grade = support && S.state.supports[id];
 				return h('button.support', { type: 'button', class: (support ? 'full' : s.augment ? 'augment' : '') + (picking('support', i) ? ' on' : ''), disabled: both, onclick: () => s.augment ? toast(`${s.name}: ${s.text}`) : skillsPick({ kind: 'support', slot, index: i }) },
-					h('i.dot', {}, support ? icon('support') : null), h('span', {}, support ? [h('b', {}, support.name), h('small', {}, supportText(support, grade || 1))] : s.augment ? [h('b', {}, s.name), h('small', {}, s.text)] : h('small', {}, t('item.socketEmpty'))));
+					h('i.dot', {}, support ? icon('support') : null), h('span', {}, support ? [h('b', {}, support.name), h('small', {}, supportSays(support, grade || 1))] : s.augment ? [h('b', {}, s.name), h('small', {}, s.text)] : h('small', {}, t('item.socketEmpty'))));
 			}), holding.sockets.length ? null : h('p.note', {}, t('skills.noSocketsHere'))) : null);
 	},
 	skill(slot, loadout) {
@@ -70,6 +86,12 @@ SCREENS.skills = {
 		const on = Skills.pick && Skills.pick.slot === slot && Skills.pick.kind === 'skill';
 		return h('button.skill', { type: 'button', class: (on ? 'on' : '') + (r && r.problem ? ' bad' : '') + (skill && !basic ? '' : ' empty'), onclick: () => skillsPick({ kind: 'skill', slot }) }, icon(skill ? skillIcon(skill.tags) : 'tome', skill ? 'e-' + skillIcon(skill.tags) : ''),
 			h('span', {}, h('b', {}, skill ? basic ? t('skills.plain') : skill.name : t('skills.noSkill')), h('small', {}, skill && !basic ? t('skills.level', r.level) : t('skills.chooseSkill')), r && r.problem ? h('small.bad', {}, r.problem) : null, r && r.stats && !basic ? h('span.numbers', {}, skillNumbers(r.stats, skill.tags)) : null));
+	},
+	always(loadout) {
+		const list = S.state.skills.filter(s => s.level > 0).map(s => table('skills', s.id)).filter(s => s && s.trigger === 'always').sort((a, b) => a.name.localeCompare(b.name));
+		const held = Object.entries(loadout.reserved || {}).filter(([, v]) => v > 0);
+		return h('section.panel.always', {}, h('h2', {}, t('skills.always'), held.map(([id, v]) => h('small', {}, t('skills.held', fmt(v), t('resource.' + id))))), h('p.note', {}, t(list.length ? 'skills.alwaysHelp' : 'skills.noAlways')),
+			list.map(s => { const on = loadout.always.includes(s.id); return h('div.always-row', { class: on ? 'on' : '' }, h('div', {}, h('b', {}, s.name), h('small', {}, [t('skills.holds', fmt(s.reserve), resourceName(s)), '. ', skillText(s)])), toggle('always-' + s.id, on, v => loadoutDo('always', { skill: s.id, on: v }), s.name)); }));
 	},
 	loose(slot, loadout) { return h('section.panel.hand', {}, h('h2', {}, t('slot.' + slot)), this.skill(slot, loadout), h('p.note', {}, t('skills.loose'))); },
 
@@ -79,26 +101,30 @@ SCREENS.skills = {
 		return h('section.panel.library', {}, tabs, this[Skills.side]());
 	},
 	library() {
-		const list = S.state.skills.map(s => ({ ...s, skill: table('skills', s.id) })).filter(s => s.skill && s.skill.status !== 'basic').sort((a, b) => b.level - a.level || a.skill.name.localeCompare(b.skill.name));
+		const list = S.state.skills.map(s => ({ ...s, skill: table('skills', s.id) })).filter(s => s.skill && s.skill.status !== 'basic' && matches([s.skill.name, needs(s.skill.requirement), heldIn(s.skill), s.skill.tags.join(' '), s.skill.trigger === 'always' ? t('skills.always') : ''].join(' '), Skills.search)).sort((a, b) => b.level - a.level || a.skill.name.localeCompare(b.skill.name));
 		const chosen = list.find(s => s.id === Skills.chosen) || list[0];
 		const tomes = S.state.wallet.filter(w => w.kind === 'tome').sort((a, b) => b.tier - a.tier);
 		// The smallest tome that reaches the level this character qualifies for, so better ones aren't wasted.
 		const useful = chosen ? tomes.filter(w => Math.min(w.tier, chosen.qualified) > chosen.level) : [];
 		const best = useful.filter(w => w.tier >= chosen.qualified).pop() || useful[0];
-		return [h('p.note', {}, t('skills.libraryHelp')), h('div.list', { 'data-keep': 'skills-library' }, list.map(s => h('button.entry', { type: 'button', class: s === chosen ? 'on' : '', onclick: () => { Skills.chosen = s.id; draw(); } }, icon(skillIcon(s.skill.tags), 'e-' + skillIcon(s.skill.tags)), h('span', {}, h('b', {}, s.skill.name), h('small', {}, s.level ? t('skills.level', s.level) : t('skills.notOwned')))))),
-			chosen ? h('div.chosen', {}, h('h3', {}, chosen.skill.name), h('p', {}, chosen.skill.description), h('p.note', {}, t('skills.qualified', tOr('skill.' + chosen.skill.requirement, chosen.skill.requirement || ''), chosen.qualified)),
+		return [h('p.note', {}, t('skills.libraryHelp')), searchBox('library-search', Skills.search, v => { Skills.search = v; draw(); }), h('div.list', { 'data-keep': 'skills-library' }, list.map(s => h('button.entry', { type: 'button', class: s === chosen ? 'on' : '', onclick: () => { Skills.chosen = s.id; draw(); } }, icon(skillIcon(s.skill.tags), 'e-' + skillIcon(s.skill.tags)), h('span', {}, h('b', {}, s.skill.name), h('small', {}, s.level ? t('skills.level', s.level) : t('skills.notOwned')))))),
+			chosen ? h('div.chosen', {}, h('h3', {}, chosen.skill.name), h('p', {}, skillText(chosen.skill)), this.facts(chosen.skill), h('p.note', {}, t('skills.qualified', needs(chosen.skill.requirement), chosen.qualified)),
 				best ? button([t('skills.inscribe', best.tier), h('small', {}, t('skills.becomes', Math.min(best.tier, chosen.qualified)))], () => this.inscribe({ type: 'inscribe-skill', skill: chosen.id, tome: best.tier }), 'primary') : null,
 				h('h4', {}, t('skills.tomes')), tomes.length ? h('div.pills', {}, tomes.map(w => button([t('skills.level', w.tier), h('b', {}, '× ' + w.count)], () => this.inscribe({ type: 'inscribe-skill', skill: chosen.id, tome: w.tier }), useful.includes(w) ? '' : 'dull'))) : h('p.empty', {}, t('skills.noTomes'))) : null];
+	},
+	facts(skill) {
+		const spends = Object.entries(skill.spend || {}).map(([id, n]) => t('skills.spends', fmt(n), (table('gauges', id) || { name: id }).name));
+		return h('p.facts', {}, [skill.trigger === 'always' ? t('skills.always') : t('skills.heldIn', heldIn(skill)), skill.trigger === 'always' ? t('skills.holds', fmt(skill.reserve), resourceName(skill)) : null, ...spends].filter(Boolean).map(x => h('span', {}, x)));
 	},
 	supports() {
 		const list = S.content.supports.filter(s => s.enabled !== false).sort((a, b) => (S.state.supports[b.id] || 0) - (S.state.supports[a.id] || 0) || a.name.localeCompare(b.name));
 		const chosen = list.find(s => s.id === Skills.chosen) || list[0], gems = S.state.wallet.filter(w => w.kind === 'soulgem').sort((a, b) => b.tier - a.tier);
 		const grade = chosen && S.state.supports[chosen.id] || 0;
 		return [h('p.note', {}, t('skills.supportsHelp')), h('div.list', { 'data-keep': 'skills-supports' }, list.map(s => h('button.entry', { type: 'button', class: s === chosen ? 'on' : '', onclick: () => { Skills.chosen = s.id; draw(); } }, icon('support', S.state.supports[s.id] ? 'g' + S.state.supports[s.id] : 'dull'), h('span', {}, h('b', {}, s.name), h('small', {}, S.state.supports[s.id] ? t('skills.grade', gemName(S.state.supports[s.id])) : t('skills.notOwned')))))),
-			chosen ? h('div.chosen', {}, h('h3', {}, chosen.name), h('p', {}, chosen.description), grade ? h('p.note', {}, `${gemName(grade)}: ${supportText(chosen, grade)}`) : null,
+			chosen ? h('div.chosen', {}, h('h3', {}, chosen.name), h('p', {}, supportWords(chosen, grade || chosen.minGrade || 1)), grade && supportText(chosen, grade) ? h('p.note', {}, `${gemName(grade)}: ${supportText(chosen, grade)}`) : null,
 				h('h4', {}, t('skills.soulGems')), gems.length ? h('div.gems', {}, gems.map(w => {
 					const weak = w.tier < (chosen.minGrade || 1), useful = w.tier > grade && !weak;
-					return h('button', { type: 'button', class: useful ? '' : 'dull', onclick: () => this.inscribe({ type: 'inscribe-support', support: chosen.id, grade: w.tier }) }, h('span', {}, h('b', {}, gemName(w.tier)), h('small', {}, weak ? t('skills.minGrade', gemName(chosen.minGrade)) : supportText(chosen, w.tier))), h('b', {}, '× ' + w.count));
+					return h('button', { type: 'button', class: useful ? '' : 'dull', onclick: () => this.inscribe({ type: 'inscribe-support', support: chosen.id, grade: w.tier }) }, h('span', {}, h('b', {}, gemName(w.tier)), h('small', {}, weak ? t('skills.minGrade', gemName(chosen.minGrade)) : supportSays(chosen, w.tier))), h('b', {}, '× ' + w.count));
 				})) : h('p.empty', {}, t('skills.noGems'))) : null];
 	},
 	async inscribe(action) {
@@ -118,10 +144,10 @@ SCREENS.skills = {
 			const list = S.state.items.filter(i => slot === 'main' ? i.group === 'weapon' : i.group === 'offhand' || i.group === 'weapon' && i.hand === 'main').filter(i => matches(i.name + ' ' + i.className, Skills.search)).sort((a, b) => b.usable - a.usable || byBest(a, b));
 			rows = list.map(i => entry(itemIcon(i.class, i.tags), 'r-' + i.rarity, i.name, [i.className, ' · ', tierLabel(i.tier), i.usable ? '' : ' · ' + t('item.requires', tOr('skill.' + i.useSkill, i.useSkill), fmt(i.requirement))], () => done(loadoutDo('weapon', { hand: slot, item: i.uid })), !i.usable));
 		} else if (kind === 'skill') {
-			rows = S.state.skills.filter(s => s.level > 0).map(s => ({ s, skill: table('skills', s.id) })).filter(({ skill }) => skill && matches(skill.name, Skills.search)).map(({ s, skill }) => entry(skillIcon(skill.tags), 'e-' + skillIcon(skill.tags), skill.name, [t('skills.level', s.level), ' · ', skill.description], () => done(loadoutDo('skill', { slot, skill: skill.id }))));
+			rows = S.state.skills.filter(s => s.level > 0).map(s => ({ s, skill: table('skills', s.id) })).filter(({ skill }) => skill && skill.trigger !== 'always' && matches(skill.name + ' ' + heldIn(skill), Skills.search)).map(({ s, skill }) => entry(skillIcon(skill.tags), 'e-' + skillIcon(skill.tags), skill.name, [t('skills.level', s.level), ' · ', heldIn(skill), ' · ', skillText(skill)], () => done(loadoutDo('skill', { slot, skill: skill.id }))));
 		} else {
 			rows = Object.entries(S.state.supports).map(([id, grade]) => ({ support: table('supports', id), grade })).filter(({ support }) => support && matches(support.name, Skills.search)).sort((a, b) => (Skills.fits[b.support.id] ? 1 : 0) - (Skills.fits[a.support.id] ? 1 : 0) || a.support.name.localeCompare(b.support.name))
-				.map(({ support, grade }) => entry('support', 'g' + grade, support.name, [supportText(support, grade), Skills.fits[support.id] === false ? ' · ' + t('skills.unfit') : ''], () => done(loadoutDo('support', { hand: slot, socket: index, support: support.id })), Skills.fits[support.id] === false));
+				.map(({ support, grade }) => entry('support', 'g' + grade, support.name, [supportSays(support, grade), Skills.fits[support.id] === false ? ' · ' + t('skills.unfit') : ''], () => done(loadoutDo('support', { hand: slot, socket: index, support: support.id })), Skills.fits[support.id] === false));
 		}
 		const filled = kind === 'weapon' ? loadout[slot] : kind === 'skill' ? loadout[slot === 'power' || slot === 'middle' ? slot : 'slots'] && (loadout.slots[slot] || {}).skill : true;
 		const clear = () => done(loadoutDo(kind, kind === 'weapon' ? { hand: slot, item: 0 } : kind === 'skill' ? { slot, skill: '' } : { hand: slot, socket: index, support: '' }));

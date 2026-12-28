@@ -344,7 +344,7 @@ namespace pot::game
 				scene.numbers["weight"] = f.weight;
 				after.emplace_back([this, scene, steps = f.landing] { _runner.Run(steps, scene); });
 			}
-			_notes.push_back(std::format("{:08X} flew {:.1f} s, fell {:.1f} ft{}", f.id, age, (f.top - at.z) / kUnitsPerFoot, slam ? ", into something" : ""));
+			_notes.push_back(std::format("{:08X} flew {:.1f} s, fell {:.1f} ft{}, now {:.0f} ft from you", f.id, age, (f.top - at.z) / kUnitsPerFoot, slam ? ", into something" : "", at.GetDistance(Player()->GetPosition()) / kUnitsPerFoot));
 			return true;
 		});
 		_flights.insert(_flights.begin(), std::make_move_iterator(flights.begin()), std::make_move_iterator(flights.end()));
@@ -364,7 +364,7 @@ namespace pot::game
 				cell = there;
 		const auto handle = RE::TESDataHandler::GetSingleton()->CreateReferenceAtLocation(a_base, a_at, a_turn, cell, player->GetWorldspace(), nullptr, nullptr, RE::ObjectRefHandle(), false, true);
 		if (a_seconds > 0 && handle)
-			_litter.emplace_back(_clock + a_seconds, handle);
+			_litter.push_back({ _clock + a_seconds, handle });
 		return handle.get();
 	}
 
@@ -454,8 +454,9 @@ namespace pot::game
 			auto at = spread > 0 ? Near(spot, spread) : spot;
 			at.z += (static_cast<float>(a_deed.Num("height", 30)) + (count > 1 ? Random(0, 8) : 0)) * kUnitsPerFoot;
 			// Below a low ceiling, it starts right under that.
-			if (const auto roof = Ray(spot + RE::NiPoint3{ 0, 0, 60 }, at))
-				at.z = std::max(spot.z + 100, roof->z - 40);
+			const float tall = std::clamp(static_cast<float>(base->boundData.boundMax.z), 40.0f, 500.0f);
+			if (const auto roof = Ray(spot + RE::NiPoint3{ 0, 0, 60 }, at + RE::NiPoint3{ 0, 0, tall }))
+				at.z = std::max(spot.z + 20, roof->z - tall);
 			const auto ref = Create(base, at, seconds, { 0, 0, Random(0, 6.28f) });
 			if (!ref)
 				continue;
@@ -1048,16 +1049,29 @@ namespace pot::game
 
 	void Mod::TidyUp(bool a_all)
 	{
-		std::erase_if(_litter, [&](const auto& a_thing) {
-			if (!a_all && _clock < a_thing.first)
-				return false;
-			if (const auto ref = a_thing.second.get()) {
-				_markers.erase(ref->GetFormID());
-				ref->Disable();
-				ref->SetDelete(true);
+		std::vector<Litter> kept;
+		for (auto thing : _litter) {
+			const auto ref = thing.ref.get();
+			if (!ref)
+				continue;
+			if (_clock < thing.until && (!a_all || thing.hidden)) {
+				kept.push_back(thing);
+				continue;
 			}
-			return true;
-		});
+			_markers.erase(ref->GetFormID());
+			// A body only goes for good once it has been out of sight for a while: until then the game may still be moving it.
+			const bool wait = !thing.hidden && ref->Is(RE::FormType::ActorCharacter);
+			SKSE::GetTaskInterface()->AddTask([handle = thing.ref, wait] {
+				const auto gone = handle.get();
+				if (gone && !gone->IsDisabled())
+					gone->Disable();
+				if (gone && !wait)
+					gone->SetDelete(true);
+			});
+			if (wait)
+				kept.push_back({ _clock + 5, thing.ref, true });
+		}
+		_litter = std::move(kept);
 		std::erase_if(_sizes, [&](const auto& a_size) {
 			if (!a_all && _clock < a_size.second.second)
 				return false;

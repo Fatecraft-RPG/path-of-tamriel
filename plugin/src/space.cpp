@@ -97,6 +97,14 @@ namespace pot::game
 		return std::hypot(flat, a_point.z - z);
 	}
 
+	namespace
+	{
+		struct Sleeper : RE::hkpEntity
+		{
+			using RE::hkpEntity::Activate;
+		};
+	}
+
 	bool Push(RE::TESObjectREFR& a_ref, const RE::NiPoint3& a_velocity)
 	{
 		auto*       model = a_ref.Get3D();
@@ -109,6 +117,9 @@ namespace pot::game
 		const RE::BSWriteLockGuard lock(world->worldLock);
 		RE::BSVisit::TraverseScenegraphCollision(model, [&](RE::bhkNiCollisionObject* a_part) {
 			if (auto* body = a_part && a_part->body ? a_part->body->AsBhkRigidBody() : nullptr) {
+				// Whatever has come to rest is asleep, and stays where it is until it is woken.
+				if (auto* solid = body->GetRigidBody())
+					static_cast<Sleeper*>(static_cast<RE::hkpEntity*>(solid))->Activate();
 				body->SetLinearVelocity(velocity);
 				++moved;
 			}

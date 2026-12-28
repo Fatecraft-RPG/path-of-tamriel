@@ -412,8 +412,8 @@ namespace pot::game
 		auto* player = RE::PlayerCharacter::GetSingleton();
 		for (const auto& [value, amount] : _lent)
 			lent.push_back({ static_cast<int>(value), amount, player->GetActorValueModifier(RE::ACTOR_VALUE_MODIFIER::kTemporary, value) });
-		for (const auto& [until, handle] : _litter)
-			if (const auto ref = handle.get(); ref && ref->GetBaseObject())
+		for (const auto& thing : _litter)
+			if (const auto ref = thing.ref.get(); ref && ref->GetBaseObject())
 				litter.push_back({ ref->GetFormID(), ref->GetBaseObject()->GetFormID() });
 		for (const auto& [who, size] : _sizes)
 			sizes.push_back({ who, size.first });

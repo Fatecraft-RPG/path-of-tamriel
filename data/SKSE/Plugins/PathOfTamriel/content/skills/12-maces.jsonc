@@ -25,9 +25,9 @@
 
 		{ "id": "come-down-hard", "name": "Come Down Hard", "trigger": "cast", "weapons": ["blunt"], "tags": ["attack", "melee", "area", "movement", "cooldown"], "requirement": "OneHanded|TwoHanded", "resource": "stamina",
 			"cost": 20, "costGrowth": 2, "damage": 130, "damageGrowth": 3, "cooldown": 5, "area": 14, "values": { "up": 26, "forward": 20, "perFoot": 8 },
-			"description": "Leap, and land hammer first. {perFoot}% more damage for every foot you fell, and falling never hurts you while you do it. Already falling off a mountain? Use it then.",
+			"description": "Leap at whoever you are looking at, and land hammer first. {perFoot}% more damage for every foot you fell, and falling never hurts you while you do it. Already falling off a mountain? Use it then.",
 			"use": [
-				{ "do": "dash", "way": "forward", "speed": "if(self.air, 6, v.forward)", "up": "if(self.air, -40, v.up)", "seconds": 0.3, "landing": [
+				{ "do": "dash", "way": "forward", "speed": "if(self.air, 6, if(target.healthMax, min(target.distance / 1.2, v.forward), v.forward))", "up": "if(self.air, -40, v.up)", "seconds": 0.3, "landing": [
 					{ "do": "burst", "form": "Skyrim.esm|0x105CFF", "size": 100 },
 					{ "do": "all", "each": "near", "range": "area", "steps": [
 						{ "do": "damage", "amount": "blow * (1 + fall * v.perFoot / 100)" },

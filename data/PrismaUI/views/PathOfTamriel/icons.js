@@ -68,4 +68,4 @@ function itemIcon(cls, tags) {
 	if (tags.includes('robe')) return tags.includes('helmet') ? 'hood' : tags.includes('body') ? 'robe' : CLASS_ICONS.find(i => i !== 'robe' && tags.includes(i)) || 'currency';
 	return CLASS_ICONS.find(i => tags.includes(i)) || (tags.includes('two-handed') ? 'greatsword' : 'currency');
 }
-const skillIcon = tags => ['fire', 'frost', 'shock', 'poison'].find(e => tags.includes(e)) || (tags.includes('healing') || tags.includes('heal') ? 'heal' : tags.includes('attack') ? 'attack' : tags.includes('spell') ? 'heal' : 'attack');
+const skillIcon = tags => tags.includes('always-on') ? 'support' : ['fire', 'frost', 'shock', 'poison'].find(e => tags.includes(e)) || (tags.includes('healing') || tags.includes('heal') ? 'heal' : tags.includes('attack') ? 'attack' : tags.includes('spell') ? 'heal' : 'attack');

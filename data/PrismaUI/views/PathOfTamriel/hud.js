@@ -1,6 +1,6 @@
 // What shows while playing: the quick loot list, the four skills, and notes about what you picked up.
 'use strict';
-const Hud = { visible: false, loot: null, skills: null, ends: {}, notes: [] };
+const Hud = { visible: false, loot: null, skills: null, gauges: null, ends: {}, notes: [] };
 
 function hudLoot() {
 	const box = $('#hud-loot'), loot = Hud.loot;
@@ -27,6 +27,20 @@ function hudSkills() {
 	for (const x of s.slots) Hud.ends[x.slot] = x.left > 0 ? performance.now() + x.left * 1000 : 0;
 	hudTick();
 }
+/// What fights fill and skills spend. Only what holds something is shown, so a quiet walk shows nothing.
+function hudGauges() {
+	const box = $('#hud-gauges'), g = Hud.gauges;
+	box.hidden = !g || setting('hud.gauges') === false || !g.gauges.length && !(g.barrier > 0);
+	if (box.hidden) return;
+	box.style.left = (setting('hud.gaugesX') ?? 50) + '%';
+	box.style.bottom = (setting('hud.gaugesY') ?? 14) + '%';
+	const row = (name, color, value, max, points) => h('div.gauge', { style: { '--gauge': color } }, h('span', {}, name), points
+		? h('div.pips', {}, Array.from({ length: Math.min(12, Math.round(max)) }, (_, i) => h('i', { class: i < Math.round(value) ? 'on' : '' })))
+		: h('div.bar', {}, h('i', { style: { width: Math.min(100, 100 * value / Math.max(1, max)) + '%' } })), points ? null : h('b', {}, String(Math.round(value))));
+	Hud.barrierMost = g.barrier > 0 ? Math.max(Hud.barrierMost || 0, g.barrier) : 0;
+	box.replaceChildren();
+	add(box, [g.barrier > 0 ? row(t('hud.barrier'), '#9fc4d6', g.barrier, Hud.barrierMost, false) : null, g.gauges.map(x => row(x.name, x.color, x.value, x.max, x.points))]);
+}
 let ticking = 0;
 function hudTick() {
 	clearTimeout(ticking);
@@ -41,6 +55,7 @@ function hudTick() {
 }
 RECEIVE.loot = m => { Hud.loot = m.lines.length || m.hidden ? m : null; hudLoot(); };
 RECEIVE.skills = m => { Hud.skills = m; hudSkills(); };
+RECEIVE.gauges = m => { Hud.gauges = m; hudGauges(); };
 RECEIVE.visible = m => { Hud.visible = m.on; $('#hud').hidden = !m.on; };
 RECEIVE.note = m => {
 	if (setting('hud.pickups') === false) return;
@@ -53,6 +68,6 @@ RECEIVE.note = m => {
 };
 function hudStart() {
 	$('#hud').hidden = true;
-	$('#hud').replaceChildren(h('div', { id: 'hud-loot' }), h('div', { id: 'hud-skills' }), h('div', { id: 'hud-notes' }));
-	$('#hud-loot').hidden = $('#hud-skills').hidden = true;
+	$('#hud').replaceChildren(h('div', { id: 'hud-loot' }), h('div', { id: 'hud-skills' }), h('div', { id: 'hud-gauges' }), h('div', { id: 'hud-notes' }));
+	$('#hud-loot').hidden = $('#hud-skills').hidden = $('#hud-gauges').hidden = true;
 }

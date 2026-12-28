@@ -9,10 +9,12 @@ namespace pot::game
 	void SelfTest::Begin(Mod& a_mod)
 	{
 		std::size_t size = 0;
-		char        value[16]{};
+		char        value[1000]{};
 		// "1" tests everything but the skills. "2/3" tests the second third of the skills and supports.
-		if (getenv_s(&size, value, "POT_SELFTEST") == 0 && size > 1)
+		if (getenv_s(&size, value, "POT_SELFTEST") == 0 && size > 1) {
+			WatchForCrashes();
 			Run(a_mod, value);
+		}
 	}
 
 	SelfTest::Task SelfTest::Press(RE::INPUT_DEVICE a_device, std::uint32_t a_code, float a_seconds)

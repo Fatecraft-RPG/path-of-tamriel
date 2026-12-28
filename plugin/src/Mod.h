@@ -377,7 +377,13 @@ namespace pot::game
 		std::map<Who, Wound>            _wounds;
 		std::vector<Flight>             _flights;
 		std::optional<Dash>             _dash;
-		std::vector<std::pair<double, RE::ObjectRefHandle>> _litter;  // things to take away again, and when
+		struct Litter  // things to take away again, and when
+		{
+			double              until{ 0 };
+			RE::ObjectRefHandle ref;
+			bool                hidden{ false };
+		};
+		std::vector<Litter> _litter;
 		std::map<Who, std::pair<float, double>>             _sizes;   // how big someone really is, and until when they aren't
 		std::map<Who, std::pair<RE::NiPointer<RE::NiAVObject>, double>> _hats;
 		std::map<RE::ActorValue, float> _lent;

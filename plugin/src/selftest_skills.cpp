@@ -89,6 +89,7 @@ namespace pot::game
 		if (enemy) {
 			enemy->SetHeading(player->GetAngleZ() + std::numbers::pi_v<float>);
 			co_await Wait{ 2 };
+			Unpause();
 			for (const auto& [trait, least, most] : { std::tuple{ "health", 999.0, 1001.0 }, { "healthMax", 999.0, 1001.0 }, { "healthPart", 99.0, 100.1 }, { "stamina", 1.0, kMuch }, { "staminaMax", 1.0, kMuch }, { "staminaPart", 99.0, 100.1 },
 					 { "magicka", 0.0, kMuch }, { "magickaMax", 0.0, kMuch }, { "level", 1.0, 100.0 }, { "armour", 1.0, 1000.0 }, { "weight", 1.0, 300.0 }, { "size", 0.8, 1.3 }, { "speed", 0.0, 1.0 }, { "distance", 11.0, 15.0 }, { "above", -1.0, 1.0 },
 					 { "human", 1.0, 1.0 }, { "armoured", 1.0, 1.0 }, { "facing", 1.0, 1.0 }, { "behind", 0.0, 0.0 }, { "attacking", 0.0, 0.0 }, { "heavyAttack", 0.0, 0.0 }, { "blocking", 0.0, 0.0 }, { "casting", 0.0, 0.0 }, { "sneaking", 0.0, 0.0 },
@@ -99,10 +100,15 @@ namespace pot::game
 					 { "drawn", 0.5, 60.0 }, { "air", 0.0, 0.0 }, { "speed", 0.0, 0.5 }, { "sprint", 0.0, 0.0 }, { "sneaking", 0.0, 0.0 }, { "hidden", 0.0, 0.0 }, { "fall", 0.0, 0.0 }, { "sinceHurt", 3.0, kMuch }, { "sinceBlock", 3.0, kMuch }, { "sinceShot", 3.0, kMuch } })
 				is("doing nothing", player, trait, least, most);
 
+			is("standing in plain sight", player, "hidden", 0, 0);
+			enemy->SetHeading(player->GetAngleZ());
 			key(events->sneak);
-			co_await Wait{ 1 };
+			co_await Wait{ 1.5f };
+			Unpause();
 			is("crouching", player, "sneaking", 1, 1);
-			is("crouching", player, "hidden", 1, 1);
+			Note(std::format("crouching behind it, Skyrim says it notices {}", enemy->RequestDetectionLevel(player)));
+			is("crouching behind it", player, "hidden", 1, 1);
+			enemy->SetHeading(player->GetAngleZ() + std::numbers::pi_v<float>);
 			key(events->sneak);
 			co_await Wait{ 0.7f };
 			key(events->jump);
@@ -246,7 +252,7 @@ namespace pot::game
 			for (const char* each : kSlots) {
 				if (always || slot != "none" || (support && each != "main"sv && each != "off"sv))
 					break;
-				if (loadouts.CanUse(*skill, each, nullptr) && !Contains({ "swing", "shot", "block" }, skill->trigger) && !support) {
+				if (skill->weapons.empty() && loadouts.CanUse(*skill, each, nullptr) && !Contains({ "swing", "shot", "block" }, skill->trigger) && !support) {
 					slot = each;
 					break;
 				}
@@ -326,13 +332,18 @@ namespace pot::game
 				for (const auto value : { AV::kHealth, AV::kMagicka, AV::kStamina })
 					player->AsActorValueOwner()->RestoreActorValue(value, 5000);
 				player->AsActorValueOwner()->DamageActorValue(AV::kHealth, 100);
-				const bool melee = slot == "none" || skill->trigger == "swing" || Contains(skill->tags, "melee") || with == "fists";
+				const bool melee = slot == "none" || skill->trigger == "swing" || skill->trigger == "block" || Contains(skill->tags, "melee") || with == "fists";
 				const bool shot = skill->trigger == "shot";
 				const bool sneaking = Asks(skill->moments, "self.hidden") || Asks(moments, "self.sneaking") || moments.contains("sneak");
 				const bool bodies = Asks(moments, "corpses") || Asks(moments, "body");
-				const auto one = Fight(melee ? 95.0f : 300.0f, moments.contains("kill") || moments.contains("slain") ? 3.0f : 1000.0f);
-				const auto two = Fight(melee ? 130.0f : 340.0f, 1000, 90);
-				const auto corpse = bodies ? Fight(200, 50, -120) : nullptr;
+				bool       around = false;  // it reaches only so far from the player
+				Walk(moments, [&](const Step& a_step) {
+					const auto each = a_step.words.find("each");
+					around = around || (skill->area > 0 && skill->area < 16 && each != a_step.words.end() && Contains({ "near", "others" }, each->second));
+				});
+				const auto one = Fight(melee ? 95.0f : around ? 150.0f : 300.0f, moments.contains("kill") || moments.contains("slain") ? 3.0f : 1000.0f);
+				const auto two = Fight(melee ? 130.0f : around ? 180.0f : 340.0f, 1000, 90);
+				const auto corpse = bodies ? Fight(150, 50, 45) : nullptr;
 				auto*      enemy = one ? one->As<RE::Actor>() : nullptr;
 				auto*      other = two ? two->As<RE::Actor>() : nullptr;
 				co_await Until{ [&] { return one && one->Is3DLoaded() && two && two->Is3DLoaded() && player->AsActorState()->IsWeaponDrawn(); }, 3 };
@@ -416,10 +427,15 @@ namespace pot::game
 					});
 					return out;
 				};
-				int   busy = 0;
+				int   busy = 0, stops = 0;
 				float quiet = 0;
 				for (float seen = 0; seen < watch; seen += 0.1f) {
 					co_await Wait{ 0.09f };
+					if (stops < 5 && Unpause()) {
+						++stops;
+						co_await Wait{ 0.3f };
+						seen = std::max(0.0f, seen - 0.3f);
+					}
 					you.Look();
 					first.Look();
 					second.Look();
@@ -436,6 +452,8 @@ namespace pot::game
 				}
 
 				// ---- What happened -----------------------------------------------------------------------------
+				if (const auto* main = RE::Main::GetSingleton(); !main->GetRuntimeData().gameActive || main->GetRuntimeData().freezeTime)
+					Note(std::format("the game isn't running: in front {}, time stopped {}", main->GetRuntimeData().gameActive, main->GetRuntimeData().freezeTime));
 				bool enough = false;
 				{
 					const auto  lock = m.Lock();

@@ -39,7 +39,10 @@
 				{ "id": "hud.skills", "type": "toggle", "label": "Skill display", "default": true, "help": "Shows the four skills and their cooldowns." },
 				{ "id": "hud.skillsFade", "type": "toggle", "label": "Fade it out of combat", "default": true, "help": "" },
 				{ "id": "hud.skillsX", "type": "number", "label": "Skill display position, sideways", "default": 83, "min": 5, "max": 95, "step": 1, "help": "Percent from the left, to its middle." },
-				{ "id": "hud.skillsY", "type": "number", "label": "Skill display position, up", "default": 13, "min": 2, "max": 90, "step": 1, "help": "Percent from the bottom. Skyrim's own bars are at about 6." }
+				{ "id": "hud.skillsY", "type": "number", "label": "Skill display position, up", "default": 13, "min": 2, "max": 90, "step": 1, "help": "Percent from the bottom. Skyrim's own bars are at about 6." },
+				{ "id": "hud.gauges", "type": "toggle", "label": "Show Fury, Renown and the rest", "default": true, "help": "What fights fill and some skills spend, and your barrier. Only what holds something is shown." },
+				{ "id": "hud.gaugesX", "type": "number", "label": "Their position, sideways", "default": 50, "min": 5, "max": 95, "step": 1, "help": "Percent from the left, to their middle." },
+				{ "id": "hud.gaugesY", "type": "number", "label": "Their position, up", "default": 14, "min": 2, "max": 90, "step": 1, "help": "Percent from the bottom." }
 			]
 		},
 		{

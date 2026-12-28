@@ -72,6 +72,25 @@ namespace pot::game::selftest
 				setting->data.b = a_value;
 	}
 
+	/// If the game breaks from here on, the log says where.
+	void WatchForCrashes();
+
+	/// Closes whatever has stopped the game, and notes what it was.
+	inline bool Unpause()
+	{
+		auto* ui = RE::UI::GetSingleton();
+		if (!ui->GameIsPaused())
+			return false;
+		std::string names;
+		for (const auto& [name, entry] : ui->menuMap)
+			if (entry.menu && entry.menu->OnStack() && entry.menu->PausesGame()) {
+				names += std::format(" {}", name.c_str());
+				RE::UIMessageQueue::GetSingleton()->AddMessage(name, RE::UI_MESSAGE_TYPE::kHide, nullptr);
+			}
+		Note("the game had stopped for:" + names);
+		return true;
+	}
+
 	/// tools/selftest.ps1 takes a picture of the game when it sees this line. Skyrim's own pictures leave the screens out.
 	inline void Shot(const char* a_what) { logs::info("SELFTEST shot {}", a_what); }
 
