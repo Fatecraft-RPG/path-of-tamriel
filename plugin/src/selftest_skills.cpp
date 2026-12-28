@@ -421,8 +421,13 @@ namespace pot::game
 				if (skill->trigger == "hold" || shot)
 					watch += 1.6f;
 				const auto left = [&] {
-					std::set<std::string> out;
+					std::set<std::string> out, instead;  // what only happens when there is nothing to do the rest with
 					Walk(moments, [&](const Step& a_step) {
+						if (const auto none = a_step.then.find("none"); none != a_step.then.end())
+							for (const auto& step : *none->second)
+								instead.insert(step.verb);
+						if (instead.contains(a_step.verb))
+							return;
 						if (Deeds().contains(a_step.verb) && !did.contains(a_step.verb) && !m._tags.contains("do:" + a_step.verb))
 							out.insert(a_step.verb);
 					});
