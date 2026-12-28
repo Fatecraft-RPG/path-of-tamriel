@@ -2,7 +2,7 @@
 
 A Skyrim Anniversary Edition overhaul that turns the game into an action RPG: tiered loot, deep crafting, tomes, supports and loadouts, with our own Nordic look.
 
-**Status: 0.1.9, a first build for testing.** It passes its own self-test inside Skyrim 1.7.104, but nobody has played it yet. Follow [the test checklist](docs/test-checklist.md) on a new save.
+**Status: 0.2.0, a build for testing.** Its skills are new and still being tried out inside Skyrim 1.7.104, and nobody has played it yet. Follow [the test checklist](docs/test-checklist.md) on a new save.
 
 ## What's in it
 

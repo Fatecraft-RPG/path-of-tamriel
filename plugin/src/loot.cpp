@@ -123,10 +123,13 @@ namespace pot::game
 		logs::debug("{:08X} {} by {:08X}", a_actor->GetFormID(), a_done ? "is dead" : "was killed", a_killer ? a_killer->GetFormID() : 0);
 		// Skyrim reports the killing blow first, and the death once the body is done falling.
 		if (!a_done) {
-			if (a_killer != player)
+			// What burns or falls to death long after a skill still counts as its kill.
+			const auto last = _lastHit.find(a_actor->GetFormID());
+			if (a_killer != player && (a_killer || last == _lastHit.end() || _clock - last->second.second > 8))
 				return;
 			if (const auto it = _totals.find("healthOnKill"); it != _totals.end() && it->second > 0)
 				player->AsActorValueOwner()->RestoreActorValue(RE::ActorValue::kHealth, static_cast<float>(it->second));
+			Killed(a_actor);
 			return;
 		}
 

@@ -101,6 +101,10 @@
 	// Containers whose model path has one of these words are never given loot.
 	"skipModels": ["merchant"],
 
+	// What a skill that throws things makes up by itself when nothing is lying around, as "File.esm|0xID".
+	"clutter": ["Skyrim.esm|0x012FDF", "Skyrim.esm|0x0E2617", "Skyrim.esm|0x098624", "Skyrim.esm|0x0319E3", "Skyrim.esm|0x0318FB", "Skyrim.esm|0x06717F",
+		"Skyrim.esm|0x064B3F", "Skyrim.esm|0x064B41", "Skyrim.esm|0x064B33"],
+
 	// The models our materials borrow from Skyrim, as "File.esm|0xID". If one is missing, a gold coin is used.
 	"models": {
 		"divine": "Skyrim.esm|0x06851F", "daedric": "Skyrim.esm|0x068521", "shard": "Skyrim.esm|0x067181",

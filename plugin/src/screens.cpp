@@ -66,6 +66,8 @@ namespace pot::game
 		const auto op = Get<std::string>(request, "op", "");
 		if (op == "ui.ready") {
 			_viewReady = true;
+			_shownGauges.clear();
+			_shownSkills.clear();
 			ShowSkills();
 			MenuChanged({}, false);
 		} else if (op == "ui.close") {
@@ -155,17 +157,43 @@ namespace pot::game
 			return;
 		Json slots = Json::array();
 		for (const char* slot : kSlots) {
-			const auto it = _slots.find(slot);
-			if (it == _slots.end() || !it->second.skill) {
+			const auto r = In(slot);
+			// A plain attack is nothing to show.
+			if (!r || r->skill->status == "basic") {
 				slots.push_back({ { "slot", slot }, { "skill", "" } });
 				continue;
 			}
-			const auto& r = it->second;
-			const auto  ready = _cooldowns.find(r.skill->id);
-			slots.push_back({ { "slot", slot }, { "skill", r.skill->id }, { "name", r.skill->name }, { "tags", r.skill->tags }, { "problem", !r.problem.empty() },
-				{ "cooldown", r.stats.contains("cooldown") ? r.stats.at("cooldown") : 0 }, { "left", ready == _cooldowns.end() ? 0.0f : std::max(0.0f, ready->second - _clock) } });
+			const auto ready = _cooldowns.find(r->skill->id);
+			slots.push_back({ { "slot", slot }, { "skill", r->skill->id }, { "name", r->skill->name }, { "tags", r->skill->tags }, { "problem", !r->problem.empty() }, { "cooldown", r->Stat("cooldown") },
+				{ "left", ready == _cooldowns.end() ? 0.0 : std::max(0.0, ready->second - _clock) } });
 		}
-		Send({ { "type", "skills" }, { "loadout", _engine->GetState().active + 1 }, { "slots", slots }, { "combat", RE::PlayerCharacter::GetSingleton()->IsInCombat() } });
+		const Json message{ { "type", "skills" }, { "loadout", _engine->GetState().active + 1 }, { "slots", slots }, { "combat", RE::PlayerCharacter::GetSingleton()->IsInCombat() } };
+		// The page counts cooldowns down by itself, so it only has to hear when one starts or ends.
+		std::string same = message.dump();
+		for (const auto& [id, ready] : _cooldowns)
+			same += id + std::to_string(ready > _clock ? ready : 0);
+		for (std::size_t at = 0; (at = same.find("\"left\":", at)) != std::string::npos;)
+			same.erase(at, same.find_first_of(",}", at) - at);
+		if (same == _shownSkills)
+			return;
+		_shownSkills = std::move(same);
+		Send(message);
+	}
+
+	void Mod::ShowGauges()
+	{
+		if (!_viewReady || !_ready)
+			return;
+		Json gauges = Json::array();
+		for (const auto& gauge : _runner.Gauges())
+			if (gauge.enabled)
+				if (const double value = _runner.GetGauge(gauge.id); value > 0.05)
+					gauges.push_back({ { "id", gauge.id }, { "name", gauge.name }, { "color", gauge.color }, { "max", gauge.max }, { "points", gauge.points }, { "value", std::round(value * 10) / 10 } });
+		const Json message{ { "type", "gauges" }, { "gauges", gauges }, { "barrier", std::round(_runner.Barrier()) } };
+		if (auto text = message.dump(); text != _shownGauges) {
+			_shownGauges = std::move(text);
+			Send(message);
+		}
 	}
 
 	void Mod::Key(std::uint32_t a_code, bool a_down)
@@ -185,13 +213,21 @@ namespace pot::game
 			_padModifier = a_down;
 			return;
 		}
-		if (!a_down || !InGameplay())
-			return;
 		const bool pad = settings.Int("keys.modifier") == 0 || _padModifier;
-		if (is(settings.Int("keys.powerSkill")) || (pad && is(settings.Int("keys.padPower")))) {
-			Fire("power", true);
-		} else if (is(settings.Int("keys.middleSkill")) || (pad && is(settings.Int("keys.padMiddle")))) {
-			Fire("middle", true);
+		const char* slot = is(settings.Int("keys.powerSkill")) || (pad && is(settings.Int("keys.padPower"))) ? "power" : is(settings.Int("keys.middleSkill")) || (pad && is(settings.Int("keys.padMiddle"))) ? "middle" : nullptr;
+		if (!a_down) {
+			// The modifier may be up already, so either key lets go.
+			if (is(settings.Int("keys.powerSkill")) || is(settings.Int("keys.padPower")))
+				LetGo("power");
+			if (is(settings.Int("keys.middleSkill")) || is(settings.Int("keys.padMiddle")))
+				LetGo("middle");
+			return;
+		}
+		if (!InGameplay())
+			return;
+		if (slot) {
+			if (Fire(slot, true) && In(slot)->skill->trigger == "hold")
+				_held.insert(slot);
 		} else if (is(settings.Int("keys.takeAll")) && _lootShown) {
 			TakeAll();
 		} else if (is(settings.Int("keys.swapLoadout"))) {

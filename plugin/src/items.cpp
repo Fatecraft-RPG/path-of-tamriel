@@ -496,13 +496,11 @@ namespace pot::game
 
 	void Mod::Wear(const std::vector<Uid>& a_worn)
 	{
-		_totals = _engine->Totals(a_worn);
+		_gear = _engine->Totals(a_worn);
 		const auto total = [&](const char* a_stat) {
-			const auto it = _totals.find(a_stat);
-			return it == _totals.end() ? 0.0f : static_cast<float>(it->second);
+			const auto it = _gear.find(a_stat);
+			return it == _gear.end() ? 0.0f : static_cast<float>(it->second);
 		};
-		_blockChance = total("blockChance");
-		_evadeChance = total("evadeChance");
 
 		std::vector<double> values;
 		for (const auto& stat : _engine->GetContent().stats.All())

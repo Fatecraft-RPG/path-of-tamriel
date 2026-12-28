@@ -414,7 +414,9 @@ namespace pot
 		s["cooldown"] /= 1.0 + std::max(0.0, total("cooldownRate")) / 100.0;
 		s["interval"] = _settings.Num("skills.castInterval") / (1.0 + std::max(-90.0, total(spell ? "castSpeed" : "attackSpeed") + s["speed"]) / 100.0);
 		s["area"] *= 1.0 + total("skillArea") / 100.0;
-		s["critChance"] += total("critChance");
+		// Skyrim rolls the gear's critical hits itself when the weapon does the hitting.
+		if (!Contains({ "swing", "shot" }, a_skill.skill->trigger))
+			s["critChance"] += total("critChance");
 	}
 
 	// ---- Requests -------------------------------------------------------------------------------

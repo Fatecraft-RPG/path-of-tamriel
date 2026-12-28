@@ -1,129 +1,18 @@
-#include "selftest.h"
+#include "selftest_kit.h"
 
-#include "Mod.h"
-
-#include <chrono>
-#include <coroutine>
 #include <fstream>
-#include <thread>
 
 namespace pot::game
 {
-	namespace
-	{
-		int passed = 0, failed = 0;
-
-		void Check(std::string_view a_what, bool a_ok, const std::string& a_detail = {})
-		{
-			++(a_ok ? passed : failed);
-			logs::info("SELFTEST {} {}{}{}", a_ok ? "PASS" : "FAIL", a_what, a_detail.empty() ? "" : ": ", a_detail);
-		}
-
-		void Note(const std::string& a_text) { logs::info("SELFTEST note {}", a_text); }
-
-		/// Continues on the main thread after this much real time, also while the game is paused or loading.
-		void Resume(std::coroutine_handle<> a_handle, std::function<bool()> a_until, float a_left, bool* a_result)
-		{
-			constexpr float kStep = 0.1f;
-			std::thread([=] {
-				std::this_thread::sleep_for(std::chrono::duration<float>(a_until ? kStep : a_left));
-				SKSE::GetTaskInterface()->AddTask([=] {
-					const bool there = !a_until || a_until();
-					if (!there && a_left > kStep)
-						return Resume(a_handle, a_until, a_left - kStep, a_result);
-					if (a_result)
-						*a_result = there;
-					a_handle.resume();
-				});
-			}).detach();
-		}
-
-		struct Wait
-		{
-			float seconds;
-			bool  await_ready() const noexcept { return false; }
-			void  await_suspend(std::coroutine_handle<> a_handle) const { Resume(a_handle, {}, seconds, nullptr); }
-			void  await_resume() const noexcept {}
-		};
-
-		struct Until
-		{
-			std::function<bool()> what;
-			float                 seconds;
-			bool                  met{ false };
-			bool                  await_ready() const noexcept { return false; }
-			void                  await_suspend(std::coroutine_handle<> a_handle) { Resume(a_handle, what, seconds, &met); }
-			bool                  await_resume() const noexcept { return met; }
-		};
-
-		void Console(const char* a_command, RE::TESObjectREFR* a_target = nullptr)
-		{
-			auto* factory = RE::IFormFactory::GetConcreteFormFactoryByType<RE::Script>();
-			if (auto* script = factory ? factory->Create() : nullptr) {
-				script->SetCommand(a_command);
-				script->CompileAndRun(a_target);
-				delete script;
-			}
-		}
-
-		void SetIni(const char* a_name, bool a_value)
-		{
-			for (RE::INISettingCollection* list : { RE::INISettingCollection::GetSingleton(), static_cast<RE::INISettingCollection*>(RE::INIPrefSettingCollection::GetSingleton()) })
-				if (auto* setting = list ? list->GetSetting(a_name) : nullptr)
-					setting->data.b = a_value;
-		}
-
-		/// tools/selftest.ps1 takes a picture of the game when it sees this line. Skyrim's own pictures leave the screens out.
-		void Shot(const char* a_what) { logs::info("SELFTEST shot {}", a_what); }
-
-		/// The page's answer to the last question. The page answers on its own thread.
-		std::atomic<int> answer{ -1 };
-
-		/// How much of this the actor can have, with everything that is worn.
-		float Most(RE::Actor* a_actor, RE::ActorValue a_value)
-		{
-			return a_actor->AsActorValueOwner()->GetPermanentActorValue(a_value) + a_actor->GetActorValueModifier(RE::ACTOR_VALUE_MODIFIER::kTemporary, a_value);
-		}
-
-		float Now(RE::Actor* a_actor, RE::ActorValue a_value) { return a_actor->AsActorValueOwner()->GetActorValue(a_value); }
-
-		/// The part of the player's damage that this difficulty lets through.
-		float Difficulty()
-		{
-			constexpr std::array kNames{ "VE", "E", "N", "H", "VH", "L" };
-			const auto           level = static_cast<std::size_t>(std::clamp(RE::PlayerCharacter::GetSingleton()->GetGameStatsData().difficulty, 0, 5));
-			const auto*          setting = RE::GameSettingCollection::GetSingleton()->GetSetting(std::format("fDiffMultHPByPC{}", kNames[level]).c_str());
-			return setting ? setting->GetFloat() : 1.0f;
-		}
-
-		std::string Numbers(double a_before, double a_after) { return std::format("{:.1f} -> {:.1f}", a_before, a_after); }
-	}
-
-	struct SelfTest::Task
-	{
-		struct promise_type
-		{
-			Task                get_return_object() { return {}; }
-			std::suspend_never  initial_suspend() noexcept { return {}; }
-			std::suspend_never  final_suspend() noexcept { return {}; }
-			void                return_void() {}
-			void                unhandled_exception()
-			{
-				try {
-					throw;
-				} catch (const std::exception& e) {
-					Check("the test ran to its end", false, e.what());
-				}
-			}
-		};
-	};
+	using namespace selftest;
 
 	void SelfTest::Begin(Mod& a_mod)
 	{
 		std::size_t size = 0;
 		char        value[16]{};
+		// "1" tests everything but the skills. "2/3" tests the second third of the skills and supports.
 		if (getenv_s(&size, value, "POT_SELFTEST") == 0 && size > 1)
-			Run(a_mod);
+			Run(a_mod, value);
 	}
 
 	SelfTest::Task SelfTest::Press(RE::INPUT_DEVICE a_device, std::uint32_t a_code, float a_seconds)
@@ -157,7 +46,53 @@ namespace pot::game
 		}
 	}
 
-	SelfTest::Task SelfTest::Run(Mod& m)
+	void SelfTest::Attack(bool a_left, float a_seconds)
+	{
+		const auto* events = RE::UserEvents::GetSingleton();
+		Press(RE::INPUT_DEVICE::kMouse, RE::ControlMap::GetSingleton()->GetMappedKey(a_left ? events->leftAttack : events->rightAttack, RE::INPUT_DEVICE::kMouse), a_seconds);
+	}
+
+	SelfTest::Uid SelfTest::Make(Mod& m, const std::string& a_key, Rarity a_rarity, std::vector<ModRoll> a_mods)
+	{
+		const auto* base = m._engine->GetCatalogue().Find(a_key);
+		if (!base) {
+			Check("the test's gear exists", false, a_key);
+			return 0;
+		}
+		const auto uid = m._engine->Adopt(*base, 1, a_rarity);
+		if (!a_mods.empty())
+			m._engine->GetState().items.at(uid).mods = std::move(a_mods);
+		m.Give(RE::PlayerCharacter::GetSingleton(), uid);
+		return uid;
+	}
+
+	RE::NiPointer<RE::TESObjectREFR> SelfTest::Place(RE::FormID a_id, float a_ahead, float a_beside)
+	{
+		auto* player = RE::PlayerCharacter::GetSingleton();
+		auto* form = RE::TESForm::LookupByID<RE::TESBoundObject>(a_id);
+		auto  ref = form ? player->PlaceObjectAtMe(form, false) : nullptr;
+		if (ref) {
+			auto        where = player->GetPosition();
+			const float heading = player->GetAngleZ();
+			where.x += std::sin(heading) * a_ahead + std::cos(heading) * a_beside;
+			where.y += std::cos(heading) * a_ahead - std::sin(heading) * a_beside;
+			ref->SetPosition(where);
+		}
+		return ref;
+	}
+
+	RE::NiPointer<RE::TESObjectREFR> SelfTest::Fight(float a_ahead, float a_health, float a_beside)
+	{
+		auto ref = Place(0x03DE8A, a_ahead, a_beside);
+		if (auto* actor = ref ? ref->As<RE::Actor>() : nullptr) {
+			// Enough health for any test, and none of it coming back.
+			actor->AsActorValueOwner()->SetBaseActorValue(RE::ActorValue::kHealth, a_health);
+			actor->AsActorValueOwner()->SetBaseActorValue(RE::ActorValue::kHealRate, 0);
+		}
+		return ref;
+	}
+
+	SelfTest::Task SelfTest::Run(Mod& m, std::string a_part)
 	{
 		using AV = RE::ActorValue;
 		auto* const ui = RE::UI::GetSingleton();
@@ -170,10 +105,7 @@ namespace pot::game
 		};
 
 		const auto  key = [&](const char* a_setting) { Press(RE::INPUT_DEVICE::kKeyboard, static_cast<std::uint32_t>(m._engine->GetSettings().Int(a_setting))); };
-		const auto  attack = [](bool a_left, float a_seconds = 0.1f) {
-			const auto* events = RE::UserEvents::GetSingleton();
-			Press(RE::INPUT_DEVICE::kMouse, RE::ControlMap::GetSingleton()->GetMappedKey(a_left ? events->leftAttack : events->rightAttack, RE::INPUT_DEVICE::kMouse), a_seconds);
-		};
+		const auto  attack = [](bool a_left, float a_seconds = 0.1f) { Attack(a_left, a_seconds); };
 
 		Note("started");
 		SetIni("bAlwaysActive:General", true);
@@ -225,21 +157,14 @@ namespace pot::game
 		}
 		m._engine->SetStation(true);
 		co_await Wait{ 1 };
+		if (const auto slash = a_part.find('/'); slash != std::string::npos) {
+			Skills(m, std::atoi(a_part.c_str()), std::atoi(a_part.c_str() + slash + 1));
+			co_return;
+		}
 		const auto position = player->GetPosition();
 		Note(std::format("level {}, health {:.0f}, at {:.0f} {:.0f} {:.0f}", player->GetLevel(), Most(player, AV::kHealth), position.x, position.y, position.z));
 
-		const auto make = [&](const char* a_key, Rarity a_rarity, std::vector<ModRoll> a_mods = {}) -> Uid {
-			const auto* base = m._engine->GetCatalogue().Find(a_key);
-			if (!base) {
-				Check("the test's gear exists", false, a_key);
-				return 0;
-			}
-			const auto uid = m._engine->Adopt(*base, 1, a_rarity);
-			if (!a_mods.empty())
-				state.items.at(uid).mods = std::move(a_mods);
-			m.Give(player, uid);
-			return uid;
-		};
+		const auto make = [&](const char* a_key, Rarity a_rarity, std::vector<ModRoll> a_mods = {}) { return Make(m, a_key, a_rarity, std::move(a_mods)); };
 		const auto craft = [&](const Json& a_action) {
 			const auto answer = m._engine->Handle({ { "op", "craft.do" }, { "action", a_action } });
 			return answer.value("ok", false) ? std::string() : answer.dump();
@@ -254,18 +179,7 @@ namespace pot::game
 				equip->UnequipObject(player, held->object, held->list, 1, nullptr, false, false, false, true);
 			return true;
 		};
-		const auto place = [&](RE::FormID a_id, float a_distance) -> RE::NiPointer<RE::TESObjectREFR> {
-			auto* form = RE::TESForm::LookupByID<RE::TESBoundObject>(a_id);
-			auto  ref = form ? player->PlaceObjectAtMe(form, false) : nullptr;
-			if (ref) {
-				auto        where = player->GetPosition();
-				const float heading = player->GetAngleZ();
-				where.x += std::sin(heading) * a_distance;
-				where.y += std::cos(heading) * a_distance;
-				ref->SetPosition(where);
-			}
-			return ref;
-		};
+		const auto place = [](RE::FormID a_id, float a_distance) { return Place(a_id, a_distance); };
 
 		// ---- Buttons ----------------------------------------------------------------------------
 		for (const bool way : { true, false }) {
@@ -432,15 +346,7 @@ namespace pot::game
 		Console("tcai");  // nobody fights back. Their AI has to stay on, because magic does nothing to an actor without it.
 		const float share = Difficulty();
 		Note(std::format("at this difficulty the player does {:.0f}% damage", share * 100));
-		const auto fight = [&](float a_distance) {
-			auto ref = place(0x03DE8A, a_distance);
-			if (auto* actor = ref ? ref->As<RE::Actor>() : nullptr) {
-				// Enough health for any test, and none of it coming back.
-				actor->AsActorValueOwner()->SetBaseActorValue(AV::kHealth, 500);
-				actor->AsActorValueOwner()->SetBaseActorValue(AV::kHealRate, 0);
-			}
-			return ref;
-		};
+		const auto fight = [](float a_distance) { return Fight(a_distance, 500); };
 		const auto blade = make(kSword, Rarity::Magic, { { "ember", 5, 20 }, { "of-thirst", 9, 10 }, { "of-feasting", 4, 20 } });
 		state.skills["firebolt"] = 1;
 		co_await Wait{ 1 };
@@ -489,14 +395,14 @@ namespace pot::game
 			state.supports["forge-heart"] = 5;
 			refusal = m._engine->GetLoadouts().SetSupport(state.active, "main", 0, "forge-heart");
 			m.RefreshSkills();
-			Check("a support fits the plain attack", refusal.empty() && m._slots.contains("main") && m._slots.at("main").stats.contains("fireShare"), refusal);
+			Check("a support fits the plain attack", refusal.empty() && m._slots.contains("main") && m._slots.at("main")->stats.contains("fireShare"), refusal);
 			attack(false);
 			co_await Wait{ 2.5f };
 			target->Disable();
 		}
 		// Every hit is the spell's own damage, 20 from the sword, and the support's 25% on top. Nords resist frost.
 		const auto lost = [&](RE::Actor* a_actor, const std::string& a_skill) {
-			const float damage = static_cast<float>(m._casts.at(a_skill).stats.at("damage"));
+			const float damage = static_cast<float>(m._casts.at(m._spells.at(a_skill)->GetFormID()).amount);
 			const auto& effect = m._spells.at(a_skill)->GetCostliestEffectItem()->baseEffect->data;
 			const float burning = damage * effect.taperWeight * effect.taperDuration / (effect.taperCurve + 1);  // Skyrim's fire burns on
 			const float resist = a_skill == "ice-spike" ? Now(a_actor, AV::kResistFrost) / 100 : 0;

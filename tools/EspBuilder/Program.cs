@@ -93,6 +93,46 @@ static int Build(string path)
     mod.Spells.Add(NewSpell(0x840, "PoT_GearA", "Gear", SpellType.Ability, CastType.ConstantEffect, TargetType.Self, stats));
     mod.Spells.Add(NewSpell(0x841, "PoT_GearB", "Gear", SpellType.Ability, CastType.ConstantEffect, TargetType.Self, stats));
 
+    // What skills do to others for a while. The strength and the seconds are set for each use.
+    (string Name, ActorValue Value)[] afflictions =
+    [
+        ("Armour", ActorValue.DamageResist), ("Speed", ActorValue.SpeedMult), ("Damage", ActorValue.AttackDamageMult), ("AttackSpeed", ActorValue.WeaponSpeedMult),
+        ("FireResist", ActorValue.ResistFire), ("FrostResist", ActorValue.ResistFrost), ("ShockResist", ActorValue.ResistShock), ("PoisonResist", ActorValue.PoisonResist), ("MagicResist", ActorValue.ResistMagic)
+    ];
+    for (uint i = 0; i < afflictions.Length; ++i)
+        AddTouch(0x850 + i, 0x860 + i, afflictions[i].Name, new MagicEffectArchetype { ActorValue = afflictions[i].Value }, MagicEffect.Flag.Recover | MagicEffect.Flag.Detrimental);
+    (string Name, MagicEffectArchetype.TypeEnum Type, ActorValue Value)[] minds =
+    [
+        ("Paralysis", MagicEffectArchetype.TypeEnum.Paralysis, ActorValue.Paralysis), ("Fear", MagicEffectArchetype.TypeEnum.Demoralize, ActorValue.Confidence),
+        ("Calm", MagicEffectArchetype.TypeEnum.Calm, ActorValue.Aggression), ("Rage", MagicEffectArchetype.TypeEnum.Frenzy, ActorValue.Aggression)
+    ];
+    for (uint i = 0; i < minds.Length; ++i)
+        AddTouch(0x870 + i, 0x878 + i, minds[i].Name, new MagicEffectArchetype(minds[i].Type) { ActorValue = minds[i].Value }, MagicEffect.Flag.Recover);
+
+    // Creatures that skills call, and explosions that skills show. The plugin copies Skyrim's own into these.
+    for (uint i = 0; i < 16; ++i)
+    {
+        var effect = new MagicEffect(Id(0x880 + i), Release)
+        {
+            EditorID = $"PoT_SummonEffect{i:00}",
+            Name = "Summon",
+            Description = "",
+            Archetype = new MagicEffectArchetype { ActorValue = ActorValue.None },
+            CastType = CastType.FireAndForget,
+            TargetType = TargetType.TargetLocation,
+            Flags = MagicEffect.Flag.HideInUI
+        };
+        mod.MagicEffects.Add(effect);
+        mod.Spells.Add(NewSpell(0x890 + i, $"PoT_Summon{i:00}", "Summon", SpellType.Spell, CastType.FireAndForget, TargetType.TargetLocation, [effect]));
+    }
+    for (uint i = 0; i < 64; ++i)
+        mod.Explosions.Add(new Explosion(Id(0x8A0 + i), Release) { EditorID = $"PoT_Burst{i:00}", Name = "" });
+
+    // Skyrim lets a conjurer have one or two creatures. While a skill has more of them out, this perk makes room.
+    var crowd = new Perk(Id(0x8F0), Release) { EditorID = "PoT_Crowd", Name = "", Description = "", NumRanks = 1, Hidden = true };
+    crowd.Effects.Add(new PerkEntryPointModifyValue { EntryPoint = APerkEntryPointEffect.EntryType.ModCommandedActorLimit, Modification = PerkEntryPointModifyValue.ModificationType.Add, Value = 30, PerkConditionTabCount = 1 });
+    mod.Perks.Add(crowd);
+
     for (uint i = 0; i < 256; ++i)
         mod.Spells.Add(NewSpell(0x900 + i, $"PoT_Skill{i:000}", "Skill", SpellType.Spell, CastType.FireAndForget, TargetType.Self, []));
 
@@ -102,13 +142,31 @@ static int Build(string path)
     // Read it back, so a broken file never ships.
     using var read = SkyrimMod.CreateFromBinaryOverlay(path, Release);
     var ids = read.EnumerateMajorRecords().Select(r => r.FormKey.ID).ToList();
-    if (!read.ModHeader.Flags.HasFlag(SkyrimModHeader.HeaderFlag.Small) || ids.Count != 6 + 5 + 5 + 32 + 2 + 256 || ids.Any(id => id is < 0x800 or > 0xFFF) || ids.Distinct().Count() != ids.Count)
+    if (!read.ModHeader.Flags.HasFlag(SkyrimModHeader.HeaderFlag.Small) || ids.Count != 6 + 2 * 5 + 32 + 2 + 2 * 9 + 2 * 4 + 2 * 16 + 64 + 1 + 256 || ids.Any(id => id is < 0x800 or > 0xFFF) || ids.Distinct().Count() != ids.Count)
     {
         Console.Error.WriteLine($"the written file is wrong: {ids.Count} records");
         return 1;
     }
     Console.WriteLine($"wrote {ids.Count} records to {path}; masters: {string.Join(", ", read.ModHeader.MasterReferences.Select(m => m.Master))}");
     return 0;
+
+    void AddTouch(uint effectId, uint spellId, string name, MagicEffectArchetype archetype, MagicEffect.Flag flags)
+    {
+        var effect = new MagicEffect(Id(effectId), Release)
+        {
+            EditorID = "PoT_Effect" + name,
+            Name = name,
+            Description = "",
+            Archetype = archetype,
+            MagicSkill = ActorValue.None,
+            ResistValue = ActorValue.None,
+            CastType = CastType.FireAndForget,
+            TargetType = TargetType.Touch,
+            Flags = flags | MagicEffect.Flag.Hostile | MagicEffect.Flag.NoArea | MagicEffect.Flag.HideInUI
+        };
+        mod.MagicEffects.Add(effect);
+        mod.Spells.Add(NewSpell(spellId, "PoT_Spell" + name, name, SpellType.Spell, CastType.FireAndForget, TargetType.Touch, [effect]));
+    }
 
     Spell NewSpell(uint id, string editorId, string name, SpellType type, CastType cast, TargetType target, IEnumerable<MagicEffect> effects)
     {

@@ -156,6 +156,55 @@ namespace
 		}
 	}
 
+	/// The plugin has to carry out what the skill language promises, down to every word.
+	void TestPluginKnowsEveryStep()
+	{
+		const auto read = [](const char* a_file) { return ReadFile(std::string(POT_CORE) + "/../plugin/src/" + a_file); };
+		const auto deeds = read("deeds.cpp"), world = read("world.cpp");
+		if (!deeds || !world)
+			return;
+		const auto all = [](const std::string& a_text, const std::regex& a_pattern, std::size_t a_group = 1) {
+			std::set<std::string> out;
+			for (std::sregex_iterator it(a_text.begin(), a_text.end(), a_pattern), end; it != end; ++it)
+				out.insert((*it)[a_group]);
+			return out;
+		};
+		const auto body = [&](const std::string& a_name) {
+			const auto from = deeds->find("Mod::" + a_name + "(");
+			return from == std::string::npos ? std::string() : deeds->substr(from, deeds->find("\n\t}\n", from) - from);
+		};
+		const std::regex asked(R"re(a_deed\.(?:Num|Word|Then|numbers\.contains)\("(\w+)")re");
+		const auto       lanes = all(body("Lanes"), asked);
+		const std::regex table(R"re(\{ "(\w+)", &Mod::(Do\w+) \})re");
+		std::map<std::string, std::string> functions;
+		for (std::sregex_iterator it(deeds->begin(), deeds->end(), table), end; it != end; ++it)
+			functions[(*it)[1]] = (*it)[2];
+		Check(functions.size() > 25, "deeds found", __LINE__);
+		for (const auto& verb : Verbs()) {
+			const auto it = functions.find(verb.id);
+			if (it == functions.end())
+				continue;
+			const auto text = body(it->second);
+			Check(!text.empty(), std::string("the plugin has code for ") + verb.id, __LINE__);
+			auto uses = all(text, asked);
+			if (text.find("Lanes(") != std::string::npos)
+				uses.insert(lanes.begin(), lanes.end());
+			std::set<std::string> known;
+			for (const auto* list : { &verb.numbers, &verb.words, &verb.steps })
+				for (auto name : *list) {
+					if (name.ends_with("!"))
+						name.pop_back();
+					known.insert(name);
+					Check(uses.contains(name), std::string(verb.id) + " listens to '" + name + "'", __LINE__);
+				}
+			for (const auto& name : uses)
+				Check(known.contains(name) || Contains(AnyVerb().numbers, name) || Contains(AnyVerb().words, name), std::string(verb.id) + " may say '" + name + "'", __LINE__);
+		}
+		const auto traits = all(*world, std::regex(R"re(\{ "(\w+)", \[\]\(Mod&)re"));
+		for (const auto& trait : Traits())
+			Check(traits.contains(trait), "the plugin knows the trait " + trait, __LINE__);
+	}
+
 	void TestSettingsUsedInCodeExist()
 	{
 		Fixture          f;
@@ -173,6 +222,8 @@ namespace
 					const std::string id = (*it)[1];
 					if (id.back() == '.')
 						continue;  // built from parts, checked below
+					if (std::string_view(text).substr(0, static_cast<std::size_t>(it->position())).ends_with("a_deed"))
+						continue;  // a number of a step, checked in TestPluginKnowsEveryStep
 					++found;
 					Check(engine.GetSettings().Has(id), "setting " + id + " used in " + entry.path().filename().string(), __LINE__);
 				}
@@ -1120,7 +1171,7 @@ namespace
 int main()
 {
 	const std::pair<const char*, void (*)()> tests[]{
-		{ "content is clean", TestContentIsClean }, { "every item can be fully crafted", TestEveryItemCanBeFullyCrafted }, { "settings used in code exist", TestSettingsUsedInCodeExist },
+		{ "content is clean", TestContentIsClean }, { "every item can be fully crafted", TestEveryItemCanBeFullyCrafted }, { "settings used in code exist", TestSettingsUsedInCodeExist }, { "the plugin knows every step", TestPluginKnowsEveryStep },
 		{ "every refusal has text", TestEveryRefusalHasText }, { "jsonc", TestJsonc }, { "currencies", TestCurrencies }, { "windows", TestWindows }, { "odds match rolls", TestOddsMatchRolls },
 		{ "refusals cost nothing", TestRefusalsCostNothing }, { "station", TestStation }, { "exact choice route", TestExactChoiceRoute }, { "sockets and augments", TestSocketsAndAugments },
 		{ "combine, temper, reforge, salvage", TestCombineTemperReforgeSalvage }, { "final craft", TestFinalCraft }, { "tomes and soul gems", TestTomesAndSoulGems }, { "loadouts", TestLoadouts },

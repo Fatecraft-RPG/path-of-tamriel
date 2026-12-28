@@ -179,7 +179,7 @@ namespace pot
 			{ "boon", { "amount!", "seconds!", "stacks" }, { "stat!" }, {}, "Raises one of your stats for a while." },
 			{ "barrier", { "amount!", "seconds!" }, {}, {}, "Takes this much damage for you." },
 			// The game does the rest.
-			{ "damage", { "amount!" }, { "element", "from" }, {}, "Deals damage: physical, fire, frost, shock or poison." },
+			{ "damage", { "amount!" }, { "element" }, {}, "Deals damage: physical, fire, frost, shock or poison." },
 			{ "restore", { "amount!" }, { "what" }, {}, "Gives back health, stamina or magicka, or takes it with a negative number." },
 			{ "launch", { "up", "away", "toward" }, {}, { "landing" }, "Throws an actor through the air, in feet per second. landing: with fall, the feet it fell." },
 			{ "stagger", { "strength" }, {}, {}, "Makes an actor stumble, from 0 to 1." },
@@ -189,12 +189,12 @@ namespace pot
 			{ "blink", { "through" }, { "to!" }, {}, "Moves you at once: behind the target, to the spot, ahead, or trading places." },
 			{ "cast", { "amount", "count", "spread", "height", "area", "seconds" }, { "form!", "from", "to" }, {}, "Casts one of Skyrim's spells from anywhere to anywhere." },
 			{ "shoot", { "count", "spread", "height", "part" }, { "from", "to" }, {}, "Shoots arrows from anywhere to anywhere. part: percent of a normal shot." },
-			{ "staff", { "count" }, { "from", "to" }, {}, "Fires the staff in your hand from anywhere, without using its charge." },
+			{ "staff", { "count", "spread", "height" }, { "from", "to" }, {}, "Fires the staff in your hand from anywhere, without using its charge." },
 			{ "burst", { "size" }, { "form!" }, {}, "Shows an explosion that does nothing by itself." },
 			{ "glow", { "seconds!" }, { "form!" }, {}, "Shows an effect on an actor." },
 			{ "sound", {}, { "form!" }, {}, "Plays a sound." },
 			{ "clutter", { "speed!", "spare", "up" }, { "way" }, { "struck" }, "Throws the loose things lying around. struck: for every enemy they hit, with weight." },
-			{ "body", { "speed!", "up" }, {}, { "struck", "none" }, "Throws the nearest body. none: when there is none." },
+			{ "body", { "speed!", "up" }, {}, { "struck", "landing", "none" }, "Throws the nearest body. none: when there is none." },
 			{ "drop", { "count", "height", "spread", "seconds", "speed" }, { "form!" }, { "landing" }, "Makes things fall from above. landing: where each one hits the ground." },
 			{ "summon", { "seconds!", "count" }, { "form!" }, {}, "Calls a creature to your side." },
 			{ "forget", {}, {}, {}, "Everyone stops fighting and looking for you." },
@@ -329,8 +329,8 @@ namespace pot
 		const std::map<std::string, std::vector<std::string>> kChoices{
 			{ "each", { "near", "front", "others", "corpses" } }, { "on", { "target", "self" } }, { "at", { "self", "target", "aim", "ahead", "above", "behind" } },
 			{ "element", { "physical", "fire", "frost", "shock", "poison" } }, { "what", { "health", "stamina", "magicka", "resource", "armour", "speed", "damage", "attackSpeed", "fireResist", "frostResist", "shockResist", "poisonResist", "magicResist", "paralysis", "fear", "calm", "rage" } },
-			{ "from", { "self", "target", "spot", "above", "around", "behind" } }, { "to", { "aim", "target", "spot", "self", "behind", "ahead", "swap", "away", "near" } },
-			{ "way", { "forward", "back", "up", "move", "aim", "around", "target", "spot" } }
+			{ "from", { "self", "target", "spot", "above", "behind" } }, { "to", { "aim", "target", "spot", "self", "behind", "ahead", "swap", "away", "near" } },
+			{ "way", { "forward", "back", "up", "move", "aim", "target", "spot" } }
 		};
 	}
 
@@ -341,6 +341,12 @@ namespace pot
 			if (const auto it = a_json.find(name); it != a_json.end())
 				out[name] = ReadSteps(*it);
 		return out;
+	}
+
+	void Walk(const Moments& a_moments, const std::function<void(const Step&)>& a_look)
+	{
+		for (const auto& [name, steps] : a_moments)
+			ForEachStep(steps, a_look);
 	}
 
 	void Learn(const Moments& a_moments, Vocabulary& a_out)
@@ -366,11 +372,11 @@ namespace pot
 				return Contains(Traits(), name) || a_known.marks.contains(name);
 			return (part == "v" && a_known.values.contains(name)) || (part == "let" && a_known.lets.contains(name));
 		};
-		for (const auto& [moment, steps] : a_moments)
-			ForEachStep(steps, [&](const Step& a_step) {
+		for (const auto& entry : a_moments)
+			ForEachStep(entry.second, [&](const Step& a_step) {
 				const auto fail = [&](const std::string& a_what) {
 					if (problem.empty())
-						problem = moment + ": " + a_step.verb + ": " + a_what;
+						problem = entry.first + ": " + a_step.verb + ": " + a_what;
 				};
 				for (const auto& [id, formula] : a_step.numbers)
 					for (const auto& name : formula.Names())

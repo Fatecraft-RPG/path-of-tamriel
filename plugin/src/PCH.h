@@ -5,8 +5,10 @@
 
 #include <PrismaUI_API.h>
 
-// Windows turns this name into something else, but Skyrim has a function called that.
+// Windows turns these names into something else.
 #undef PlaySound
+#undef near
+#undef far
 
 #include "pot/engine.h"
 

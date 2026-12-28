@@ -73,6 +73,8 @@ namespace pot
 	};
 	/// Throws std::runtime_error with what is wrong.
 	[[nodiscard]] Moments ReadMoments(const Json& a_json);
+	/// Shows every step to a_look, however deep it sits in others.
+	void Walk(const Moments& a_moments, const std::function<void(const Step&)>& a_look);
 	/// Adds the marks and lets these steps make.
 	void Learn(const Moments& a_moments, Vocabulary& a_out);
 	/// The first thing that is wrong with these steps, or an empty string.

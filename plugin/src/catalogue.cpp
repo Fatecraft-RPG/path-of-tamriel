@@ -233,47 +233,127 @@ namespace pot::game
 		}
 	}
 
+	void Mod::Copy(RE::SpellItem* a_to, const RE::MagicItem* a_from, const std::string& a_name)
+	{
+		if (const auto* spell = a_from->As<RE::SpellItem>()) {
+			a_to->data = spell->data;
+			a_to->SetEquipSlot(spell->GetEquipSlot());
+		} else {
+			// Staffs hold an enchantment, which is a spell in all but name.
+			a_to->data.castingType = a_from->GetCastingType();
+			a_to->data.delivery = a_from->GetDelivery();
+			a_to->data.spellType = RE::MagicSystem::SpellType::kSpell;
+			a_to->data.chargeTime = 0;
+			a_to->data.range = 0;
+		}
+		a_to->data.costOverride = 0;
+		a_to->data.flags.set(RE::SpellItem::SpellFlag::kCostOverride);
+		a_to->fullName = a_name;
+		a_to->avEffectSetting = a_from->avEffectSetting;
+		a_to->hostileCount = a_from->hostileCount;
+		a_to->effects.clear();  // the old ones are left alone: an effect still running may point at them
+		for (const auto* effect : a_from->effects) {
+			auto* copy = new RE::Effect();
+			copy->effectItem = effect->effectItem;
+			copy->baseEffect = effect->baseEffect;
+			copy->cost = effect->cost;
+			a_to->effects.push_back(copy);
+		}
+	}
+
 	void Mod::PrepareSpells()
 	{
 		// Each skill gets one of our own blank spells and becomes a copy of the spell it is based on. Enemies who cast the
 		// original stay as they are, and any spell from any mod can be a skill without making a new plugin file.
 		_spells.clear();
-		_skillOf.clear();
-		int next = 0;
-		for (const auto& skill : _engine->GetContent().skills.All()) {
-			if (!skill.enabled || skill.form.empty())
-				continue;
-			const auto* form = FindForm(skill.form);
-			auto*       source = form ? const_cast<RE::TESForm*>(form)->As<RE::SpellItem>() : nullptr;
-			if (!source) {
-				logs::error("skill '{}' needs the spell {}, which is not in this game", skill.id, skill.form);
-				continue;
+		_verbSpells.clear();
+		_ownSpells.clear();
+		_staffs.clear();
+		_bursts.clear();
+		_summons.clear();
+		const auto& content = _engine->GetContent();
+		RE::FormID  next = 0;
+		const auto  blank = [&](const std::string& a_who) -> RE::SpellItem* {
+			auto* spell = next < Forms::kSkillSpells ? OwnForm<RE::SpellItem>(Forms::kSkillSpell + next) : nullptr;
+			if (spell) {
+				++next;
+				_ownSpells.insert(spell->GetFormID());
+			} else {
+				logs::error("skills can only use {} spells at once; '{}' is left without one", Forms::kSkillSpells, a_who);
 			}
-			if (next >= Forms::kSkillSpells) {
-				logs::error("only {} skills can be used at once; '{}' and later ones are left out", Forms::kSkillSpells, skill.id);
-				break;
-			}
-			auto* spell = OwnForm<RE::SpellItem>(Forms::kSkillSpell + static_cast<RE::FormID>(next++));
-			if (!spell)
-				break;
-			spell->data = source->data;
-			spell->data.costOverride = 0;
-			spell->data.flags.set(RE::SpellItem::SpellFlag::kCostOverride);
-			spell->fullName = skill.name;
-			spell->avEffectSetting = source->avEffectSetting;
-			spell->hostileCount = source->hostileCount;
-			spell->SetEquipSlot(source->GetEquipSlot());
-			spell->effects.clear();  // the old ones are left alone: an effect still running may point at them
-			for (const auto* effect : source->effects) {
-				auto* copy = new RE::Effect();
-				copy->effectItem = effect->effectItem;
-				copy->baseEffect = effect->baseEffect;
-				copy->cost = effect->cost;
-				spell->effects.push_back(copy);
-			}
-			_spells[skill.id] = spell;
-			_skillOf[spell->GetFormID()] = skill.id;
+			return spell;
+		};
+		const auto copy = [&](const std::string& a_who, const std::string& a_name, const std::string& a_form) -> RE::SpellItem* {
+			const auto* form = FindForm(a_form);
+			const auto* source = form ? form->As<RE::SpellItem>() : nullptr;
+			if (!source)
+				logs::error("'{}' needs the spell {}, which is not in this game", a_who, a_form);
+			auto* spell = source ? blank(a_who) : nullptr;
+			if (spell)
+				Copy(spell, source, a_name);
+			return spell;
+		};
+		// Steps that need something of our own to work with.
+		const auto steps = [&](const std::string& a_who, const std::string& a_key, const std::string& a_name, const Moments& a_moments) {
+			Walk(a_moments, [&](const Step& a_step) {
+				const auto it = a_step.words.find("form");
+				const auto form = it == a_step.words.end() ? std::string() : it->second;
+				if (a_step.verb == "cast" && !_verbSpells.contains({ a_key, form })) {
+					if (auto* spell = copy(a_who, a_name, form))
+						_verbSpells[{ a_key, form }] = spell;
+				} else if (a_step.verb == "staff" && !_verbSpells.contains({ a_key, "staff" })) {
+					if (auto* spell = blank(a_who))
+						_verbSpells[{ a_key, "staff" }] = spell;
+				} else if (a_step.verb == "burst" && !_bursts.contains(form)) {
+					const auto* found = FindForm(form);
+					const auto* source = found ? found->As<RE::BGSExplosion>() : nullptr;
+					auto*       burst = _bursts.size() < Forms::kBursts ? OwnForm<RE::BGSExplosion>(Forms::kBurst + static_cast<RE::FormID>(_bursts.size())) : nullptr;
+					if (!source || !burst) {
+						logs::error("'{}' can't use the explosion {}: {}", a_who, form, source ? "there are too many" : "it is not in this game");
+						return;
+					}
+					// It looks and sounds like the original, but the damage and the push come from the skill.
+					burst->SetModel(source->GetModel());
+					burst->data = source->data;
+					burst->data.damage = burst->data.force = 0;
+					burst->data.spawnProjectile = nullptr;
+					burst->formEnchanting = nullptr;
+					_bursts[form] = burst;
+				} else if (a_step.verb == "summon" && !_summons.contains(form)) {
+					const auto  index = static_cast<RE::FormID>(_summons.size());
+					auto*       creature = FindForm(form);
+					const auto* like = RE::TESForm::LookupByID<RE::SpellItem>(0x640B6);  // Conjure Familiar
+					auto*       effect = index < Forms::kSummons ? OwnForm<RE::EffectSetting>(Forms::kSummonEffect + index) : nullptr;
+					auto*       spell = index < Forms::kSummons ? OwnForm<RE::SpellItem>(Forms::kSummon + index) : nullptr;
+					if (!creature || !creature->Is(RE::FormType::NPC) || !like || !like->GetAVEffect() || !effect || !spell || spell->effects.empty()) {
+						logs::error("'{}' can't summon {}", a_who, form);
+						return;
+					}
+					effect->data = like->GetAVEffect()->data;
+					effect->data.associatedForm = creature;
+					effect->data.baseCost = 0;
+					spell->fullName = a_name;
+					spell->data.castingType = like->data.castingType;
+					spell->data.delivery = like->data.delivery;
+					spell->data.range = like->data.range;
+					spell->effects[0]->effectItem = like->effects[0]->effectItem;
+					_summons[form] = spell;
+				}
+			});
+		};
+		for (const auto& skill : content.skills.All()) {
+			if (skill.enabled && !skill.form.empty())
+				if (auto* spell = copy(skill.id, skill.name, skill.form))
+					_spells[skill.id] = spell;
+			if (skill.enabled)
+				steps(skill.id, skill.id, skill.name, skill.moments);
 		}
+		for (const auto& support : content.supports.All())
+			if (support.enabled)
+				steps(support.id, "", support.name, support.moments);
+		logs::info("skills use {} of {} spells, {} of {} explosions and {} of {} summons", next, Forms::kSkillSpells, _bursts.size(), Forms::kBursts, _summons.size(), Forms::kSummons);
+		_runner.SetGauges(content.gauges.All());
+
 		_hitSpells.clear();
 		for (std::size_t i = 0; i < Forms::kElements.size(); ++i)
 			_hitSpells[std::string(Forms::kElements[i])] = OwnForm<RE::SpellItem>(Forms::kHitSpell + static_cast<RE::FormID>(i));
