@@ -5,7 +5,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 const page_ = 'file://' + path.resolve(process.argv[2] || 'dist/preview', 'index.html'), pictures = process.argv[3];
 let checks = 0, failed = 0;
-const check = (ok, what) => { ++checks; if (!ok) { ++failed; console.log('FAILED ' + what); } };
+const check = (ok, what, more) => { ++checks; if (!ok) { ++failed; console.log('FAILED ' + what + (more ? ': ' + more : '')); } };
 
 const tests = {
 	async crafting(p) {
@@ -103,6 +103,26 @@ const tests = {
 		await p.locator('.library .entry', { hasText: 'Wide Horizon' }).click();
 		await p.locator('.gems button:not(.dull)').first().click();
 		await p.waitForFunction(() => S.state.supports['wide-horizon']);
+
+		await p.locator('.library .tabs button').first().click();
+		const all = await p.locator('.library .entry').count();
+		await p.fill('#library-search', 'crossbow');
+		await p.waitForFunction(n => { const now = document.querySelectorAll('.library .entry').length; return now > 3 && now < n / 2; }, all);
+		await p.fill('#library-search', 'packrat');
+		await p.locator('.library .entry', { hasText: "Packrat's Pride" }).click();
+		await p.locator('.chosen .primary').click();
+		await p.waitForSelector('.always-row');
+		const held = () => p.evaluate(() => S.state.loadouts.list[1].reserved?.stamina || 0);
+		check(await held() === 0, 'an always-on skill holds nothing back until it is on');
+		await p.locator('.always-row', { hasText: "Packrat's Pride" }).locator('button, input').first().click();
+		await p.waitForFunction(() => S.state.loadouts.list[1].always.includes('packrats-pride'));
+		check(await held() > 0, 'switched on, it holds back some stamina');
+		check((await p.locator('.always h2').innerText()).includes('%'), 'and the screen says how much');
+		const open = await p.evaluate(() => S.content.skills.concat(S.content.supports).flatMap(s => {
+			const text = S.content.supports.includes(s) ? supportSays(s, 1) + supportSays(s, 6) : skillText(s) + skillText(s, { damage: 10 });
+			return /[{}]|undefined|NaN/.test(text) ? [s.id] : [];
+		}));
+		check(open.length === 0, 'every skill and support says all its numbers', open.join(' '));
 	},
 	async stash(p) {
 		await p.locator('.slot', { hasText: "Dibella's Touch" }).click();
@@ -182,6 +202,16 @@ const tests = {
 			await p.locator('button', { hasText: 'All tables' }).click();
 			await p.waitForSelector('.page .card');
 		}
+		await p.locator('.page .card', { hasText: 'Skills' }).click();
+		await p.fill('#content-find', 'Mammoth Weather');
+		await p.locator('.content-editor .list button', { hasText: 'Mammoth Weather' }).click();
+		await p.fill('#edit-values-height', '55');
+		await p.locator('#edit-values-height').blur();
+		await p.waitForFunction(() => table('skills', 'mammoth-weather').values.height === 55);
+		check(await p.evaluate(() => skillText(table('skills', 'mammoth-weather')).includes('55 feet')), 'a changed number of a skill shows in its text');
+		check(await p.locator('#edit-spend-glory').count() === 1, 'what a skill uses up can be edited');
+		await p.locator('button', { hasText: 'All tables' }).click();
+		await p.waitForSelector('.page .card');
 		await p.locator('.page .card', { hasText: 'Modifiers' }).click();
 		await p.waitForSelector('#edit-tiers-9-1');
 		await p.fill('#edit-tiers-9-1', '12');
@@ -210,6 +240,7 @@ const tests = {
 	async play(p) {
 		check(await p.locator('#hud-loot .loot-line').count() > 0, 'the loot list shows');
 		check(await p.locator('.hud-skill').count() === 4, 'the four skills show');
+		check(await p.locator('.gauge').count() === 4 && await p.locator('.pips i.on').count() === 2, 'the barrier and three gauges show');
 		await p.locator('#preview-bar button', { hasText: 'Cast a skill' }).click();
 		await p.waitForSelector('.hud-skill.waiting');
 		check(await p.locator('.hud-note').count() === 1, 'a pickup note shows');

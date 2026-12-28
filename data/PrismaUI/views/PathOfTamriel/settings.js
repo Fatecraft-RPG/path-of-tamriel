@@ -91,6 +91,12 @@ SCREENS.settings = {
 		if (f.type === 'text') return row(h('input', { type: 'text', id, value: value ?? '', onchange: e => set(e.target.value) }));
 		if (f.type === 'toggle') return row(toggle(id, value !== false, set, f.label));
 		if (f.type === 'number') return row(number(id, value, f.min, f.max, 'any', set, f.label));
+		if (f.type === 'numbers') {
+			// Named numbers. A support has one for each soul gem, or the same for all.
+			const names = Object.keys(value || {}), word = k => (table('gauges', k) || {}).name || tOr('num.' + k, k.replace(/([A-Z])/g, ' $1').toLowerCase());
+			return names.length ? row(h('div', {}, h('div.numbers-row', {}, names.filter(k => !Array.isArray(value[k])).map(k => h('label', {}, h('small', {}, word(k)), number(`${id}-${k}`, value[k], undefined, undefined, 'any', n => set({ [k]: n }), word(k))))),
+				names.filter(k => Array.isArray(value[k])).map(k => h('div', {}, h('h4', {}, word(k)), cells(value[k], g => gemName(g + 1).split(' ')[0], k, next => set({ [k]: next })))))) : null;
+		}
 		if (f.type === 'weights') return row(h('div.numbers-row', {}, S.options.categories.filter(k => k !== 'other').map(k => h('label', {}, h('small', {}, t('kind.' + k)), number(`${id}-${k}`, (value || {})[k] || 0, 0, undefined, 'any', n => set({ [k]: n }), t('kind.' + k))))));
 		if (f.type === 'grades') return row((value || []).map((e, i) => h('div', {}, h('h4', {}, tOr('num.' + e.stat, e.stat) + (e.op === 'more' ? ' (%)' : '')), cells(e.values, g => gemName(g + 1).split(' ')[0], i, next => set(value.map((x, n) => n === i ? { ...x, values: next } : x))))));
 		if (f.type === 'effects') return row(Object.entries(value || {}).map(([group, e]) => h('div', {}, h('h4', {}, `${t('group.' + group)}: ${statText(e.stat, NaN).replace('NaN', '…')}`), cells(e.values, i => tierName(9 - i), group, next => set({ [group]: { values: next } })))));

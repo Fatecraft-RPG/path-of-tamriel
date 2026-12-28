@@ -26,7 +26,9 @@ All files are in `Data/SKSE/Plugins/PathOfTamriel`. They are JSON, and comments 
 | `content/tiers.jsonc` | The ten materials and their levels |
 | `content/modifiers.jsonc` | Modifiers, their values per tier and where they can appear |
 | `content/currencies.jsonc` | Currencies and what they do |
-| `content/augments.jsonc`, `supports.jsonc`, `skills.jsonc` | Augments, supports with soul gems, and skills |
+| `content/skills/` | Skills, one file for each weapon or kind of magic |
+| `content/augments.jsonc`, `supports.jsonc` | Augments, and supports with soul gems |
+| `content/gauges.jsonc` | What fights fill: Fury, Renown, Tempo, Grit and Insight |
 | `content/loot.jsonc` | What enemies and containers drop |
 | `content/final-craft.jsonc` | What the final craft can do |
 | `content/classification.jsonc` | How Skyrim's gear is sorted into kinds and materials |
@@ -45,7 +47,7 @@ All files are in `Data/SKSE/Plugins/PathOfTamriel`. They are JSON, and comments 
 }
 ```
 
-An id that doesn't exist yet adds something new. A new skill, for example, needs an id, a name, tags and the spell it casts, and no plugin file.
+An id that doesn't exist yet adds something new. [Writing your own skills](skill-language.md) shows how to make a skill or support. It needs no plugin file.
 
 The order is: the mod's own files, then add-ons in alphabetical order, then your own changes. Mistakes never stop the game. The mod skips them and lists them under Settings, Problems.
 

@@ -73,6 +73,11 @@ This is the riskiest part, because Skyrim has to remember which sword is which.
 - [x] V switches loadouts and swaps the weapons.
 - [x] Without a skill in that hand, attack swings the weapon.
 - [ ] Attacking still feels normal, also after a menu, lockpicking or dialogue.
+- [ ] An always-on skill can be switched on and off, and holds back what it says.
+- [ ] Fury, Renown, Tempo, Grit, Insight and the barrier show while you fight, and go away afterwards.
+- [ ] The new skills do what [the list](skill-list.md) says. **Tell me which are fun, which are too strong and which fall flat.**
+- [ ] Throwing someone off a cliff, down stairs and into water works.
+- [ ] Dashes and leaps never leave you inside a wall or under the floor.
 
 ## 7. Known weak spots
 

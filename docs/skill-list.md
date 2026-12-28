@@ -1,506 +1,299 @@
-# Skill list: draft for Chloe to check
+# Skills and supports
 
-**Nothing here is built yet, apart from five of Skyrim's own spells that prove tomes, supports and loadouts work.** The blueprint asks for this list to be checked before the skills are built.
+**125 skills and 50 supports.** This list is made from the content files by `node tools/skill-list.js`, so it says what the game does. Change the files, not this page.
 
-It covers PoE 2's weapon skills and always-on skills as listed on poe2db on 26 December 2026, plus Skyrim's own spells and shouts. 25 of PoE 2's 291 are dropped and 266 stay.
+Numbers are for level 1. For supports, they go from a Petty to a Black Soul Gem. Every number can be changed in the game under **Settings, Game content**, and any skill can be switched off there.
 
-PoE 2's names are only here to show which role each skill fills. They never appear in the game.
+Weapons, skills and supports that are planned but not built are in [planned-skills.md](planned-skills.md). How to write your own is in [skill-language.md](skill-language.md).
 
-## How to read it
+## Skyrim’s own spells
 
-- **Keep:** works the same way, with our own name, text and look.
-- **Adapt:** the idea stays, but it changes to suit Skyrim.
-- **Drop:** left out, with the reason.
-- **★:** my pick for the first playable version, 72 rows in total. They lean on spells, effects and animations Skyrim already has.
-
-## Rules I used
-
-- **Every skill works alone.** In PoE 2, some skills only work after another skill sets them up. Here, that setup makes a skill stronger but is never required. Only the big Frenzy, Endurance and Glory skills need something saved up first.
-- **Tomes replace spell ranks.** Skyrim's novice-to-master versions of one spell become one skill that grows with its tome.
-- **No skill holds other skills**, so most of PoE 2's skills with their own sockets are dropped or changed.
-- **Darkness and elemental infusions are left out,** because the blueprint names rage, frenzy, endurance, glory and stealth only.
-- **Followers come later.** Each "Call [Follower Name]" skill needs its own loadout and stats.
-
-## Questions this list raises
-
-1. **Bare hands and staffs:** Skyrim has no quarterstaff. I split those skills between bare hands and magic staffs. The alternative is a new weapon type, like spears.
-2. **Talisman forms:** I used werewolf, bear and Vampire Lord. PoE 2's third form is a small dragon, which the player can't become without new animations.
-3. **Power:** PoE 2 also has power charges, but the blueprint doesn't mention them. I left them out.
-4. **War axes and battleaxes:** PoE 2 has no axe skills yet, so axes share the mace list. They could get their own bleeding skills instead.
-
-## Weapon skills
-
-### Swords and greatswords
-
-| Our name | Decision | PoE 2 role | What it does |
+| Skill | What it does | Grows with | Cost |
 | --- | --- | --- | --- |
-| ★ Twin Reaving | Adapt | Bloodied Blade | Whirl forward with two wide cuts that open bleeding wounds. |
-| Ash Kick | Adapt | Sand Scour | Step back and slash, flinging ash that blinds. Finishes a stagger. |
-| ★ Measured Thrust | Keep | Engage | A long stab that pushes one enemy back. Hits far harder on a parried enemy. |
-| ★ Stormedge | Keep | Charged Slash | A cut that shocks and throws a spark onward to a second enemy. |
-| Open Veins | Keep | Haemorrhage | Three long cuts. The last one makes all bleeding run out at once. |
-| Furrow | Adapt | Earthrend | Drag the blade through the ground, sending a line of cutting force ahead. |
-| Challenger's Shout | Adapt | Intimidate | A cry that weakens nearby enemies and makes your next swings send out a shockwave. Any melee weapon. |
-| Grave Marker | Adapt | Blade Plunge | Drive the blade into the ground. Cracks spread out and burst. |
-| ★ Passing Cut | Keep | Rending Dash | Dash through a line of enemies, finishing off the badly hurt. |
-| Threefold Thrust | Keep | Perforate | Three quick stabs, the last one bleeding. |
-| – | Drop | Skewer | Its long grab needs paired animations, which the game plays as finishers, and there are none of those. |
-| ★ Harrowing Wheel | Adapt | Cyclone | Spin and keep moving for as long as you hold the button. Two-handed weapons. |
-| Windhoned Edge | Adapt | Slicing Winds | Spends Frenzy to make your swings throw blades of wind for a while. |
-| Afterimage | Adapt | Echoing Strikes | Spends Frenzy so your next swing is repeated by pale copies of you. |
-| ★ Arena Whirl | Adapt | Gladiator's Prowess | Spin with a weapon in each hand. One-handed weapons. |
-| Raised to the Storm | Adapt | Blade Conduit | Lift the blade and call lightning down around you, leaving charged ground. |
-| Blood Scent | Adapt | Bloodhound's Mark | Mark an enemy so bleeding also staggers it. Any weapon. |
-| Red Procession | Adapt | Eviscerate | Spends Frenzy to flash between enemies and cut each one. |
-| Horizon Cleave | Adapt | Worldcutter | Charge up, then release one enormous cut. More charge, wider cut. |
-| Sovngarde's Armoury | Adapt | Rain of Steel | Spends full Glory to call down a rain of ghostly swords. |
-| Kyne's Fury | Adapt | Shock and Awe | Spends full Glory to wreathe your weapon in lightning for a while. |
-| – | Drop | Sandblast | Too close to Harrowing Wheel and the cloak spells to earn its own tome. |
+| **Firebolt** | Throws a bolt of fire that sets enemies alight. | Destruction | 14 magicka |
+| **Ice Spike** | Throws a spike of ice that slows enemies and drains their stamina. | Destruction | 16 magicka |
+| **Lightning Bolt** | Strikes at once with a bolt of lightning that drains magicka. | Destruction | 18 magicka |
+| **Fireball** | Throws a ball of fire that explodes where it lands. | Destruction | 40 magicka, 4 s wait |
+| **Fast Healing** | Heals you at once. | Restoration | 45 magicka, 6 s wait |
 
-### Maces, war axes, battleaxes and warhammers
+## Swords and greatswords
 
-| Our name | Decision | PoE 2 role | What it does |
+| Skill | What it does | Grows with | Cost |
 | --- | --- | --- | --- |
-| Skyforge Anvil | Adapt | Molten Forge | Call down a glowing anvil. Strike it to send out waves and heat your weapon. |
-| Avalanche Step | Adapt | Rolling Slam | Two heavy blows in a row as you walk forward. |
-| ★ Break the Bones | Keep | Boneshatter | One heavy blow that finishes a stagger and sends a shockwave outward. |
-| ★ Slow Thunder | Keep | Earthquake | Strike the ground. The same spot erupts again a moment later. |
-| ★ Bull Rush | Keep | Shield Charge | Charge behind your shield, knocking enemies aside. Shield. |
-| Red Forge Cry | Keep | Infernal Cry | A cry that adds fire to your next swings and makes the slain burst. |
-| Stamping Stone | Adapt | Shockwave Totem | Raise a standing stone that pounds the ground around it. |
-| ★ Dent the Plate | Keep | Armour Breaker | A strong hit that lowers the target's armour. |
-| ★ White-Hot Blow | Keep | Perfect Strike | Charge the swing and release it on the glint for a wave of fire. |
-| War Drum | Keep | Resonating Shield | Beat your weapon on your shield. Each beat lowers nearby armour. Shield. |
-| Slag Throw | Adapt | Molten Blast | Knock a lump of molten rock at the enemy. It scatters on impact. |
-| Raise the Cairn | Adapt | Earthshatter | Send a crack along the ground that ends in a stone pillar. Cries shatter it. |
-| Red Mountain's Crack | Adapt | Volcanic Fissure | Open a glowing crack. Later ground blows make it spit fire. |
-| ★ Giant's Landing | Keep | Leap Slam | Leap to a spot and crash down on it. |
-| Barrow Wall | Adapt | Shield Wall | Slam the shield down and raise a short stone wall. Shield. |
-| ★ Splitting Line | Keep | Sunder | A blow that runs forward along the ground in a line. |
-| Thrown Anvil-Hammer | Adapt | Forge Hammer | Throw a burning hammer that sticks in the ground, then call it back. |
-| Hold the Line | Keep | Fortifying Cry | A cry that shields you and makes shield hits send out a wave. Shield. |
-| Mountain's Weight | Keep | Supercharged Slam | Hold to gather stone around the weapon, then bring it all down. |
-| Mammoth's Path | Adapt | Stampede | Run forward cracking the ground, ending in a leap. |
-| Tremor Cry | Keep | Seismic Cry | A damaging cry that finishes staggers and pushes enemies back. |
-| Shor's Judgement | Adapt | Hammer of the Gods | Spends full Glory to drop a giant hammer from the sky. |
-| Hall of Ancestors | Adapt | Ancestral Warrior Totem | Spends Endurance to raise a stone whose spirits use one of your skills. |
-| Ysgramor's Return | Adapt | Ancestral Cry | Spends full Glory to become an ancient hero for a while. |
+| **Cut Short** | A raised guard hides a swing. Attack within 1 second of blocking, and the cut lands for 100% more and gives you 1 Tempo. *(sword)* | One-handed or Two-handed | 6 stamina |
+| **Runaway Edge** | Every hit makes you swing 7% faster for 4 seconds. There is no limit. Nobody checked. *(sword)* | One-handed or Two-handed | 4 stamina |
+| **Headsman's Promise** | Enemies this leaves below 15% health die on the spot, and everyone within 20 feet who saw it runs. *(sword)* | One-handed or Two-handed | 9 stamina |
+| **Run Through** | Rush forward with the blade out and cut everyone you pass. 15% more damage for every second you were already sprinting, up to ten. *(sword)* | One-handed or Two-handed | 18 stamina, 4 s wait |
+| **Cut That Waits** | Your swing stays behind in the air for 5 seconds and cuts whoever stands in it for 45% damage, twice a second. Swing at a doorway, then step back. *(sword)* | One-handed or Two-handed | 10 stamina |
+| **Red Edge** | Each swing throws its own edge ahead of you for 80% damage. Power attacks throw it standing up, and it goes through whole lines. *(sword)* | One-handed or Two-handed | 11 stamina |
+| **One at a Time** | Call out one enemy. For 7 seconds the others wait their turn, as people here strangely do, and you deal 35% more damage. Win in time to heal 30% and gain 30 Renown. *(sword)* | One-handed or Two-handed | 20 stamina, 18 s wait |
+| **Wide Berth** | The swing goes all the way round. Everyone within 10 feet takes 70% damage, and 15% more for each enemy it catches, and is thrown back. *(greatsword)* | Two-handed | 14 stamina |
 
-### Daggers and traps
+## Axes: bleeding
 
-| Our name | Decision | PoE 2 role | What it does |
+| Skill | What it does | Grows with | Cost |
 | --- | --- | --- | --- |
-| ★ Slip Away | Keep | Shroud | Dash and vanish, leaving a shadow that blinds whoever is near it. |
-| ★ Rime Snare | Keep | Freezing Trap | A thrown trap that bursts into frost, then into smaller bursts. |
-| ★ Knife Fan | Adapt | Ethereal Knives | Hop back and throw a fan of knives. |
-| ★ Adder's Bite | Keep | Viper Strike | A fast poisoned stab. From further away you dash in first. |
-| Thunderclap Snare | Adapt | Concussive Trap | A trap whose blast staggers, and hits frozen enemies much harder. |
-| Rotknives | Keep | Pestilent Volley | Throw knives that burst into poison gas. |
-| Nightcut | Adapt | Blade of Night | A wide shadow cut that also strikes everyone it touches a second time. |
-| Coiling Knife | Adapt | Cobra Lash | A thrown knife that jumps between poisoned enemies. |
-| ★ Ember Snare | Keep | Fire Trap | A trap that sets a wide area alight. |
-| Shared Doom | Adapt | Whispers of the Damned | Link nearby enemies so that hurting one hurts them all. |
-| Three from the Dark | Adapt | Shadow Assault | Three rapid cuts, the last with help from your shadow. |
-| – | Drop | Shadow Extraction | Only pays off Darkness, a resource we don't have. Its spin is covered by Arena Whirl. |
-| Knife Storm | Adapt | Whirling Blades | Spin and throw knives all around you. |
-| Marsh Snare | Keep | Poison Trap | A trap that leaves a poison cloud. Fire sets the cloud off. |
-| Tripwire | Keep | Detonate | Set off all your traps at once. |
-| Storm Snare | Keep | Electrocution Trap | A trap that shocks and briefly locks enemies in place. |
-| Second Venom | Adapt | Viper's Bite | Makes the poison already in the target stronger and lets it run again. |
-| False Opening | Adapt | Duplicity | Bait an attack, then appear behind the attacker. |
-| Oblivion Snare | Adapt | Null Trap | A trap that tears open a small rift, dealing Magic damage. |
-| Deep Pockets | Adapt | Contingency Plan | For a while you can set more traps, faster. |
-| Knives in Orbit | Adapt | Blade Vortex | Pull thrown knives back so they circle you. |
-| Scattershot Snare | Adapt | Cluster Trap | A trap that throws out many small bombs. |
-| Nocturnal's Hour | Adapt | Eclipse | Spends full Glory so every attack counts as coming from stealth. |
-| Vaermina's Children | Adapt | Nightmare | Spends full Glory to set loose your shadows as monsters. |
-| – | Drop | Weaver's Trap | A skill that holds other skills. It needs sockets inside sockets. |
+| **Splitting Wound** | Every hit opens a new wound that bleeds for 18% of the blow each second, for 6 seconds. Any number of wounds can bleed at once. *(axe)* | One-handed or Two-handed | 6 stamina |
+| **Timber** | Keep chopping at the same enemy. Each cut in a row goes 20% deeper, and at 5 it falls like a tree and crushes whoever stands where it lands for 150% damage. *(axe)* | One-handed or Two-handed | 7 stamina |
+| **Red Harvest** | Rips every wound on the target open at once for 60% damage each, and splashes half of them onto everyone within 12 feet. *(axe)* | One-handed or Two-handed | 14 stamina, 5 s wait |
+| **Follow the Blood** | Go straight to the nearest bleeding enemy within 60 feet and strike it, 15% harder for each of its wounds. Heals 4% of your health. *(axe)* | One-handed or Two-handed | 12 stamina, 1.5 s wait |
+| **Don't Run** | Opens an artery for 8 seconds. It bleeds 10% of the blow each second, but 70% while the enemy moves. None of them have worked out that standing still helps. *(axe)* | One-handed or Two-handed | 8 stamina |
+| **Blood Kin** | What one feels, they all feel. Every bleeding enemy within 40 feet takes 55% of each blow, wherever it stands. *(axe)* | One-handed or Two-handed | 9 stamina |
+| **Whetstone** | Armour is just a grindstone you hit. Each blow against someone in armour, or behind a shield, sharpens the axe for 5% more attack damage for 12 seconds, up to 10 times. *(axe)* | One-handed or Two-handed | 6 stamina |
+| **Butcher's Bill** | Enemies killed by this burst for 12% of their own health, and everyone within 14 feet starts bleeding. Feed it big things. *(battleaxe)* | Two-handed | 12 stamina |
 
-### Bows
+## Maces and warhammers: throwing people about
 
-| Our name | Decision | PoE 2 role | What it does |
+| Skill | What it does | Grows with | Cost |
 | --- | --- | --- | --- |
-| ★ Storm-Fletched | Keep | Lightning Arrow | An arrow that throws lightning at everyone near the target. |
-| ★ Winter Farewell | Keep | Escape Shot | Leap back and fire a frost arrow at where you stood. |
-| ★ Bogburst | Keep | Poisonburst Arrow | An arrow that bursts into poison. |
-| Stormspike | Adapt | Lightning Rod | Arrows fall from above and stay in the ground, carrying lightning onward. |
-| Spriggan Seed | Adapt | Vine Arrow | An arrow that grows into roots, slowing and draining enemies. |
-| Stored Winter | Keep | Freezing Salvo | Frost arrows build up over time and are all loosed at once. |
-| ★ Held Breath | Keep | Snipe | Draw, wait for the glint and release for one huge hit. |
-| Sky-Called Arrow | Keep | Stormcaller Arrow | An arrow that calls lightning onto itself a moment later. |
-| Spore Rain | Adapt | Toxic Growth | Fires swelling spores that burst after a moment. |
-| ★ Splinterfrost | Keep | Ice Shot | An arrow that sprays ice behind the target. |
-| Copper Barb | Adapt | Electrocuting Arrow | A barb that makes the target take more shock damage. |
-| Ready the Quiver | Keep | Barrage | Spends Frenzy so your next shot is fired several times. Bow, crossbow or spear. |
-| Marsh Breath | Keep | Gas Arrow | An arrow that leaves a poison cloud. Fire sets the cloud off. |
-| Marked for Thunder | Adapt | Voltaic Mark | Mark an enemy to be shocked more easily. When it is, you gain shock damage. Any weapon. |
-| Marked for Winter | Adapt | Freezing Mark | Mark an enemy to be frozen more easily. When it is, you gain frost damage. Any weapon. |
-| Hircine's Notice | Keep | Sniper's Mark | Mark an enemy so the next critical hit is far stronger. Any weapon. |
-| Tips of Stalhrim | Adapt | Ice-Tipped Arrows | Your next shots deal frost and scatter ice. |
-| Smouldering Shaft | Keep | Detonating Arrow | Hold to build fire in the arrow. A full charge explodes. |
-| ★ Falling Quiver | Keep | Rain of Arrows | Loose a hail of arrows over an area. |
-| Seeking Spark | Adapt | Shockchain Arrow | An arrow that seeks shocked enemies and bursts. |
-| Eye of the Gale | Adapt | Tornado Shot | An arrow that raises a small whirlwind. Shots through it split. |
-| – | Drop | Magnetic Salvo | Only works on arrows left behind by other lightning skills. |
-| Turning Quiver | Adapt | Spiral Volley | Spin and fire in every direction. |
-| Deep Marsh | Adapt | Toxic Domain | Poison ground around you that heals you and adds spores to your shots. |
+| **Giant's Handshake** | Everyone remembers their first giant. Sends an enemy into the sky. When it lands, it and whoever it lands on take 9% damage for every foot it fell. *(mace or warhammer)* | One-handed or Two-handed | 16 stamina, 4 s wait |
+| **Skullball** | Hit an enemy that is staggered, on the ground or in the air, and it flies the way you are looking. Whoever it crashes into takes 130% damage too. *(mace or warhammer)* | One-handed or Two-handed | 9 stamina |
+| **Come Down Hard** | Leap at whoever you are looking at, and land hammer first. 8% more damage for every foot you fell, and falling never hurts you while you do it. Already falling off a mountain? Use it then. *(mace or warhammer)* | One-handed or Two-handed | 20 stamina, 5 s wait |
+| **Borrowed Plate** | Every hit beats 12 armour off the enemy and onto you for 15 seconds, up to 15 times. *(mace or warhammer)* | One-handed or Two-handed | 7 stamina |
+| **Ring the Bell** | Heavy armour makes a good bell. Hits on armoured enemies ring out for 45% damage and stagger everyone nearby. The better the armour, the further it carries. *(mace or warhammer)* | One-handed or Two-handed | 9 stamina |
+| **Sworn to Carry** | Put your back into it, and everything on it. 20% more damage for every 100 weight you carry, and 60% more again while you carry too much to run. *(mace or warhammer)* | One-handed or Two-handed | 10 stamina |
+| **Stay Down** | Hits stagger. Hitting an enemy that is staggered or on the ground deals 45% more damage and starts its getting up all over again. *(mace or warhammer)* | One-handed or Two-handed | 10 stamina |
+| **Tent Peg** | Drives an enemy into the ground. Each blow slows it by 25%. After 4 it is stuck for 5 seconds, and 80 armour softer. *(warhammer)* | Two-handed | 12 stamina |
 
-### Crossbows
+## Daggers: stealth and theft
 
-| Our name | Decision | PoE 2 role | What it does |
+| Skill | What it does | Grows with | Cost |
 | --- | --- | --- | --- |
-| ★ Dwarven Firepot | Keep | Explosive Grenade | A bouncing firepot that explodes after a moment. |
-| ★ Frostcore Bolts | Keep | Permafrost Bolts | Bolts that freeze quickly and spray ice behind the target. |
-| ★ Splinter Bolts | Keep | Fragmentation Rounds | A close-range spray of bolts, stronger on frozen enemies. |
-| ★ Needle Bolts | Keep | Armour Piercing Rounds | Rapid bolts that wear armour down. |
-| Blinding Flask | Keep | Flash Grenade | A bouncing flask that blinds and staggers. |
-| Long Bolt | Keep | High Velocity Rounds | A heavy bolt that goes through enemies, best against broken armour. |
-| Cinder Bolts | Keep | Incendiary Shot | A spray of burning bolts. |
-| Dynamo Bolts | Keep | Galvanic Rounds | Bolts that send lightning between enemies. |
-| Caltrops of Ice | Adapt | Ice Shards | Fires ice into the ground that bursts when stepped on. |
-| Falmer Flask | Keep | Gas Grenade | A flask that leaves a growing poison cloud. |
-| Hot String | Adapt | Rapid Shot | Very fast fire that heats the crossbow. Heat makes your fire skills stronger. |
-| Dwarven Ballista | Adapt | Artillery Ballista | Build a small ballista that rains bolts. |
-| Icewall Bolt | Adapt | Glacial Bolt | A bolt that raises two short walls of ice. |
-| ★ Dawnguard Charge | Keep | Explosive Shot | A bolt that explodes, and sets off firepots nearby. |
-| Soul-Spark Flask | Keep | Voltaic Grenade | A flask that shocks and briefly locks enemies in place. |
-| Oil Flask | Keep | Oil Grenade | Covers the ground and enemies in oil. Fire burns it. |
-| Shock Splinters | Adapt | Shockburst Shards | A spray of bolts that pulse on shocked enemies. |
-| – | Drop | Siege Ballista | Covered by Dwarven Ballista. |
-| Gathered Hail | Adapt | Hailstorm Rounds | Ice bolts build up over time and are all fired at once. |
-| Buried Lightning | Adapt | Stormblast Bolts | Bolts that stick in the ground and explode when struck by fire or shock. |
-| Quick Hands | Keep | Emergency Reload | Reload at once and hit harder for a while. |
-| Dwarven Mortar | Adapt | Mortar Cannon | Build a machine that throws your flasks for you. |
-| Bolts from Above | Adapt | Siege Cascade | Drops a bolt near every enemy in an area. They explode after a moment. |
-| Aetherium Lance | Adapt | Plasma Blast | A long charge, then a beam-like bolt that goes through everything. |
-| Crowded Firepot | Keep | Cluster Grenade | A firepot that throws out smaller firepots. |
+| **Must Have Been the Wind** | Everyone gives up the search at once, arrows in their heads and all. You can't be seen for 4 seconds, or until you strike. | Sneak | 25 stamina, 14 s wait |
+| **Nobody Left to Tell** | Each enemy you kill from hiding makes your strikes from hiding 30% stronger, up to 15 times. Being hit from then on costs you half of it. *(dagger)* | Sneak | 6 stamina |
+| **A Gift for You** | The strike hides a live firepot in a pocket. 2.5 seconds later it goes off for 260% damage to everyone within 11 feet, and 150% more if they never saw you put it there. *(dagger)* | Pickpocket | 12 stamina, 3 s wait |
+| **Behind You** | You were over there, and now you are behind the enemy you were looking at, up to 45 feet away, with the knife already in. *(dagger)* | Sneak | 16 stamina, 5 s wait |
+| **Cut the Straps** | Each hit has a 22% chance to drop a piece of the enemy's armour on the floor. Hits on someone wearing none deal 35% more damage. *(dagger)* | Pickpocket | 7 stamina |
+| **Finders Keepers** | The first hit on an enemy cuts its purse for up to 6 gold per level it has. Each hit also has a 12% chance to send its weapon flying. *(dagger)* | Pickpocket | 7 stamina |
+| **Round of Poison** | Every hit is a dose that deals 14% of the blow as poison each second for 5 seconds. At 4 doses the drink is on the house: everyone within 15 feet gets them too. *(dagger)* | Alchemy | 7 stamina |
+| **Between Heartbeats** | Strike from hiding and the world runs at 25% speed for 1.5 seconds, while your hands don't. *(dagger)* | Sneak | 14 stamina, 12 s wait |
 
-### Spears (new weapon type, after the first version)
+## Bows
 
-| Our name | Decision | PoE 2 role | What it does |
+| Skill | What it does | Grows with | Cost |
 | --- | --- | --- | --- |
-| Parting Jab | Keep | Disengage | Jab the ground and leap back. |
-| Dust Ring | Keep | Whirling Slash | A circular slash that leaves slowing dust. |
-| Loose Wind | Adapt | Twister | Sends out a small wandering whirlwind. |
-| Powder Spear | Keep | Explosive Spear | Throw a spear that explodes a moment after landing. |
-| Skybolt Spear | Keep | Lightning Spear | Throw a spear that bursts into lightning. |
-| Hooked Dash | Keep | Rake | Dash in with a cut that bleeds. |
-| Icicle Thrust | Keep | Fangs of Frost | A frost stab that bursts on parried enemies. |
-| Run Them Down | Keep | Cull The Weak | Dash to a badly hurt enemy and finish it, then the next. |
-| Six Points | Keep | Rapid Assault | Six quick stabs. The last leaves the spearhead in. |
-| Riekling Hedge | Adapt | Spearfield | Raise a patch of spears that burst when touched. |
-| Planted Storm | Keep | Storm Lance | A thrown spear that keeps striking nearby enemies with lightning. |
-| Boil Over | Keep | Blood Rage | Spends all Rage to gain Frenzy. |
-| Animal Bond | Adapt | Tame Beast | Win over a wild animal and call it from then on. Uses Skyrim's animals. |
-| Karstaag's Splinter | Keep | Glacial Lance | Throw a piercing spear that leaves ice in its path. |
-| Lunging Skewer | Keep | Blood Hunt | Lunge at one enemy. Bleeding enemies burst. |
-| Stag's Charge | Adapt | Primal Strikes | Three stabs that call spirit animals to charge. |
-| Bolt from the Cliff | Keep | Thunderous Leap | Leap and land spear-first in a burst of lightning. |
-| – | Drop | Whirlwind Lance | Covered by Dust Ring and Loose Wind. |
-| Three Winds Break | Adapt | Elemental Sundering | Sets off all burning, frozen and shocked enemies near you. |
-| Jormund's Breath | Adapt | Wind Serpent's Fury | Spends Frenzy for one gigantic thrust of wind. |
-| Meridia's Lance | Adapt | Spear of Solaris | Spends full Glory to throw a spear of sunlight. |
+| **Early Retirement** | Aimed at the knee, always. Each arrow slows an enemy by 30% for 15 seconds. With 3 in it, its adventuring days are over: it drops, and drops again every time it is hit. *(bow)* | Archery | 6 stamina |
+| **Rustle in the Bushes** | Shots from hiding deal 60% more damage and don't give you away. The enemies hear a noise where the arrow hit, and go and look at the body instead of at you. *(bow, crossbow)* | Sneak | 8 stamina |
+| **Pincushion** | Arrows stay where they land, in the leg, the chest or the forehead. The 6th pulls them all out at once for 55% damage each. *(bow)* | Archery | 5 stamina |
+| **What Goes Up** | Where your arrow lands, 5 more come straight down from 45 feet up for 55% damage each. You sent them earlier. Probably. *(bow)* | Archery | 14 stamina |
+| **Missed on Purpose** | An arrow that hits a wall, a floor or a tree splits into 2 that go for the nearest enemies within 60 feet for 85% damage. Corners stop being a problem. *(bow, crossbow)* | Archery | 8 stamina |
+| **They Can't Climb** | Find a rock. 4% more damage for every foot you stand above the enemy, up to 160%. *(bow, crossbow)* | Archery | 8 stamina |
+| **Long Letter** | The further it travels, the worse the news: 0.8% more damage for every foot to the enemy. Within 15 feet it only pushes them back to where you want them. *(bow, crossbow)* | Archery | 9 stamina |
+| **Come Here** | There is a rope on this one. The enemy flies back to your feet and takes 1.6% more damage for every foot of the trip, and so does everyone it lands on. *(bow, crossbow)* | Archery | 12 stamina, 3 s wait |
 
-### Bare hands and staffs
+## Crossbows
 
-| Our name | Decision | PoE 2 role | What it does |
+| Skill | What it does | Grows with | Cost |
 | --- | --- | --- | --- |
-| Thunder on the Steps | Keep | Falling Thunder | Slam the staff down, throwing lightning ahead. Staff. |
-| Rimeheart | Adapt | Frozen Locus | Leap back and leave a block of ice that bursts when broken. Staff. |
-| Mercy of the Claw | Keep | Killing Palm | Dash to a badly hurt enemy and finish it. Bare hands. |
-| Rising Ice | Keep | Glacial Cascade | A row of ice spikes that ends in a large one. Staff. |
-| Open Hand | Keep | Staggering Palm | Dash in and finish a stagger. Bare hands. |
-| Bell of High Hrothgar | Adapt | Tempest Bell | Drop a great bell. Striking it sends out waves. |
-| Breath of the Greybeards | Keep | Wind Blast | Push enemies back with a gust. Staff. |
-| Cold Knuckles | Keep | Ice Strike | Quick frost blows, the third one heavy. Bare hands. |
-| Rolling Thunder | Keep | Tempest Flurry | Quick shock blows, ending in a bolt. Bare hands. |
-| Pole Vault | Keep | Vaulting Impact | Vault forward and slam down. Staff. |
-| North Wind | Keep | Wave of Frost | Flip back and send out a freezing wave. Staff. |
-| Borrowed Lightning | Adapt | Siphoning Strike | Dash in and drink the shock from an enemy to power yourself. |
-| Long Spark | Keep | Storm Wave | Lightning running through the ground in a long line. Staff. |
-| Live Wood | Adapt | Charged Staff | Your staff blows also send out lightning for a while. Staff. |
-| Spoken Ruin | Adapt | Mantra of Destruction | Your next blow adds Magic damage and leaves a mark that bursts. |
-| Touch of the Hex | Adapt | Hand of Chayula | Dash in and lay your hex or mark on the enemy. |
-| Brittle Touch | Adapt | Shattering Palm | Coat enemies in ice that shatters when they are hit enough. |
-| Turning Pole | Keep | Whirling Assault | Walk forward spinning the staff through everyone. Staff. |
-| Everywhere at Once | Adapt | Flicker Strike | Flash from enemy to enemy, striking each. |
-| Stormstep | Adapt | Gathering Storm | Charge up, then dash through enemies as lightning. |
+| **Through the Door** | The bolt takes the enemy with it. If something solid stops them, both the enemy and whoever stands there take 140% damage. *(crossbow)* | Archery | 10 stamina |
+| **Loaded Before Breakfast** | The first shot within 4 seconds of drawing your crossbow deals 120% more damage. Put it away and take it out again. It is still faster than reloading. *(crossbow)* | Archery | 9 stamina |
+| **Steam Builds** | It hisses while you wait. For every 1 second you hold your fire, the next shot sends one more bolt for 60% damage, up to 8. *(crossbow)* | Archery | 9 stamina |
+| **Sticky Powder** | Bolts tipped with powder. 2.5 seconds after the first one hits, all that are stuck in that enemy blow up together for 90% damage each. *(crossbow)* | Archery | 10 stamina |
+| **And the Next One** | The bolt comes out of the back of one enemy and goes on to the next, up to 6 times, keeping 80% of its strength each time. Armour doesn't slow it. *(crossbow)* | Archery | 9 stamina |
+| **Winch** | The bolt drags you along behind it, to a wall, a roof, a ledge or somebody's chest. Arriving at an enemy deals 80% damage around you. *(crossbow)* | Archery | 14 stamina, 4 s wait |
 
-### Conjuration, hexes and bone
+## Shields
 
-| Our name | Decision | PoE 2 role | What it does |
+| Skill | What it does | Grows with | Cost |
 | --- | --- | --- | --- |
-| Bones Below | Keep | Unearth | Spikes of bone burst up and leave small bone creatures behind. |
-| ★ Peryite's Gift | Keep | Contagion | A sickness that jumps to others when its host dies. |
-| ★ Call Boneman | Adapt | Skeletal Sniper | A skeleton archer from the Soul Cairn. Stays until killed, then returns. |
-| ★ Hex of Frailty | Keep | Enfeeble | Enemies in the area deal less damage. |
-| ★ Slow Rot | Keep | Essence Drain | A bolt that eats at one enemy and heals you. |
-| Ribcage | Adapt | Bone Cage | A ring of bone that pins whoever touches it. |
-| Call Pyre-Bones | Adapt | Skeletal Arsonist | A skeleton that throws firepots. |
-| ★ Raise the Fallen | Adapt | Raise Zombie | Skyrim's own spell for raising the dead, using nearby bodies. |
-| Bone Hail | Adapt | Bonestorm | Gather bone splinters, then loose them all. |
-| ★ Call Mistman | Adapt | Skeletal Frost Mage | A Soul Cairn mage that casts frost. |
-| Goad the Dead | Adapt | Pain Offering | Sacrifice one minion so the rest attack faster. |
-| ★ Corpseburst | Keep | Detonate Dead | Make a body explode. |
-| Altar of Flesh | Adapt | Profane Ritual | Burn a body slowly to hurt those near it and win back magicka. |
-| Bound Likeness | Adapt | Bind Spectre | Keep the ghost of an enemy you killed and call it. Only enemies that fight well. |
-| Hex of Thin Plate | Keep | Vulnerability | Hits on enemies in the area ignore part of their armour. |
-| Watching Idol | Adapt | Dark Effigy | Raise an idol that strikes sick and poisoned enemies. |
-| Call Grave-Reaver | Adapt | Skeletal Reaver | A fast skeleton that grows angrier as it fights. |
-| Hex of Hopelessness | Keep | Despair | Lowers resistance to poison and Magic in the area. |
-| Break the Hex | Keep | Hexblast | Bursts a hex on every enemy for Magic damage. |
-| – | Drop | Skeletal Storm Mage | Covered by Call Mistman. Supports can change its element. |
-| Shield the Dead | Adapt | Bone Offering | Sacrifice one minion to protect the rest. |
-| Draw Out the Soul | Adapt | Soul Extraction | Hold to tear at enemies in front of you. |
-| Call Bone Priest | Adapt | Skeletal Cleric | A skeleton that heals and raises your other minions. |
-| ★ Call Wrathman | Adapt | Skeletal Brute | A heavy Soul Cairn warrior that staggers. |
-| Feed the Spell | Adapt | Soul Offering | Sacrifice one minion to strengthen your spells. |
+| **The Door Hits Back** | Your shield remembers 120% of every blow it stops for 12 seconds. The next bash gives it all back to everyone in front of you. *(shield)* | Block | 8 stamina |
+| **Return to Sender** | Arrows and spells that hit your raised shield turn around and hit whoever sent them for 200% of what they would have done. *(shield)* | Block | 6 stamina |
+| **Knock Knock** | Keep bashing and they never get to answer. Every bash gives back 14 stamina, staggers, and makes the next bashes 12% stronger for 3 seconds. *(shield)* | Block | 2 stamina |
+| **Elbow Room** | Stopping a blow throws everyone within 11 feet off you, and gives you 1 Grit. *(shield)* | Block | 12 stamina, 6 s wait |
+| **Shield Sled** | Sit on it and go. For 1.4 seconds nothing in front of you stays standing, and the better the shield, the more it hurts. *(shield)* | Block | 18 stamina, 6 s wait |
 
-### Destruction and Alteration
+## Staffs
 
-| Our name | Decision | PoE 2 role | What it does |
+| Skill | What it does | Grows with | Cost |
 | --- | --- | --- | --- |
-| ★ Skittering Sparks | Keep | Spark | Several sparks that wander along the ground. |
-| ★ Ring of Winter | Keep | Ice Nova | A burst of frost in every direction. |
-| – | Drop | Flame Wall | Skyrim's Wall of Flames already does this. |
-| Cold Heart | Keep | Frost Bomb | A pulsing orb that weakens elemental resistance, then bursts. |
-| Rime Darts | Keep | Frost Darts | A handful of ice darts, stronger on chilled enemies. |
-| Seed of Ash | Keep | Living Bomb | Plant fire in an enemy. Enough damage makes it burst. |
-| Flashpoint | Keep | Snap | Burst the fire, frost or shock already on an enemy. |
-| – | Drop | Fireball | Skyrim's Fireball already does this. |
-| ★ Hanging Storm | Keep | Orb of Storms | An orb that keeps striking enemies near it. |
-| Creeping Frost | Adapt | Frostbolt | A slow, piercing bolt of cold. |
-| – | Drop | Arc | Skyrim's Chain Lightning already does this. |
-| Circling Embers | Keep | Ember Fusillade | Embers gather over you, then fly at enemies. |
-| ★ Hex of Bare Skin | Keep | Elemental Weakness | Lowers fire, frost and shock resistance in the area. |
-| Magicka Well | Adapt | Mana Tempest | Stand in a storm that strengthens spells but drains magicka. |
-| Hex of Heavy Hours | Keep | Temporal Chains | Slows enemies and makes effects on them last longer. |
-| Dragon's Hand | Adapt | Incinerate | Hold to pour out fire that grows stronger. Skyrim's Flames becomes the first form of this. |
-| Through the Storm | Keep | Lightning Warp | Appear where a dying enemy stood, in a burst of lightning. |
-| Wall of Rime | Keep | Frost Wall | A wall of solid ice that bursts when broken. |
-| ★ Drifting Thunderhead | Keep | Ball Lightning | A slow ball that strikes everyone it passes. |
-| ★ Falling Glacier | Keep | Comet | One huge block of ice from the sky. |
-| Red Rain | Adapt | Firestorm | Burning rock falls over an area. |
-| Hold the Flame | Keep | Flameblast | Build up fire around you, then let it all go. |
-| Winter's Eye | Keep | Eye of Winter | A slow orb that sprays ice as it flies. |
-| Answering Sky | Keep | Lightning Conduit | Strikes everyone in front of you, and shocked enemies far harder. |
+| **Planted Staff** | Leaves the staff's echo standing here for 12 seconds. It fires at the nearest enemy every 1.2 seconds, and you keep the staff. *(staff)* | Enchanting | 35 magicka, 14 s wait |
+| **Shake It Until It Works** | Hold to fire the staff again and again. Every shot makes the next come 6% sooner until you let go. *(staff)* | Enchanting | 9 magicka |
+| **All of It at Once** | Fires the staff's spell in 12 directions. Stand in the middle of things. *(staff)* | Enchanting | 55 magicka, 9 s wait |
 
-### Talismans (new weapon type, after the first version)
+## Bare hands and bad manners
 
-| Our name | Decision | PoE 2 role | What it does |
+| Skill | What it does | Grows with | Cost |
 | --- | --- | --- | --- |
-| Moonlit Claw | Adapt | Lunar Assault | Werewolf. Claws that throw an arc of frost. |
-| Grasping Roots | Adapt | Entangle | Roots crawl forward and lash at enemies. Human form. |
-| Little Red Mountain | Adapt | Volcano | Raise a small volcano that spits fire. Human form. |
-| Bear's Weight | Keep | Furious Slam | Bear. Pound the ground. Rage makes it larger. |
-| Tumbling Slag | Adapt | Rolling Magma | A bouncing ball of magma, as a normal spell. |
-| Wings of Harkon | Adapt | Wing Blast | Vampire Lord. Beat your wings to throw enemies back. |
-| Hircine's Leap | Keep | Pounce | Werewolf. Leap onto an enemy and mark it. |
-| Weeping Sky | Adapt | Thunderstorm | Rain that leaves enemies easier to shock and freeze. Human form. |
-| Feast of the Beast | Adapt | Devour | Werewolf. Eat a body to heal and gain Rage. |
-| Howl of Hirstaang | Keep | Arctic Howl | Werewolf. A howl that freezes and adds frost to your attacks. |
-| Rockfall Temper | Keep | Fury of the Mountain | Bear. Pound the ground again and again, opening burning cracks. |
-| Den-Mother's Roar | Keep | Ferocious Roar | Bear. A roar that gives Rage and breaks armour. |
-| Speaking Stone | Adapt | Spell Totem | A standing stone that casts one of your spells. |
-| Crossed Claws | Keep | Cross Slash | Werewolf. Leap back while clawing twice. |
-| Old Growth | Adapt | Thrashing Vines | Huge roots rise and crash down. Human form. |
-| – | Drop | Oil Barrage | Built around a dragon body the player can't have. |
-| Charging Bear | Keep | Rampage | Bear. Run through enemies. Rage makes it longer. |
-| Kyne's Funnel | Adapt | Tornado | A storm that pulls enemies in and takes on nearby elements. Human form. |
-| – | Drop | Flame Breath | Covered by the Fire Breath shout. |
-| Blessing of Secunda | Adapt | Lunar Blessing | Werewolf. Turns Rage into frost damage. |
-| End of the Den | Adapt | Walking Calamity | Bear. Spends full Glory so burning rock falls around you. |
+| **Tavern Rules** | No weapons, no magic. Step up to an enemy within 25 feet and punch it so hard it drops whatever it is holding. Your gauntlets and the rest of your armour count. *(bare hands)* | One-handed | 10 stamina, 1.5 s wait |
+| **Hundred Septims Says** | Bet 100 gold that you'll win this fight. If the enemy is dead within 20 seconds you get 3 times that back. Until then you hit 25% harder. It has never once paid up willingly. | Speech | 5 stamina, 25 s wait |
+| **Flip the Table** | Everything loose within 14 feet goes flying the way you look: plates, cabbages, somebody's lute. Heavier things hurt more. If the room is empty, you brought your own crockery. | One-handed | 15 stamina, 5 s wait |
+| **He Won't Mind** | Throw the nearest body within 30 feet. Everyone it hits falls over. Bodies can be thrown as often as you like, and giants make excellent projectiles. | Two-handed | 16 stamina, 2 s wait |
 
-## Always-on skills
+## Fire
 
-These reserve part of your magicka or stamina.
-
-| Our name | Decision | PoE 2 role | What it does |
+| Skill | What it does | Grows with | Cost |
 | --- | --- | --- | --- |
-| ★ Alchemist's Habit | Adapt | Alchemist's Boon | Flasks refill slowly on their own. |
-| Spellguard | Adapt | Arcane Parry | A parry sometimes also lets out a wave of Magic. |
-| Archmage's Burden | Keep | Archmage | Spells cost more and deal extra shock damage, both based on your magicka. |
-| ★ Coat of Rime | Adapt | Arctic Armour | Builds up ice that hurts those who hit you in melee. |
-| Long Hatred | Keep | Attrition | The longer you fight a strong enemy, the harder you hit it. |
-| Spriggan's Hide | Adapt | Barkskin | Being hit builds up armour for a while. |
-| – | Drop | Barrier Invocation | A spell that casts other spells. Comes back if we add skills that hold skills. |
-| Blood of Orsinium | Keep | Berserk | Rage is stronger but drains your health. |
-| Mantle of Hexes | Adapt | Blasphemy | Your hex surrounds you all the time. |
-| Step Between | Adapt | Blink | Your dash becomes a short teleport. |
-| Thorn Harvest | Adapt | Briarpatch | Part of your weapon damage becomes thorns under your next spell. |
-| Killer's Reflex | Adapt | Cast on Critical | Critical hits charge a spell that then casts itself. |
-| Dodger's Reflex | Adapt | Cast on Dodge | Dashing charges a spell that then casts itself. |
-| Elemental Reflex | Adapt | Cast on Elemental Ailment | Burning, freezing and shocking charge a spell that then casts itself. |
-| Mourner's Reflex | Adapt | Cast on Minion Death | Losing minions charges a spell that then casts itself. |
-| Steady Spending | Adapt | Charge Regulation | Slowly spends Frenzy and Endurance for strong bonuses. |
-| – | Drop | Cloak of Darkness | Built on Darkness, a resource we don't have. |
-| Hunter's Rhythm | Keep | Combat Frenzy | Gain Frenzy when you freeze or lock an enemy in place. |
-| Quiet Ward | Adapt | Convalescence | Press to start your magic shield refilling at once. |
-| Whiterun Standard | Adapt | Defiance Banner | Glory lets you plant a banner that gives armour and evasion. |
-| Riften Standard | Adapt | Dread Banner | Glory lets you plant a banner that protects from elements and staggers. |
-| Wild Current | Keep | Elemental Conflux | One element at a time is far stronger, and it keeps changing. |
-| – | Drop | Elemental Invocation | Covered by Elemental Reflex. |
-| Never Calm | Keep | Eternal Rage | You gain Rage all the time. |
-| – | Drop | Feral Invocation | A skill that casts other skills. |
-| Shrouds of Azura | Adapt | Ghost Dance | Now and then a shroud absorbs a hit and refills your magic shield. |
-| – | Drop | Grim Bargain | Built on Darkness. |
-| Leftover Life | Keep | Grim Feast | Fallen minions leave life behind for you to collect. |
-| ★ Cinders in Your Wake | Adapt | Herald of Ash | Killing blows with damage to spare set nearby enemies alight. |
-| Blood in Your Wake | Adapt | Herald of Blood | Bleeding enemies burst when they die. |
-| ★ Ice in Your Wake | Adapt | Herald of Ice | Frozen enemies burst into ice when they die. |
-| ★ Sickness in Your Wake | Adapt | Herald of Plague | Poison spreads when its host dies. |
-| ★ Thunder in Your Wake | Adapt | Herald of Thunder | Killing a shocked enemy makes your next hits throw lightning. |
-| Patient Plate | Adapt | Iron Ward | Stores the damage your armour stops. Press to let it out. |
-| – | Drop | Jagged Edge | Built on a dagger resource we don't have. |
-| Left-Behind Self | Adapt | Lingering Illusion | Dashing leaves a copy that draws attacks. |
-| Molten Shield | Adapt | Magma Barrier | Block more often. A fully heated shield bursts on your next block. |
-| Loose Magicka | Keep | Mana Remnants | Enemies killed by the elements drop magicka. |
-| Dragon's Presence | Keep | Overwhelming Presence | Enemies near you are easier to stagger, burn, freeze and shock. |
-| Kept Sickness | Keep | Plague Bearer | Stores part of your poison damage. Press to release it. |
-| – | Drop | Projected Mirage | Needs a skill inside a skill. |
-| Hungry Flames | Adapt | Raging Spirits | Fire spells also call burning skulls that chase enemies. |
-| Chaurus Brood | Adapt | Ravenous Swarm | Poisonous insects leave you to hunt nearby enemies. |
-| – | Drop | Reaper's Invocation | A skill that casts other skills. |
-| – | Drop | Rhoa Mount | Fighting from horseback already exists and works very differently here. |
-| Standing In | Keep | Sacrifice | Your own undead count as bodies for your spells. |
-| Old Blood | Adapt | Savage Fury | Press to go berserk: faster and stronger, but losing health. |
-| Battlefield Plate | Keep | Scavenged Plating | Breaking an enemy's armour strengthens yours. |
-| Dwemer Scavenger | Adapt | Scrap Collector | Traps and flasks leave scrap behind. Collect it for a big bomb. |
-| – | Drop | Seething Metal | Only works with swords left in the ground by other skills. |
-| Spent Bolts | Adapt | Shard Scavenger | Using up burning, freezing or shock reloads your crossbow. |
-| – | Drop | Siphon Elements | Built on a caster resource we don't have. |
-| – | Drop | Spirits of Solerai | Covered by Hungry Flames. |
-| ★ Stendarr's Watch | Adapt | Time of Need | Heals you and clears hexes every few seconds. |
-| Scattered Iron | Keep | Trail of Caltrops | Dashing leaves caltrops behind. |
-| Threefold Attunement | Keep | Trinity | Using fire, frost and shock in turn makes all three stronger. |
-| Windhelm Standard | Adapt | War Banner | Glory lets you plant a banner that gives attack damage and speed. |
-| Dancer in the Gale | Adapt | Wind Dancer | Evade better the longer you go unhit. Being hit pushes enemies back. |
-| Namira's Company | Keep | Withering Presence | Enemies near you slowly weaken to poison and Magic. |
-| ★ Hircine's Pack | Adapt | Wolf Pack | A pack of wolves fights beside you. |
+| **Somebody Spilled Something** | Lamp oil everywhere. Enemies within 14 feet slip, walk 30% slower and stay soaked for 14 seconds. Any fire that touches one makes it explode, which tends to light the next one. | Destruction | 22 magicka, 6 s wait |
+| **Pass It On** | A fire that spreads by itself. Burning enemies take 60% damage each second for 7 seconds and set anyone within 14 feet alight, who do the same. Works best on people who stay in formation. | Destruction | 20 magicka |
+| **Breathe In** | Hold to suck the air, and everyone in it, towards you. Let go to give it back as fire: 18 damage for every breath, up to 12. | Destruction | 9 magicka |
+| **Up Is a Direction** | Set off an explosion under your own feet. It throws you 38 feet a second straight up, burns everyone around, and costs you 6% of your health. Nobody said it was a good direction. | Destruction | 28 magicka, 4 s wait |
+| **Hot Ashes** | Enemies this kills leave a smouldering patch behind. It burns everyone within 9 feet for 45% damage a second, for 8 seconds. | Destruction | 17 magicka |
 
-## Skyrim's own spells and shouts
+## Frost
 
-Bethesda's spells keep their names. Spells from Creation Club content aren't covered yet.
+| Skill | What it does | Grows with | Cost |
+| --- | --- | --- | --- |
+| **Thin Ice** | Freezes the ground for 9 seconds. Anyone who runs on it falls over and slides. Anyone who walks carefully is fine. Nobody has ever walked carefully at you. | Destruction | 26 magicka, 7 s wait |
+| **Ice Sculpture** | Four spikes make a sculpture: at 4 hits the enemy freezes solid for 4 seconds. The next one shatters it for 300% damage, half of that to everyone within 12 feet. Art is subjective. | Destruction | 18 magicka |
+| **Out of Breath** | The cold goes for the lungs: 150% of the damage is taken from stamina as well. An enemy with none left sits down for 2 seconds to have a think. | Destruction | 14 magicka |
+| **Mind Your Head** | 9 icicles that were definitely hanging there already fall on the spot you look at. Works outdoors, too. | Destruction | 38 magicka, 5 s wait |
+| **Fresh Ice** | Slide forward on a strip of ice for 1.6 seconds. Whoever is in the way gets 40% slower and falls over, in that order. | Destruction | 20 magicka, 5 s wait |
 
-### Destruction
+## Shock
 
-| Spell | Decision | What it does |
-| --- | --- | --- |
-| ★ Flames | Merged with Dragon's Hand | A close stream of fire. Holding it makes it grow. |
-| ★ Frostbite | Keep | A close stream of frost that slows. |
-| ★ Sparks | Keep | A close stream of shock that drains magicka. |
-| ★ Firebolt | Keep | Already playable. Higher tomes replace Incinerate. |
-| ★ Ice Spike | Keep | Already playable. Higher tomes replace Icy Spear. |
-| ★ Lightning Bolt | Keep | Already playable. Higher tomes replace Thunderbolt. |
-| ★ Fireball | Keep | Already playable. |
-| ★ Ice Storm | Keep | A slow cloud of ice that goes through everything. |
-| ★ Chain Lightning | Keep | Lightning that jumps between enemies. |
-| Fire, Frost, Lightning and Poison Rune | Keep | Four skills. A rune on the ground that bursts when stepped on. |
-| ★ Flame, Frost, Lightning and Whirlwind Cloak | Adapt | Four always-on skills that hurt or push back enemies near you. |
-| Wall of Flames, Frost and Storms | Keep | Three skills. Paints the ground with an element. |
-| Ignite and Freeze | Adapt | One spell each. Strong burning, or a long slow. |
-| Fire Storm | Keep | A huge burst of fire around you. |
-| Blizzard | Keep | A long ice storm around you. It no longer hurts you. |
-| Lightning Storm | Keep | Hold for a beam of lightning. |
-| Vampiric Drain | Adapt | A stream that heals you, without having to be a vampire. |
+| Skill | What it does | Grows with | Cost |
+| --- | --- | --- | --- |
+| **Metal Carries** | Jumps to every armoured enemy within 25 feet for 70% damage, and 5% more for each 50 armour they wear. They paid good money for that armour. | Destruction | 20 magicka |
+| **Down to the Dregs** | Spends every last drop of magicka you have on one bolt. Each point adds 55% of a point of damage, before anything else makes it stronger. | Destruction | 5 magicka, 3 s wait |
+| **Everybody Out of the Water** | Shocks everyone within 14 feet of where you look. Anyone standing in water takes 200% more, and water carries it 90 feet. Fishing was never this easy. | Destruction | 24 magicka, 4 s wait |
+| **Tall People Problems** | Lightning comes down on an enemy within 60 feet twice a second for 7 seconds, for more damage the bigger it is. Giants, dragons and the unusually proud should duck. | Destruction | 45 magicka, 9 s wait |
+| **Borrowed Storm** | Uses 3 Insight. Everything you were about to understand leaves at once: 12 shocks in two seconds, each to someone within 18 feet of you, and each a little stronger than the last. | Destruction | 30 magicka, 3 Insight, 8 s wait |
 
-### Restoration
+## Alteration
 
-| Spell | Decision | What it does |
-| --- | --- | --- |
-| ★ Healing | Keep | Hold to heal. |
-| ★ Fast Healing | Keep | Already playable. Higher tomes replace Close Wounds and Grand Healing. |
-| Healing Hands and Heal Other | Adapt | One skill that heals minions and called followers. |
-| ★ Lesser, Steadfast and Greater Ward | Adapt | One skill. Blocks spells and adds the Ward stat while held. |
-| Turn and Repel Undead | Adapt | One skill. Sends undead fleeing, and hurts them at higher tomes. |
-| Circle of Protection and Guardian Circle | Adapt | One skill. A circle that heals you and keeps undead out. |
-| Bane of the Undead | Keep | Sets nearby undead alight. |
-| Sun Fire and Vampire's Bane | Adapt | One skill. Sunlight that bursts on undead. |
-| Stendarr's Aura | Adapt | Always-on. Sunlight that hurts undead near you. |
+| Skill | What it does | Grows with | Cost |
+| --- | --- | --- | --- |
+| **Spring Cleaning** | Every loose thing within 28 feet flies at whatever you look at. The messier the room, the better. A full tavern is siege equipment. | Alteration | 24 magicka, 3 s wait |
+| **Money Is No Object** | Throws up to 5 gold per skill level, very fast. Each coin adds 3.5% damage. Yes, you can spend a house on one bandit. | Alteration | 8 magicka |
+| **Walls Are a Suggestion** | Hold a plate against the wall in your mind and walk. You move up to 30 feet ahead, through anything, if there is a floor to stand on over there. | Alteration | 35 magicka, 6 s wait |
+| **Everyone Up** | Gravity takes a short break for everyone within 15 feet of where you look, then comes back in a bad mood. 16% more damage for every foot they fall. | Alteration | 34 magicka, 7 s wait |
+| **Tomorrow's Problem** | Nothing hurts for 6 seconds. Then 60% of it does, all at once. Every enemy you kill before that talks the bill down by a third. | Alteration | 40 magicka, 20 s wait |
+| **Remember This** | Cast it to remember this moment. Cast it again within 20 seconds to be back there, with the health, magicka and stamina you had. Heroes everywhere swear they don't do this. | Alteration | 25 magicka |
+| **Trading Places** | Swap places with an enemy up to 100 feet away. It takes a moment, 1.5 seconds of it, to understand why its friends are hitting it. Cliffs help. | Alteration | 25 magicka, 5 s wait |
 
-### Alteration
+## Illusion
 
-| Spell | Decision | What it does |
-| --- | --- | --- |
-| ★ Oakflesh to Dragonhide | Adapt | One always-on skill that adds armour. Higher tomes add more. |
-| Ash Shell and Paralyze | Adapt | One skill. Locks an enemy in place for a moment, much shorter on bosses. |
-| Mass Paralysis | Drop | Would switch whole fights off. |
-| Telekinesis | Adapt | Pull things in and throw them for real damage. |
-| Equilibrium | Keep | Turn health into magicka. |
-| Detect Life and Detect Dead | Adapt | One skill that shows both. |
-| Candlelight and Magelight | Adapt | One small utility skill. |
-| Waterbreathing | Drop | Not worth a slot. Better as a modifier on gear. |
-| Transmute | Drop | Gold and crafting work differently here. |
+| Skill | What it does | Grows with | Cost |
+| --- | --- | --- | --- |
+| **Who Hit the Chicken?** | Somebody hurt a chicken. Everyone within 25 feet of where you look is certain it was one of the others, and fights it out for 9 seconds with 40 less armour to protect them. | Illusion | 45 magicka, 14 s wait |
+| **Stage Fright** | Everyone within 18 feet suddenly notices all the people watching, and runs away for 6 seconds. 35% of them drop their weapon on the way. | Illusion | 35 magicka, 12 s wait |
+| **Much Too Small** | Shrinks an enemy to 40% of its size for 12 seconds. It hits 40% less hard, and everything that throws it throws it much further. | Illusion | 30 magicka, 8 s wait |
+| **Bucket** | Puts a bucket on somebody's head. For 10 seconds it sees nothing, remembers nothing and has 120 less armour, because it is busy with the bucket. Ask any shopkeeper. | Pickpocket | 18 magicka, 6 s wait |
+| **Made You Look** | A noise over there. Everyone goes to look, naturally. 4 seconds later it turns out to have been an explosion. | Illusion | 28 magicka, 9 s wait |
 
-### Conjuration
+## Conjuration
 
-| Spell | Decision | What it does |
-| --- | --- | --- |
-| Conjure Familiar and Flaming Familiar | Adapt | One skill. The wolf bursts into flames when it dies. |
-| ★ Conjure Flame, Frost and Storm Atronach | Keep | Three skills. Atronachs stay until killed. Thralls are the higher tomes. |
-| Conjure Dremora Lord | Keep | A strong single minion. |
-| Conjure Ash Spawn, Ash Guardian and Seeker | Keep | Three skills. |
-| ★ Raise Zombie to Dead Thrall | Merged with Raise the Fallen | One skill that grows with its tome. |
-| Bound Sword, Battleaxe, Dagger and Bow | Adapt | A summoned weapon. It needs its own rule for sockets, so it comes later. |
-| Soul Trap | Adapt | A support or an always-on skill, because soul gems are now supports. |
-| Banish, Command and Expel Daedra | Adapt | One skill. Sends weakened Daedra back. |
+| Skill | What it does | Grows with | Cost |
+| --- | --- | --- | --- |
+| **Horrible Creatures** | Calls 3 mudcrabs for 25 seconds. Everyone has seen one the other day. Nobody has seen 3 of them on somebody's side. | Conjuration | 40 magicka, 15 s wait |
+| **Skeleton Crew** | 2 skeletons with swords work for you for 40 seconds. They don't eat, sleep or ask about wages. | Conjuration | 55 magicka, 20 s wait |
+| **Recycling** | Up to 3 bodies within 60 feet go off, one after the other. Each hurts everyone within 13 feet, and adds 12% of the health it had when it still needed it. | Conjuration | 26 magicka, 2 s wait |
+| **Waste Not** | Marks an enemy for 60 seconds. If it dies in time, its soul ends up in a soul gem in your stash, one size bigger than it had any right to be. | Conjuration | 15 magicka |
+| **Hold This** | Leaves a bow nobody is holding at your shoulder for 9 seconds. It shoots spikes of ice at whoever is nearest, three times every two seconds, wherever you go. | Conjuration | 32 magicka, 10 s wait |
 
-### Illusion
+## Restoration
 
-| Spell | Decision | What it does |
-| --- | --- | --- |
-| ★ Fury, Frenzy and Mayhem | Adapt | One skill. Enemies attack each other. |
-| Calm, Pacify and Harmony | Adapt | One skill. Enemies stop fighting for a moment. |
-| ★ Fear, Rout and Hysteria | Adapt | One skill. Enemies flee, but not far, so they are easy to finish. |
-| Courage, Rally and Call to Arms | Adapt | One always-on skill that strengthens minions and followers. |
-| Muffle and Invisibility | Adapt | One skill. Vanish for a moment. |
-| Frenzy Rune | Drop | Covered by the skill above. |
-| Clairvoyance | Drop | Not a combat skill. It could become a button on the map. |
+| Skill | What it does | Grows with | Cost |
+| --- | --- | --- | --- |
+| **The Loop** | Heals you a little. Every time you cast it again within 9 seconds it heals 12% more and costs 18% more, and all your skills deal 12% more damage. There is no limit. There probably should be. | Restoration | 12 magicka |
+| **Soup of the Day** | Eat something, right now, mid-swing. Restores 20 health and 40 stamina, and for 14 seconds any stamina at all is enough for any skill. Vegetable soup has won wars like this. | Restoration | 0 stamina, 8 s wait |
+| **Forty Cheese Wheels** | The world politely waits while you eat up to 40 meals from your pack. Each one heals 10 health, and what you didn't need, plus 4 for every meal, protects you for 10 seconds. Enemies are too impressed to stay standing. | Restoration | 0 stamina, 30 s wait |
+| **Give That Here** | A ward that keeps things. It takes the next 35 damage for you, for up to 4 seconds. Then everyone within 20 feet gets back 250% of whatever it caught. | Restoration | 35 magicka, 12 s wait |
+| **Too Much Health** | Heals you for 40. What you have no room for bursts out of you as light, for 160% damage to everyone within 15 feet and 100% more to the undead, who never could stand people like you. | Restoration | 32 magicka, 4 s wait |
 
-### Shouts
+## Powers
 
-Shouts go on the powers key and are upgraded with dragon souls.
+| Skill | What it does | Grows with | Cost |
+| --- | --- | --- | --- |
+| **Not My Indoor Voice** | One word, much too loud. Everyone and everything within 35 feet in front of you leaves, including the cutlery. | Speech | 20 stamina, 14 s wait |
+| **Mammoth Weather** | Uses 50 Renown. Cloudy, with a mammoth. It falls 90 feet onto the spot you look at and flattens everyone within 20 feet. The giants will want a word. | Conjuration | 30 magicka, 50 Renown, 20 s wait |
+| **Ask a Mad God** | Something happens to an enemy, or near it, or to you. It may be cheese. 80 damage may be involved. He says it's all part of the plan, and there is no plan. | Illusion | 25 magicka, 10 s wait |
+| **Everyone Hold Still** | Uses 80 Renown. The world stops for a portrait: 8% speed for 5 seconds. You have never been good at holding still. | Alteration | 30 magicka, 80 Renown, 40 s wait |
+| **Dragon's Manners** | Uses 40 Renown. Everyone within 40 feet who isn't stronger than you lies down for 4 seconds. The rest at least stumble. It is only polite. | Speech | 20 stamina, 40 Renown, 30 s wait |
+| **Weather Complaint** | Uses 60 Renown. For 10 seconds lightning strikes up to three enemies within 70 feet every second, indoors or not. | Destruction | 35 magicka, 60 Renown, 25 s wait |
+| **Twelve Cuts** | Uses 3 Tempo. 12 cuts in one second, shared among everyone within 11 feet, 55% weapon damage each. Onlookers will count seven. | One-handed or Two-handed | 15 stamina, 3 Tempo, 6 s wait |
+| **Red Mist** | Uses 30 Fury. For 10 seconds you attack 40% faster, take 30% less damage and heal 3% of your health every second. You won't remember any of it. | One-handed or Two-handed | 0 stamina, 30 Fury, 20 s wait |
+| **Immovable** | Uses 3 Grit. Your armour stops 60% of its own rating in damage for you, for 7 seconds. | Block or Heavy Armor | 10 stamina, 3 Grit, 14 s wait |
 
-| Shout | Decision | What it does |
-| --- | --- | --- |
-| ★ Unrelenting Force | Keep | Throws enemies back. |
-| ★ Fire Breath and Frost Breath | Keep | Two skills. |
-| ★ Whirlwind Sprint | Keep | A long dash. |
-| Become Ethereal | Keep | Can't be hurt and can't attack. |
-| Slow Time | Adapt | Shorter and stronger. |
-| Storm Call | Keep | Lightning strikes enemies outdoors. |
-| Elemental Fury | Adapt | Faster attacks. Also works with enchanted weapons. |
-| Marked for Death | Keep | Lowers armour and drains health. |
-| Dismay | Drop | Covered by the fear skill. |
-| Disarm | Adapt | Staggers bosses instead. |
-| Ice Form | Keep | Freezes an enemy solid. |
-| Cyclone | Keep | A travelling whirlwind. |
-| Drain Vitality and Soul Tear | Keep | Two skills. |
-| Dragon Aspect | Keep | A long, powerful form. |
-| Call Dragon, Call of Valor and Summon Durnehviir | Keep | Three skills. |
-| Battle Fury | Merged with the Courage skill |  |
-| Dragonrend and Bend Will | Keep | Needed by the main quests, so they stay as they are. |
-| Clear Skies, Aura Whisper, Kyne's Peace, Animal Allegiance and Throw Voice | Adapt | They stay for quests, but don't take a skill slot from you. |
+## Always on
 
-## Supports
+| Skill | What it does | Grows with | Cost |
+| --- | --- | --- | --- |
+| **Packrat's Pride** | 1% more attack damage for every 12 weight you carry, and you can carry 60 more. You knew those forty iron daggers would be good for something. | Lockpicking | holds back 25% stamina |
+| **Moon Sugar Diet** | Eating or drinking anything makes you attack, cast and move 25% faster for 20 seconds, and then 12% slower for half as long, unless you have some more. You can stop whenever you like. | Alchemy | holds back 15% stamina |
+| **Lucky Septim** | Each hit has a 10% chance to cost you 7 gold and deal 150% more damage. The coin always lands on its edge. | Speech | holds back 20% stamina |
+| **Fall Guy** | Falling never hurts you. From 8 feet or more it hurts everyone within 16 feet of where you land instead, 3 damage for every foot. The seven thousand steps have a shortcut. | Light Armor | holds back 25% stamina |
+| **Please Do Not Touch** | Whoever hits you takes 60% of it too, and has a 15% chance to be thrown across the room. | Heavy Armor | holds back 25% stamina |
+| **Last Save** | A blow that would kill you didn't happen. You are back where you stood a few seconds ago with 40% of your health, and nobody can touch you for 2 seconds. Works once every two minutes, unlike the real thing. | Restoration | holds back 40% magicka |
+| **Warm Welcome** | Burns everyone within 10 feet for 7 damage a second, and 20% more for each of them. Hugs are discouraged. | Destruction | holds back 30% magicka |
+| **Grave Interest** | Every body within 60 feet gives you 2.5 magicka and 1.5 health a second. They're not using it. | Conjuration | holds back 20% magicka |
+| **Soul Tax** | Every enemy you kill gives back 15 magicka, and has a 20% chance to pay the rest of what it owes: its soul, in a gem, in your stash. | Enchanting | holds back 20% magicka |
+| **Soft Soles** | 60% less noise, 20 better at sneaking, and 35% faster while you do it. Still no explanation for how nobody sees a grown adult crouching in the middle of the room. | Sneak | holds back 20% stamina |
+| **Daedric Interest** | 45% more damage from everything you do. In a fight it costs 2.5% of your health every second. The first month was free. | Conjuration | holds back 10% magicka |
+| **Woollen Socks** | Every second you spend moving charges you up. Your next hit lets it all go for 9 shock damage a second you stored, up to 12. Don't pet the dog. | Destruction | holds back 20% magicka |
+| **Statue Practice** | Every second you stand still you take 5% less damage, up to 10 seconds' worth, and heal 0.5% of your health. Pigeons are a sign it's working. | Block | holds back 20% stamina |
+| **Little Book of Grudges** | You write everything down. 4 Fury when you're hurt, 1 for each hit you land, and 6 Renown for each name you cross out. | One-handed or Two-handed | holds back 20% stamina |
+| **Read Ahead** | Use 4 skills with no more than 6 seconds between them, and you start to see where this is going: 1 Insight. | Enchanting | holds back 20% magicka |
+| **Dance Steps** | Land 5 hits without being hit yourself, and you gain 1 Tempo. Blocking or dodging doesn't break the rhythm. A blow does. | Light Armor | holds back 20% stamina |
 
-These 16 already work in the rules engine as a starter set. They are my own designs, so please check them too.
+## Supports that do something new
 
-| Name | What it does |
+| Support | What it does |
 | --- | --- |
-| Giant's Grip | Deals more damage but costs more. |
-| Frugal Hand | Costs less. |
-| Twin Paths | Fires more projectiles, each a little weaker. |
-| Breaking Wave | Hits splash onto enemies standing close by. |
-| Wide Horizon | Covers a larger area. |
-| Restless Tongue | Casts faster. |
-| Second Voice | Has a chance to cast again at once, for free. |
-| Patient Hunter | Recovers from its cooldown sooner. |
-| Forge Heart | Adds part of its damage again as fire. |
-| Winter's Bite | Adds part of its damage again as frost. |
-| Sky Splinter | Adds part of its damage again as shock. |
-| Serpent's Kiss | Adds part of its damage again as poison. |
-| Red Thirst | Each hit restores some health. |
-| Borrowed Breath | Each hit gives back some of the magicka or stamina this skill uses. |
-| Thief's Eye | Lands more critical hits. |
-| Ambusher's Due | Hits enemies at full health much harder. |
+| **Good Enough** | Works with whatever stamina or magicka you have left, even if it isn't enough. Deals 20–0% less damage. |
+| **Red Ink** | Costs health instead, and deals 20–46% more damage. |
+| **Money Back** | If it hits nobody within two seconds, you get 60–120% of what it cost back. |
+| **Free Sample** | Has a 15–36% chance to cost nothing. |
+| **Wait One Hour** | Stand still for 4–1.8 seconds and it is ready again. It worked for the shopkeeper's gold, too. |
+| **Through the Gap** | Finds the hole in the armour every time: up to 25–66% more damage, the most against the best armour. |
+| **Feet off the Floor** | Deals 30–70% more damage while you're in the air. Hopping counts. |
+| **Knees Bent** | Deals 22–52% more damage while you're crouched, whether or not anybody is fooled. |
+| **One More Cheese Wheel** | Deals 35–80% more damage while you carry too much to run. |
+| **Running Start** | Deals 1–2.4% more damage for every foot a second you're moving. |
+| **Barely Standing** | Deals up to 40–90% more damage, the less health you have. |
+| **Crowd Work** | Deals 4–9% more damage for every enemy fighting you, up to ten. |
+| **Heavy Purse** | Deals 1% more damage for every 500–250 gold you carry, up to 25–60%. |
+| **Loaded Dice** | Deals 30% less damage, and then up to 90–185% more. Every hit rolls again. |
+| **Sinks In Later** | Three seconds after a hit, 25–56% of it happens again. |
+| **Counted Twice** | Has a 5–12% chance that one hit counts as four. Somebody should look into that. |
+| **Watch Your Step** | Has a 10–24% chance to throw the enemy off its feet, and off anything else it was standing on. |
+| **Butterfingers** | Has a 6–16% chance to knock the weapon out of the enemy's hand. |
+| **Cold Feet** | Enemies below 40% health have a 18–44% chance to remember something urgent elsewhere. |
+| **Knee-Deep** | Hits slow the enemy by 15–34% for four seconds. |
+| **Smaller Every Time** | Every hit shrinks the enemy by 4–10% for eight seconds, down to a third of its size. Small enemies fly further. |
+| **Rude Awakening** | Deals 25–60% more damage to enemies that are on the ground, in the air, staggered or can't move. |
+| **Nobody Saw That** | Has a 15–40% chance on a kill that everyone forgets you were ever there. |
+| **Pass the Parcel** | Enemies this kills are thrown at the next one, who takes 60–140% of the hit that did it. |
+| **Through the Roof** | Enemies this kills leave straight up. Where they come down, everyone takes 50–120% of the hit that did it. |
+| **Small Change** | Kills pay 0.5–2 gold for every level the enemy had. |
+| **Snack Break** | If you're hurt when you kill something, you eat a meal from your pack at once and heal 15–66 health. |
+| **Trophy Wall** | Each kill makes everything you do 2–5% stronger for 15 seconds, up to eight times. |
+| **Bad Temper** | Each hit gives 1–3 Fury. |
+| **Blow Off Steam** | Each hit uses up to 10 Fury and deals 3.5–7% more damage for each. |
+| **In the Pocket** | Has a 10–24% chance on hit to give you 1 Tempo. |
+| **Thick Skin** | Has a 10–24% chance to give you 1 Grit whenever you hit or block. |
+| **Of Course!** | Has a 10–24% chance on hit to give you 1 Insight. |
+| **Show-off** | Kills give 4–10 Renown, twice that if you were in the air. |
+
+## Plain supports
+
+These only change numbers. They are the ones from the first draft that fit as they were.
+
+| Support | What it does |
+| --- | --- |
+| **Giant's Grip** | Deals more damage but costs more. |
+| **Frugal Hand** | Costs less. |
+| **Twin Paths** | Fires more projectiles, each a little weaker. |
+| **Breaking Wave** | Hits splash onto enemies standing close by. |
+| **Wide Horizon** | Covers a larger area. |
+| **Restless Tongue** | Casts faster. |
+| **Second Voice** | Has a chance to cast again at once, for free. |
+| **Patient Hunter** | Recovers from its cooldown sooner. |
+| **Forge Heart** | Adds part of its damage again as fire. |
+| **Winter's Bite** | Adds part of its damage again as frost. |
+| **Sky Splinter** | Adds part of its damage again as shock. |
+| **Serpent's Kiss** | Adds part of its damage again as poison. |
+| **Red Thirst** | Each hit restores some health. |
+| **Borrowed Breath** | Each hit gives back some of the magicka or stamina this skill uses. |
+| **Thief's Eye** | Lands more critical hits. |
+| **Ambusher's Due** | Hits enemies at full health much harder. |
+
+## What fights fill
+
+| Name | Holds | What it gives |
+| --- | --- | --- |
+| **Fury** | 30 | +1% attack damage each |
+| **Renown** | 100 | Nothing by itself: some powers spend it |
+| **Tempo** | 3 | +4% attack speed each, +4% cast speed each |
+| **Grit** | 3 | 4% less damage taken each |
+| **Insight** | 3 | +5% critical chance each |

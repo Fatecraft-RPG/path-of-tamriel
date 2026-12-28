@@ -2,22 +2,22 @@
 
 A Skyrim Anniversary Edition overhaul that turns the game into an action RPG: tiered loot, deep crafting, tomes, supports and loadouts, with our own Nordic look.
 
-**Status: 0.2.2, a build for testing.** Its skills are new and still being tried out inside Skyrim 1.7.104, and nobody has played it yet. Follow [the test checklist](docs/test-checklist.md) on a new save.
+**Status: 0.2.3, a build for testing.** Its skills are new and still being tried out inside Skyrim 1.7.104, and nobody has played it yet. Follow [the test checklist](docs/test-checklist.md) on a new save.
 
 ## What's in it
 
 - **Crafting:** twelve currencies, rune fragments, tempering, reforging, augments, sockets and one final risky craft, across ten material tiers.
 - **Loot:** Normal, Magic and Rare gear with modifiers, a quick loot list, and a loot filter you can edit in the game and share as a file.
-- **Skills:** tomes, sixteen supports in soul gems, and loadouts that live on your weapons. Only five of Skyrim's own spells are in so far. The rest wait for [the skill list](docs/skill-list.md) to be checked.
+- **Skills:** 120 new skills and five of Skyrim's own spells, 50 supports in soul gems, always-on skills, and loadouts that live on your weapons. See [the skill list](docs/skill-list.md).
 - **Settings:** more than 100 settings, presets, and an editor for the content itself, all in the game.
 
 ## What's not in it yet
 
 | Part | Still missing |
 | --- | --- |
-| Skills | Every new skill, casting animations, always-on skills, shouts and followers as skills |
+| Skills | Quarterstaffs, spears and talismans, casting animations, followers as skills |
 | Loot | Ash piles and particles, new powers for named artifacts, belts, a second ring and charms, a grid you can rearrange by hand |
-| Combat | Hits on everything in a swing, dash, parry, rage, frenzy, endurance, glory, flasks, ward and magic shield |
+| Combat | A dodge and a parry for everyone, flasks, ward and magic shield |
 | Screens | The Tab compass, enemy health bars, damage numbers, full gamepad control |
 | The rest of the blueprint | The constellation tree, ascendancies, the hub, maps, territories and bosses |
 
@@ -29,8 +29,9 @@ The loot filter already stores particle styles, but nothing in the world shows t
 - [Changing settings and content](docs/configuring.md)
 - [Test checklist for the game](docs/test-checklist.md)
 - [How it is built, and the choices made](docs/technical-plan.md)
-- [Skill list, waiting for a check](docs/skill-list.md)
-- [Open questions](docs/open-questions.md)
+- [Skills and supports](docs/skill-list.md), and [the planned ones](docs/planned-skills.md)
+- [Writing your own skills](docs/skill-language.md)
+- [Questions Chloe has answered](docs/open-questions.md)
 
 ## Building
 

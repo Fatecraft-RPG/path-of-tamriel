@@ -13,7 +13,7 @@
 
 The screens never decide anything. They ask the rules what is possible, what it costs and why something is refused, and show the answer.
 
-`PathOfTamriel.esp` holds 306 mostly blank records. The plugin fills them in when the game starts, so new skills, stats and materials need no new plugin file. **Record ids are part of every save. Never change one.**
+`PathOfTamriel.esp` holds 429 mostly blank records. The plugin fills them in when the game starts, so new skills, stats and materials need no new plugin file. **Record ids are part of every save. Never change one.**
 
 ## Libraries
 
@@ -24,7 +24,12 @@ The screens never decide anything. They ask the rules what is possible, what it 
 
 ## Testing in the game
 
-`tools/selftest.ps1` starts Skyrim with `POT_SELFTEST=1`. The mod then starts a new game in a test room and tries items, crafting, modifiers, loot, skills, the screens, saving and crafting stations by itself. It presses real buttons through Skyrim's own input. It writes PASS or FAIL for each to `PathOfTamriel.log`, saves pictures with `-Pictures`, and closes the game. How things look and feel still needs a person.
+`tools/selftest.ps1` starts Skyrim with `POT_SELFTEST` set. The mod then starts a new game in a test room and tries items, crafting, modifiers, loot, skills, the screens, saving and crafting stations by itself. It presses real buttons through Skyrim's own input. It writes PASS or FAIL for each to `PathOfTamriel.log`, saves pictures with `-Pictures`, and closes the game. How things look and feel still needs a person.
+
+- **`-Part 1`** (the default) tests everything but the skills.
+- **`-Part 1/4`** to **`4/4`** use each skill and support on real enemies, a quarter at a time. One passes only if every step it has did something. If a step waits for something rare, a second try counts every condition as met. The first of them also checks what formulas can ask about an actor.
+- **`-Part only:pincushion,winch`** tests just these.
+- If the game breaks, the log says in which function.
 
 What the game has taught us so far:
 
@@ -36,6 +41,10 @@ What the game has taught us so far:
 - Hiding the crafting menu leaves the player at the station. The mod has to end the visit itself.
 - The first visit to a station brings up Skyrim's own help, which pauses the game under our screen. The mod puts it away.
 - What a key means depends on the menus that are open, so a simulated press has to ask the newest one.
+- Skyrim's hit event names no projectile for arrows. What it calls the source does.
+- Setting the player's speed does nothing, so a dash carries the player a little further every frame.
+- A line of sight also stops at bodies and loose things, so the mod looks on behind them.
+- Bodies that have come to rest don't move until they are woken.
 
 ## Choices I made
 
@@ -64,12 +73,13 @@ The blueprint left these open or didn't mention them. All of them are settings o
 
 - A two-handed weapon carries both hand skills, and its supports work on both.
 - Owning a support is enough to use it once in each loadout. The best grade you own counts.
-- Powers-key and middle-mouse skills have no supports. This one is in the code. See [open questions](open-questions.md).
+- Powers-key and middle-mouse skills have no supports. This one is in the code. See [Chloe's answers](open-questions.md).
+- Skills are written in small steps in the content files, not in code. See [the skill language](skill-language.md).
+- The new skills lean on what Skyrim already does oddly: flying giants, buckets on heads, forty cheese wheels, standing on a rock.
 
 ## Next
 
-1. Chloe checks [the skill list](skill-list.md) and answers [the open questions](open-questions.md).
-2. The first test in the game, with the self-test and [the checklist](test-checklist.md). Everything after this depends on it.
-3. The first set of skills, starting with the ones that use Skyrim's own spells.
-4. Hits on everything in a swing, dash, parry and casting animations.
-5. Flasks, the Tab compass, enemy health bars and the constellation tree.
+1. Every skill and support proven in the game, with the self-test and [the checklist](test-checklist.md).
+2. Quarterstaffs, spears and talismans, with [their skills](planned-skills.md).
+3. Dodge, parry and casting animations.
+4. Flasks, the Tab compass, enemy health bars and the constellation tree.

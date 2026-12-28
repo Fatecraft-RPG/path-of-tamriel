@@ -15,6 +15,8 @@
 	}
 	function play() {
 		skills(true);
+		const gauge = (id, value) => { const g = table('gauges', id); return { id, name: g.name, color: g.color, max: g.max, points: g.points, value }; };
+		send({ type: 'gauges', gauges: [gauge('rage', 18), gauge('glory', 64), gauge('frenzy', 2)], barrier: 85 });
 		send({ type: 'visible', on: true });
 		send(handle({ op: 'preview.loot' }));
 		document.getElementById('preview-bar').hidden = false;

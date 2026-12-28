@@ -157,6 +157,38 @@ namespace
 	}
 
 	/// The plugin has to carry out what the skill language promises, down to every word.
+	void TestGuideIsComplete()
+	{
+		const auto guide = ReadFile(std::string(POT_CORE) + "/../docs/skill-language.md");
+		if (!guide)
+			return;
+		const auto named = [&](std::string a_name) {
+			if (a_name.ends_with("!"))
+				a_name.pop_back();
+			Check(guide->find("`" + a_name + "`") != std::string::npos, "docs/skill-language.md explains '" + a_name + "'", __LINE__);
+		};
+		std::vector<Verb> verbs = Verbs();
+		verbs.push_back(AnyVerb());
+		for (const auto& verb : verbs) {
+			if (*verb.id)
+				named(verb.id);
+			for (const auto* list : { &verb.numbers, &verb.words, &verb.steps })
+				for (const auto& name : *list)
+					named(name);
+		}
+		for (const auto* list : { &Traits(), &MomentNames() })
+			for (const auto& name : *list)
+				named(name);
+
+		// Its example has to work as it stands.
+		const auto from = guide->find("```json\n") + 8;
+		Game       g;
+		std::ofstream(g.root / "addons" / "guide.jsonc") << guide->substr(from, guide->find("\n```", from) - from);
+		CHECK_EQ(Error(g.Ask({ { "op", "reload" } })), "");
+		CHECK(g.engine.GetProblems().empty());
+		CHECK(g.engine.GetContent().skills.Find("boot-to-the-face") != nullptr);
+	}
+
 	void TestPluginKnowsEveryStep()
 	{
 		const auto read = [](const char* a_file) { return ReadFile(std::string(POT_CORE) + "/../plugin/src/" + a_file); };
@@ -1171,7 +1203,7 @@ namespace
 int main()
 {
 	const std::pair<const char*, void (*)()> tests[]{
-		{ "content is clean", TestContentIsClean }, { "every item can be fully crafted", TestEveryItemCanBeFullyCrafted }, { "settings used in code exist", TestSettingsUsedInCodeExist }, { "the plugin knows every step", TestPluginKnowsEveryStep },
+		{ "content is clean", TestContentIsClean }, { "every item can be fully crafted", TestEveryItemCanBeFullyCrafted }, { "settings used in code exist", TestSettingsUsedInCodeExist }, { "the plugin knows every step", TestPluginKnowsEveryStep }, { "the guide is complete", TestGuideIsComplete },
 		{ "every refusal has text", TestEveryRefusalHasText }, { "jsonc", TestJsonc }, { "currencies", TestCurrencies }, { "windows", TestWindows }, { "odds match rolls", TestOddsMatchRolls },
 		{ "refusals cost nothing", TestRefusalsCostNothing }, { "station", TestStation }, { "exact choice route", TestExactChoiceRoute }, { "sockets and augments", TestSocketsAndAugments },
 		{ "combine, temper, reforge, salvage", TestCombineTemperReforgeSalvage }, { "final craft", TestFinalCraft }, { "tomes and soul gems", TestTomesAndSoulGems }, { "loadouts", TestLoadouts },

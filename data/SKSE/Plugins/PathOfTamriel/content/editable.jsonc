@@ -15,12 +15,19 @@
 			{ "id": "name", "type": "text", "label": "Name" }, { "id": "enabled", "type": "toggle", "label": "In the game", "default": true },
 			{ "id": "damage", "type": "number", "label": "Damage at level 1", "min": 0 }, { "id": "damageGrowth", "type": "number", "label": "Damage growth per level, %", "min": 0 },
 			{ "id": "cost", "type": "number", "label": "Cost at level 1", "min": 0 }, { "id": "costGrowth", "type": "number", "label": "Cost growth per level, %", "min": 0 },
-			{ "id": "cooldown", "type": "number", "label": "Cooldown, seconds", "min": 0 }, { "id": "projectiles", "type": "number", "label": "Projectiles", "min": 0 },
+			{ "id": "cooldown", "type": "number", "label": "Cooldown, seconds", "min": 0 }, { "id": "projectiles", "type": "number", "label": "Projectiles, or how many", "min": 0 },
+			{ "id": "area", "type": "number", "label": "Area, feet", "min": 0 }, { "id": "reserve", "type": "number", "label": "Held back while always on, %", "min": 0, "max": 100 },
+			{ "id": "values", "type": "numbers", "label": "Its own numbers" }, { "id": "spend", "type": "numbers", "label": "Uses up" },
 			{ "id": "form", "type": "text", "label": "Spell it casts" }, { "id": "description", "type": "text", "label": "Text" } ] },
 		{ "id": "supports", "label": "Supports", "fields": [
 			{ "id": "name", "type": "text", "label": "Name" }, { "id": "enabled", "type": "toggle", "label": "In the game", "default": true },
-			{ "id": "minGrade", "type": "number", "label": "Lowest soul gem grade", "default": 1, "min": 1, "max": 6 }, { "id": "effects", "type": "grades", "label": "Values by soul gem" },
+			{ "id": "minGrade", "type": "number", "label": "Lowest soul gem grade", "default": 1, "min": 1, "max": 6 }, { "id": "effects", "type": "grades", "label": "Values by soul gem" }, { "id": "values", "type": "numbers", "label": "Its own numbers" },
 			{ "id": "description", "type": "text", "label": "Text" } ] },
+		{ "id": "gauges", "label": "Fury, Renown and the rest", "fields": [
+			{ "id": "name", "type": "text", "label": "Name" }, { "id": "enabled", "type": "toggle", "label": "In the game", "default": true },
+			{ "id": "max", "type": "number", "label": "The most it holds", "min": 1 }, { "id": "keep", "type": "number", "label": "Stays this long, seconds", "min": 0 },
+			{ "id": "decay", "type": "number", "label": "Then loses each second", "min": 0 }, { "id": "each", "type": "numbers", "label": "What each point gives" },
+			{ "id": "points", "type": "toggle", "label": "Shown as dots", "default": false }, { "id": "color", "type": "text", "label": "Color" } ] },
 		{ "id": "outcomes", "label": "Final craft", "fields": [
 			{ "id": "name", "type": "text", "label": "Name" }, { "id": "weight", "type": "number", "label": "How likely", "min": 0 },
 			{ "id": "amount", "type": "number", "label": "Strength", "min": 0 }, { "id": "description", "type": "text", "label": "Text" } ] },
