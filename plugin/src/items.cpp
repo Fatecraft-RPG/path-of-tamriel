@@ -307,9 +307,10 @@ namespace pot::game
 			auto        loadouts = _engine->GetLoadouts();
 			const int   active = _engine->GetState().active;
 			const auto& loadout = _engine->GetState().loadouts[static_cast<std::size_t>(active)];
-			if (main && main != loadout.main)
+			// A hand that holds something the mod doesn't know, like a torch, changes nothing.
+			if (main != loadout.main && (main || !player->GetEquippedObject(false)))
 				loadouts.SetWeapon(active, "main", main);
-			if (off && off != loadout.off)
+			if (off != loadout.off && (off || !player->GetEquippedObject(true)))
 				loadouts.SetWeapon(active, "off", off);
 		}
 		Wear(worn);
@@ -479,12 +480,13 @@ namespace pot::game
 			const auto uid = left ? loadout.off : loadout.main;
 			const auto held = Find(uid);
 			if (!uid || !held) {
-				if (!left)
+				// A loadout that never had a weapon takes over what is in the hand.
+				if (!left && (uid || !loadout.bare))
 					continue;
-				// An empty off hand still has to let go of the last loadout's item.
+				// An empty hand still has to let go of the last loadout's item.
 				for (const auto& other : Scan())
-					if (other.uid && other.worn && (other.left || IsShield(other.object)))
-						equip->UnequipObject(player, other.object, other.list, 1, IsShield(other.object) ? nullptr : HandSlot(true));
+					if (other.uid && other.worn && (IsShield(other.object) ? left : other.object->Is(RE::FormType::Weapon) && other.left == left))
+						equip->UnequipObject(player, other.object, other.list, 1, IsShield(other.object) ? nullptr : HandSlot(left));
 				continue;
 			}
 			if (!(held->worn && held->left == (left && !IsShield(held->object))) && Usable(uid))

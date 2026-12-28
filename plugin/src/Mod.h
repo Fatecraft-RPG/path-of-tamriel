@@ -82,7 +82,7 @@ namespace pot::game
 		Steps               landing, struck;
 		RE::NiPoint3        push;            // in units per second, given as soon as it can move
 		double              began{ 0 }, moved{ 0 };
-		bool                waiting{ true }, actor{ false }, kill{ false };
+		bool                waiting{ true }, actor{ false }, kill{ false }, fits{ false };
 		float               top{ 0 };
 		RE::NiPoint3        last, speed;
 		double              weight{ 1 };

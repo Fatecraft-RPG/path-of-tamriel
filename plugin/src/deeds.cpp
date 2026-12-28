@@ -280,6 +280,19 @@ namespace pot::game
 					return true;
 				if (!ref->Is3DLoaded())
 					return false;
+				if (f.kill && !f.fits) {
+					// Only now is it known how big it is. Stuck in a ceiling, the game would throw it across the room.
+					f.fits = true;
+					const auto  spot = ToPoint(f.scene.spot);
+					const float tall = actor->GetHeight();
+					auto        start = ref->GetPosition();
+					if (const auto roof = Ray(spot + RE::NiPoint3{ 0, 0, 60 }, start + RE::NiPoint3{ 0, 0, tall })) {
+						start.z = std::max(spot.z + 10, std::min(start.z, roof->z - tall - 20));
+						ref->SetPosition(start);
+					}
+					_notes.push_back(std::format("{:08X} is {:.0f} ft tall and starts {:.0f} ft up", f.id, tall / kUnitsPerFoot, (start.z - spot.z) / kUnitsPerFoot));
+					return false;
+				}
 				if (f.kill) {
 					f.kill = false;
 					actor->KillImpl(nullptr, 0, false, true);
@@ -298,8 +311,11 @@ namespace pot::game
 				}
 				if (!actor && ref->Get3D())
 					ref->Get3D()->SetMotionType(RE::hkpMotion::MotionType::kDynamic, true, false, true);
-				if (!Push(*ref, f.push))
+				if (!Push(*ref, f.push)) {
+					if (waited > 1)
+						_notes.push_back(std::format("{:08X} can't be moved", f.id));
 					return waited > 1;
+				}
 				f.waiting = false;
 				f.moved = _clock;
 				f.last = Middle(*ref);

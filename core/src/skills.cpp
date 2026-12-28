@@ -113,6 +113,7 @@ namespace pot
 		auto& slot = a_hand == "off" ? l.off : l.main;
 		if (a_item == 0) {
 			slot = 0;
+			l.bare = l.bare || a_hand != "off";
 			return {};
 		}
 		const auto  it = _state.items.find(a_item);
@@ -125,6 +126,8 @@ namespace pot
 			return "off-hand-only";
 		if (a_hand == "off" && l.main == a_item)
 			l.main = 0;
+		if (a_hand != "off")
+			l.bare = false;
 		slot = a_item;
 		if (cls->hand == "both")
 			l.off = 0;
@@ -146,8 +149,13 @@ namespace pot
 		const bool hand = a_slot == "main" || a_slot == "off";
 		const bool shared = a_slot == "off" && TwoHanded(a_loadout);
 		auto*      item = hand ? HoldingMutable(a_loadout, shared ? "main" : a_slot) : nullptr;
-		if (hand && !item)
-			return "no-weapon";
+		// An empty hand has no sockets, but it can still hold a spell or make a fist.
+		if (hand && !item) {
+			if (skill && !CanUse(*skill, a_slot, nullptr))
+				return "no-weapon";
+			(a_slot == "off" ? l.emptyOff : l.emptyMain) = a_skill;
+			return {};
+		}
 		const auto* cls = hand ? ClassOf(item) : ClassOf(Holding(a_loadout, "main"));
 		if (skill && !CanUse(*skill, a_slot, cls))
 			return "wrong-weapon";
@@ -312,7 +320,11 @@ namespace pot
 		const auto* item = Holding(a_loadout, hand && !shared ? a_slot : "main");
 		const auto* setup = item && hand && static_cast<std::size_t>(a_loadout) < item->setups.size() ? &item->setups[static_cast<std::size_t>(a_loadout)] : nullptr;
 
-		const auto* skill = hand ? (setup ? HandSkill(*item, *setup, shared) : nullptr) : _content.skills.Find(a_slot == "power" ? l.power : l.middle);
+		const Skill* skill = nullptr;
+		if (hand)
+			skill = setup ? HandSkill(*item, *setup, shared) : item ? nullptr : _content.skills.Find(a_slot == "off" ? l.emptyOff : l.emptyMain);
+		else
+			skill = _content.skills.Find(a_slot == "power" ? l.power : l.middle);
 		if (!skill)
 			return r;
 		const auto* cls = ClassOf(item);

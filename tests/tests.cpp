@@ -629,7 +629,26 @@ namespace
 		const auto skill = [&](int a_l, const char* a_slot, const char* a_id) { return Error(g.Ask({ { "op", "loadout.skill" }, { "loadout", a_l }, { "slot", a_slot }, { "skill", a_id } })); };
 		const auto support = [&](int a_l, const char* a_hand, int a_socket, const char* a_id) { return Error(g.Ask({ { "op", "loadout.support" }, { "loadout", a_l }, { "hand", a_hand }, { "socket", a_socket }, { "support", a_id } })); };
 
-		CHECK_EQ(skill(0, "main", "firebolt"), "no-weapon");
+		// An empty hand can cast or punch, but it has no sockets and can't swing a sword.
+		s.skills["tavern-rules"] = s.skills["splitting-wound"] = 1;
+		CHECK_EQ(skill(0, "main", "splitting-wound"), "no-weapon");
+		CHECK_EQ(skill(0, "main", "firebolt"), "");
+		CHECK_EQ(g.engine.GetLoadouts().Resolve(0, "main").skill->id, "firebolt");
+		CHECK_EQ(skill(0, "main", "tavern-rules"), "");
+		CHECK_EQ(skill(0, "off", "tavern-rules"), "");
+		CHECK_EQ(support(0, "main", 0, "giants-grip"), "no-weapon");
+		CHECK_EQ(g.engine.GetLoadouts().Resolve(0, "main").problem, "");
+		CHECK(!s.loadouts[0].bare);
+		CHECK_EQ(weapon(1, "main", sword), "");
+		CHECK_EQ(weapon(1, "main", 0), "");
+		CHECK(s.loadouts[1].bare);
+		CHECK(!g.engine.GetLoadouts().Resolve(1, "main").skill);
+		{
+			const auto again = State::FromJson(s.ToJson());
+			CHECK_EQ(again.loadouts[0].emptyMain, "tavern-rules");
+			CHECK_EQ(again.loadouts[0].emptyOff, "tavern-rules");
+			CHECK(again.loadouts[1].bare);
+		}
 		CHECK_EQ(weapon(0, "main", shield), "off-hand-only");
 		CHECK_EQ(weapon(0, "off", bow), "two-handed");
 		CHECK_EQ(weapon(0, "main", sword), "");
@@ -651,6 +670,10 @@ namespace
 		CHECK_EQ(support(0, "off", 5, "red-thirst"), "no-socket");
 		CHECK_EQ(support(0, "main", 2, "twin-paths"), "");  // moves within the hand
 		CHECK(g.At(sword).setups[0].supports[1].empty());
+
+		CHECK_EQ(weapon(1, "main", sword), "");
+		CHECK(!s.loadouts[1].bare);
+		CHECK_EQ(weapon(1, "main", 0), "");
 
 		const auto r = g.engine.GetLoadouts().Resolve(0, "main");
 		CHECK_EQ(r.stats.at("projectiles"), 4);
@@ -684,9 +707,10 @@ namespace
 		g.engine.GetLoadouts().Cycle();
 		CHECK_EQ(s.active, 0);
 
-		// Losing the weapon leaves no dangling reference.
+		// Losing the weapon leaves no dangling reference, and the hands do what they did when they were empty.
 		g.engine.Forget(bow);
 		CHECK_EQ(s.loadouts[0].main, 0u);
+		CHECK_EQ(g.engine.GetLoadouts().Resolve(0, "main").skill->id, "tavern-rules");
 		g.Skills(0);
 		CHECK_EQ(weapon(0, "main", g.Make("sword", 3)), "requirement");
 	}

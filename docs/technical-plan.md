@@ -45,6 +45,7 @@ What the game has taught us so far:
 - Setting the player's speed does nothing, so a dash carries the player a little further every frame.
 - A line of sight also stops at bodies and loose things, so the mod looks on behind them.
 - Bodies that have come to rest don't move until they are woken.
+- Anything dropped from inside a ceiling is thrown across the room. How big an actor is can only be asked once it is loaded.
 - The first time health, magicka or stamina runs low, Skyrim stops the game for a help box until somebody clicks. Chloe saw it stop a self-test.
 
 ## Choices I made
@@ -75,6 +76,7 @@ The blueprint left these open or didn't mention them. All of them are settings o
 - A two-handed weapon carries both hand skills, and its supports work on both.
 - Owning a support is enough to use it once in each loadout. The best grade you own counts.
 - Powers-key and middle-mouse skills have no supports. This one is in the code. See [Chloe's answers](open-questions.md).
+- An empty hand holds a skill of its own, kept in the loadout. It has no sockets, so it takes no supports. The blueprint doesn't cover this.
 - Skills are written in small steps in the content files, not in code. See [the skill language](skill-language.md).
 - The new skills lean on what Skyrim already does oddly: flying giants, buckets on heads, forty cheese wheels, standing on a rock.
 

@@ -9,7 +9,9 @@ namespace pot
 	{
 		std::uint64_t main{ 0 }, off{ 0 };
 		std::string   power, middle;
-		std::vector<std::string> always;  // always-on skills
+		std::vector<std::string> always;               // always-on skills
+		std::string              emptyMain, emptyOff;  // what a hand does while it holds nothing
+		bool                     bare{ false };        // the main hand is empty on purpose, not just never filled
 	};
 
 	/// A stack of materials lying in the world. Picking it up adds it to the wallet.

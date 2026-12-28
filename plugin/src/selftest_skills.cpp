@@ -284,13 +284,14 @@ namespace pot::game
 				if (slot == "none" && loadouts.CanUse(*skill, each, nullptr)) {
 					slot = each;
 					with = "fists";
-					for (const auto uid : { main, off })
-						if (const auto held = uid ? m.Find(uid) : std::nullopt; held && held->worn)
-							equip->UnequipObject(player, held->object, held->list, 1, nullptr, false, false, false, true);
-					main = off = 0;
-					loadouts.SetWeapon(state.active, "main", 0);
-					loadouts.SetWeapon(state.active, "off", 0);
-					co_await Wait{ 1.2f };
+					if (main || off) {
+						main = off = 0;
+						loadouts.SetWeapon(state.active, "main", 0);
+						loadouts.SetWeapon(state.active, "off", 0);
+						m.EquipLoadout();
+						co_await Wait{ 1.6f };
+					}
+					Check(label + ": the hands are empty", !player->GetEquippedObject(false) && !player->GetEquippedObject(true) && !state.loadouts[static_cast<std::size_t>(state.active)].main);
 				}
 			}
 			if (with.contains("bow"))

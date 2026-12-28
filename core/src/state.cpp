@@ -37,7 +37,7 @@ namespace pot
 			bundleList.push_back({ uid, bundle.key, bundle.count });
 		Json loadoutList = Json::array();
 		for (const auto& l : loadouts)
-			loadoutList.push_back({ { "main", l.main }, { "off", l.off }, { "power", l.power }, { "middle", l.middle }, { "always", l.always } });
+			loadoutList.push_back({ { "main", l.main }, { "off", l.off }, { "power", l.power }, { "middle", l.middle }, { "always", l.always }, { "emptyMain", l.emptyMain }, { "emptyOff", l.emptyOff }, { "bare", l.bare } });
 		return { { "version", kVersion }, { "nextUid", nextUid }, { "items", itemList }, { "bundles", bundleList }, { "wallet", wallet }, { "skills", skills },
 			{ "supports", supports }, { "loadouts", loadoutList }, { "active", active }, { "craftRng", craftRng.State() }, { "lootRng", lootRng.State() } };
 	}
@@ -74,7 +74,7 @@ namespace pot
 			if (grade.is_number())
 				s.supports[id] = grade.get<int>();
 		for (const auto& l : a_json.value("loadouts", Json::array()))
-			s.loadouts.push_back({ Get<std::uint64_t>(l, "main", 0), Get<std::uint64_t>(l, "off", 0), Get<std::string>(l, "power", ""), Get<std::string>(l, "middle", ""), Get(l, "always", std::vector<std::string>{}) });
+			s.loadouts.push_back({ Get<std::uint64_t>(l, "main", 0), Get<std::uint64_t>(l, "off", 0), Get<std::string>(l, "power", ""), Get<std::string>(l, "middle", ""), Get(l, "always", std::vector<std::string>{}), Get<std::string>(l, "emptyMain", ""), Get<std::string>(l, "emptyOff", ""), Get(l, "bare", false) });
 		s.active = Get(a_json, "active", 0);
 		if (a_json.contains("craftRng"))
 			s.craftRng.SetState(Get<std::uint64_t>(a_json, "craftRng", 0));

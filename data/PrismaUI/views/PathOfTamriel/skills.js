@@ -79,7 +79,7 @@ SCREENS.skills = {
 				const id = supports[i], support = id && table('supports', id), grade = support && S.state.supports[id];
 				return h('button.support', { type: 'button', class: (support ? 'full' : s.augment ? 'augment' : '') + (picking('support', i) ? ' on' : ''), disabled: both, onclick: () => s.augment ? toast(`${s.name}: ${s.text}`) : skillsPick({ kind: 'support', slot, index: i }) },
 					h('i.dot', {}, support ? icon('support') : null), h('span', {}, support ? [h('b', {}, support.name), h('small', {}, supportSays(support, grade || 1))] : s.augment ? [h('b', {}, s.name), h('small', {}, s.text)] : h('small', {}, t('item.socketEmpty'))));
-			}), holding.sockets.length ? null : h('p.note', {}, t('skills.noSocketsHere'))) : null);
+			}), holding.sockets.length ? null : h('p.note', {}, t('skills.noSocketsHere'))) : h('p.note', {}, t('skills.emptyHand')));
 	},
 	skill(slot, loadout) {
 		const r = loadout.slots[slot], skill = r && table('skills', r.skill), basic = skill && skill.status === 'basic';

@@ -75,6 +75,10 @@ const tests = {
 	},
 	async skills(p) {
 		await p.locator('.loadout-bar button', { hasText: 'Loadout 2' }).click();
+		await p.locator('.skill').first().click();
+		await p.locator('.library .entry', { hasText: 'Ice Spike' }).click();
+		await p.waitForFunction(() => (S.state.loadouts.list[1].slots.main || {}).skill === 'ice-spike');
+		check((await p.locator('.hand').first().innerText()).includes('Empty hand') && await p.locator('.hand').first().locator('.support').count() === 0, 'an empty hand holds a skill, but no supports');
 		await p.locator('.weapon').first().click();
 		await p.locator('.library .entry', { hasText: 'Greatsword' }).click();
 		await p.waitForFunction(() => S.state.loadouts.list[1].main);
