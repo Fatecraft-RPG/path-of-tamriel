@@ -1,0 +1,61 @@
+// Shields: the off-hand is a weapon too.
+{
+	"skills": [
+		{ "id": "the-door-hits-back", "name": "The Door Hits Back", "trigger": "block", "weapons": ["shield"], "tags": ["shield", "area", "launch"], "requirement": "Block", "resource": "stamina",
+			"cost": 8, "costGrowth": 2, "damage": 100, "damageGrowth": 4, "area": 12, "values": { "store": 120, "seconds": 12, "bash": 0.35 },
+			"description": "Your shield remembers {store}% of every blow it stops for {seconds} seconds. The next bash gives it all back to everyone in front of you.",
+			"block": [ { "do": "mark", "on": "self", "name": "remembered", "add": "taken * v.store / 100", "seconds": "v.seconds" } ],
+			"bash": [
+				{ "do": "let", "name": "stored", "value": "self.remembered" },
+				{ "do": "unmark", "on": "self", "name": "remembered" },
+				{ "do": "all", "each": "front", "range": "area", "steps": [
+					{ "do": "damage", "amount": "(let.stored + self.armour * v.bash) * damage / 100" },
+					{ "do": "launch", "if": "let.stored > 0", "away": "min(10 + let.stored / 6, 60)", "up": 9 }
+				] }
+			] },
+
+		{ "id": "return-to-sender", "name": "Return to Sender", "trigger": "block", "weapons": ["shield"], "tags": ["shield"], "requirement": "Block", "resource": "stamina",
+			"cost": 6, "costGrowth": 2, "damage": 100, "damageGrowth": 5, "values": { "back": 200 },
+			"description": "Arrows and spells that hit your raised shield turn around and hit whoever sent them for {back}% of what they would have done.",
+			"block": [
+				{ "do": "all", "if": "!melee", "steps": [
+					{ "do": "glow", "form": "Skyrim.esm|0x0D22FC", "seconds": 0.6 },
+					{ "do": "damage", "amount": "max(taken, 10) * v.back / 100 * damage / 100" },
+					{ "do": "stagger", "strength": 0.5 }
+				] }
+			] },
+
+		{ "id": "knock-knock", "name": "Knock Knock", "trigger": "block", "weapons": ["shield"], "tags": ["shield", "duration"], "requirement": "Block", "resource": "stamina",
+			"cost": 2, "costGrowth": 2, "damage": 100, "damageGrowth": 4, "values": { "back": 14, "armour": 0.5, "step": 12, "seconds": 3 },
+			"description": "Keep bashing and they never get to answer. Every bash gives back {back} stamina, staggers, and makes the next bashes {step}% stronger for {seconds} seconds.",
+			"bash": [
+				{ "do": "restore", "what": "stamina", "amount": "v.back" },
+				{ "do": "damage", "amount": "self.armour * v.armour * (1 + self.knocks * v.step / 100) * damage / 100" },
+				{ "do": "mark", "on": "self", "name": "knocks", "seconds": "v.seconds", "stacks": 30 },
+				{ "do": "stagger", "strength": "min(1, 0.4 + self.knocks * 0.1)" }
+			] },
+
+		{ "id": "elbow-room", "name": "Elbow Room", "trigger": "block", "weapons": ["shield"], "tags": ["shield", "area", "launch", "cooldown"], "requirement": "Block", "resource": "stamina",
+			"cost": 12, "costGrowth": 2, "damage": 100, "damageGrowth": 4, "cooldown": 6, "area": 11, "values": { "push": 24 },
+			"description": "Stopping a blow throws everyone within {area} feet off you, and gives you 1 Grit.",
+			"block": [
+				{ "do": "burst", "form": "Skyrim.esm|0x0647BA", "at": "self" },
+				{ "do": "launch", "each": "near", "at": "self", "range": "area", "away": "v.push", "up": 9 },
+				{ "do": "gauge", "name": "endurance", "add": 1 }
+			] },
+
+		{ "id": "shield-sled", "name": "Shield Sled", "trigger": "cast", "weapons": ["shield"], "tags": ["shield", "movement", "area", "cooldown"], "requirement": "Block", "resource": "stamina",
+			"cost": 18, "costGrowth": 2, "damage": 100, "damageGrowth": 5, "cooldown": 6, "area": 6, "values": { "speed": 48, "seconds": 1.4, "push": 26 },
+			"description": "Sit on it and go. For {seconds} seconds nothing in front of you stays standing, and the better the shield, the more it hurts.",
+			"use": [
+				{ "do": "dash", "way": "forward", "speed": "v.speed", "seconds": "v.seconds" },
+				{ "do": "all", "times": "v.seconds * 12", "every": 0.08, "at": "self", "steps": [
+					{ "do": "all", "each": "near", "range": "area", "if": "!target.sledded", "steps": [
+						{ "do": "mark", "name": "sledded", "seconds": 2 },
+						{ "do": "damage", "amount": "(20 + self.armour * 0.4) * damage / 100" },
+						{ "do": "launch", "away": "v.push", "up": 14 }
+					] }
+				] }
+			] }
+	]
+}

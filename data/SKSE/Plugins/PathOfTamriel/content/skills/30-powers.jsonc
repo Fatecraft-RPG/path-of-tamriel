@@ -1,0 +1,94 @@
+// The big ones. They only fit the powers key, and most of them need Renown, which you get from fighting well.
+{
+	"skills": [
+		{ "id": "indoor-voice", "name": "Not My Indoor Voice", "slot": "power", "tags": ["shout", "area", "launch", "cooldown"], "requirement": "Speech", "resource": "stamina",
+			"cost": 20, "costGrowth": 1, "damage": 30, "damageGrowth": 10, "cooldown": 14, "area": 35, "values": { "speed": 65 },
+			"description": "One word, much too loud. Everyone and everything within {area} feet in front of you leaves, including the cutlery.",
+			"use": [
+				{ "do": "burst", "at": "ahead", "distance": 10, "form": "Skyrim.esm|0x0647BA", "size": 150 },
+				{ "do": "sound", "form": "Skyrim.esm|0x0D4B2F" },
+				{ "do": "clutter", "at": "self", "range": "area", "way": "forward", "speed": "v.speed", "up": 10, "struck": [ { "do": "damage", "amount": "damage / 4 * (1 + min(weight, 30) / 6)" } ] },
+				{ "do": "all", "each": "front", "range": "area", "steps": [
+					{ "do": "damage", "amount": "damage" },
+					{ "do": "launch", "away": "v.speed", "up": 16, "landing": [ { "do": "damage", "amount": "damage / 10 * fall" } ] }
+				] }
+			] },
+
+		{ "id": "mammoth-weather", "name": "Mammoth Weather", "slot": "power", "tags": ["spell", "area", "cooldown"], "requirement": "Conjuration", "resource": "magicka",
+			"cost": 30, "costGrowth": 2, "damage": 130, "damageGrowth": 11, "cooldown": 20, "area": 20, "spend": { "glory": 50 }, "values": { "height": 90 },
+			"description": "Uses 50 Renown. Cloudy, with a mammoth. It falls {height} feet onto the spot you look at and flattens everyone within {area} feet. The giants will want a word.",
+			"use": [
+				{ "do": "drop", "at": "aim", "form": "Skyrim.esm|0x023AB4", "height": "v.height", "count": 1, "seconds": 20, "landing": [
+					{ "do": "burst", "form": "Skyrim.esm|0x105CFF", "size": 200 },
+					{ "do": "damage", "each": "near", "range": "area", "amount": "damage" },
+					{ "do": "launch", "each": "near", "range": "area", "away": 18, "up": 22 }
+				] }
+			] },
+
+		{ "id": "ask-the-mad-god", "name": "Ask a Mad God", "slot": "power", "tags": ["spell", "cooldown"], "requirement": "Illusion", "resource": "magicka",
+			"cost": 25, "costGrowth": 2, "damage": 80, "damageGrowth": 11, "cooldown": 10, "area": 14, "values": { "seconds": 10 },
+			"description": "Something happens to an enemy, or near it, or to you. It may be cheese. {damage} damage may be involved. He says it's all part of the plan, and there is no plan.",
+			"use": [
+				{ "do": "pick", "at": "target", "options": [
+					[ { "do": "drop", "at": "target", "form": "Skyrim.esm|0x064B33", "count": 14, "height": 25, "spread": 6, "seconds": 20, "landing": [ { "do": "damage", "each": "near", "range": 6, "amount": "damage / 4" } ] } ],
+					[ { "do": "launch", "up": 70, "landing": [ { "do": "damage", "amount": "damage * 2" } ] } ],
+					[ { "do": "resize", "size": 25, "seconds": "v.seconds" }, { "do": "afflict", "what": "damage", "amount": 80, "seconds": "v.seconds" } ],
+					[ { "do": "resize", "size": 180, "seconds": "v.seconds" }, { "do": "damage", "amount": "damage" } ],
+					[ { "do": "sway", "each": "near", "range": 40, "what": "rage", "seconds": "v.seconds" } ],
+					[ { "do": "gold", "amount": "random(10, 100) * level" }, { "do": "sway", "what": "calm", "seconds": "v.seconds" } ],
+					[ { "do": "blink", "to": "swap" }, { "do": "burst", "at": "self", "form": "Skyrim.esm|0x0877F9", "size": 100 }, { "do": "damage", "each": "near", "at": "self", "range": "area", "element": "fire", "amount": "damage * 1.5" } ],
+					[ { "do": "summon", "form": "Skyrim.esm|0x0A91A0", "count": 5, "seconds": 30 } ],
+					[ { "do": "slay", "if": "target.healthPart < 60 && !target.dragon" }, { "do": "burst", "at": "target", "form": "Skyrim.esm|0x0562F0", "size": 80 } ],
+					[ { "do": "restore", "on": "self", "what": "health", "amount": "self.healthMax" }, { "do": "wear", "form": "Skyrim.esm|0x012FDF", "seconds": "v.seconds" } ]
+				] }
+			] },
+
+		{ "id": "everyone-hold-still", "name": "Everyone Hold Still", "slot": "power", "tags": ["shout", "duration", "cooldown"], "requirement": "Alteration", "resource": "magicka",
+			"cost": 30, "costGrowth": 1, "cooldown": 40, "spend": { "glory": 80 }, "values": { "speed": 8, "seconds": 5, "faster": 250 },
+			"description": "Uses 80 Renown. The world stops for a portrait: {speed}% speed for {seconds} seconds. You have never been good at holding still.",
+			"use": [
+				{ "do": "slowtime", "speed": "v.speed", "seconds": "v.seconds" },
+				{ "do": "boon", "stat": "moveSpeed", "amount": "v.faster", "seconds": "v.seconds" },
+				{ "do": "boon", "stat": "attackSpeed", "amount": "v.faster", "seconds": "v.seconds" }
+			] },
+
+		{ "id": "dragons-manners", "name": "Dragon's Manners", "slot": "power", "tags": ["shout", "area", "duration", "cooldown"], "requirement": "Speech", "resource": "stamina",
+			"cost": 20, "costGrowth": 1, "cooldown": 30, "area": 40, "spend": { "glory": 40 }, "values": { "seconds": 4 },
+			"description": "Uses 40 Renown. Everyone within {area} feet who isn't stronger than you lies down for {seconds} seconds. The rest at least stumble. It is only polite.",
+			"use": [
+				{ "do": "burst", "at": "self", "form": "Skyrim.esm|0x0647BA", "size": 180 },
+				{ "do": "all", "at": "self", "each": "near", "range": "area", "steps": [
+					{ "do": "sway", "if": "target.level <= self.level", "what": "paralysis", "seconds": "v.seconds" },
+					{ "do": "stagger", "if": "target.level > self.level", "strength": 1 }
+				] }
+			] },
+
+		{ "id": "weather-complaint", "name": "Weather Complaint", "slot": "power", "tags": ["spell", "area", "shock", "duration", "cooldown"], "requirement": "Destruction", "resource": "magicka",
+			"cost": 35, "costGrowth": 3, "damage": 30, "damageGrowth": 11, "cooldown": 25, "area": 70, "spend": { "glory": 60 }, "values": { "seconds": 10, "height": 60 },
+			"description": "Uses 60 Renown. For {seconds} seconds lightning strikes up to three enemies within {area} feet every second, indoors or not.",
+			"use": [ { "do": "cast", "at": "self", "each": "near", "range": "area", "most": 3, "chance": 75, "form": "Skyrim.esm|0x02DD29", "from": "above", "to": "target", "height": "v.height", "amount": "damage", "times": "v.seconds", "every": 1 } ] },
+
+		{ "id": "twelve-cuts", "name": "Twelve Cuts", "slot": "power", "tags": ["attack", "melee", "area", "cooldown"], "requirement": "OneHanded|TwoHanded", "resource": "stamina",
+			"cost": 15, "costGrowth": 2, "damage": 55, "damageGrowth": 3, "cooldown": 6, "area": 11, "spend": { "frenzy": 3 }, "values": { "cuts": 12 },
+			"description": "Uses 3 Tempo. {cuts} cuts in one second, shared among everyone within {area} feet, {damage}% weapon damage each. Onlookers will count seven.",
+			"use": [ { "do": "all", "times": "v.cuts", "every": 0.085, "at": "self", "steps": [ { "do": "damage", "each": "near", "range": "area", "chance": 65, "most": 1, "amount": "blow" } ] } ] },
+
+		{ "id": "red-mist", "name": "Red Mist", "slot": "power", "tags": ["duration", "cooldown"], "requirement": "OneHanded|TwoHanded", "resource": "stamina",
+			"cost": 0, "cooldown": 20, "spend": { "rage": 30 }, "values": { "seconds": 10, "faster": 40, "guard": 30, "heal": 3 },
+			"description": "Uses 30 Fury. For {seconds} seconds you attack {faster}% faster, take {guard}% less damage and heal {heal}% of your health every second. You won't remember any of it.",
+			"use": [
+				{ "do": "boon", "stat": "attackSpeed", "amount": "v.faster", "seconds": "v.seconds" },
+				{ "do": "boon", "stat": "guard", "amount": "v.guard", "seconds": "v.seconds" },
+				{ "do": "glow", "on": "self", "form": "Skyrim.esm|0x0FD7D9", "seconds": "v.seconds" },
+				{ "do": "restore", "on": "self", "what": "health", "amount": "self.healthMax * v.heal / 100", "times": "v.seconds", "every": 1 }
+			] },
+
+		{ "id": "immovable", "name": "Immovable", "slot": "power", "tags": ["shield", "duration", "cooldown"], "requirement": "Block|HeavyArmor", "resource": "stamina",
+			"cost": 10, "costGrowth": 1, "cooldown": 14, "damage": 60, "damageGrowth": 4, "spend": { "endurance": 3 }, "values": { "seconds": 7 },
+			"description": "Uses 3 Grit. Your armour stops {damage}% of its own rating in damage for you, for {seconds} seconds.",
+			"use": [
+				{ "do": "barrier", "amount": "self.armour * damage / 100", "seconds": "v.seconds" },
+				{ "do": "glow", "on": "self", "form": "Skyrim.esm|0x094161", "seconds": "v.seconds" }
+			] }
+	]
+}

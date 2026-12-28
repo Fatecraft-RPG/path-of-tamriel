@@ -132,8 +132,8 @@ namespace
 			if (!cls.basic.empty())
 				CHECK(c.skills.Find(cls.basic));
 		// Every string the filter, currencies and stats point to exists.
-		for (const auto& s : c.stats.All())
-			CHECK(s.text.find("{0}") != std::string::npos);
+		for (const auto& m : c.modifiers.All())
+			Check(c.stats.Find(m.stat)->text.find("{0}") != std::string::npos, m.stat + " doesn't show its number", __LINE__);
 	}
 
 	void TestEveryItemCanBeFullyCrafted()
@@ -344,7 +344,7 @@ namespace
 			{ { { "type", "currency" }, { "currency", "blessing" }, { "tier", 9 }, { "item", locked } }, "locked" },
 			{ { { "type", "currency" }, { "currency", "brand" }, { "item", locked } }, "locked" },
 			{ { { "type", "currency" }, { "currency", "blessing" }, { "tier", 9 }, { "item", unique } }, "unique" },
-			{ { { "type", "currency" }, { "currency", "bond" }, { "item", armour } }, "no-sockets-here" },
+			{ { { "type", "currency" }, { "currency", "bond" }, { "item", g.Make("ring", 9) } }, "no-sockets-here" },
 			{ { { "type", "currency" }, { "currency", "breath" }, { "tier", 8 }, { "item", normal } }, "above-station" },
 			{ { { "type", "currency" }, { "currency", "breath" }, { "tier", 8 }, { "item", g.Make("sword", 8) } }, "missing-materials" },
 			{ { { "type", "shard" }, { "modifier", "sharp" }, { "tier", 9 }, { "item", armour } }, "does-not-fit" },
@@ -431,11 +431,17 @@ namespace
 		CHECK_EQ(put(5), "");
 		CHECK_EQ(put(5), "not-better");
 		CHECK(g.engine.Totals({ uid }).at("fireHit") > 0);
-		// Armour has no sockets until that is decided, and gets them as soon as the setting says so.
-		const auto armour = g.Make("body-heavy", 5);
-		CHECK_EQ(Error(g.Use("bond", -1, armour)), "no-sockets-here");
-		g.Ask({ { "op", "settings.set" }, { "setting", "sockets.body" }, { "value", 2 } });
-		CHECK_EQ(Error(g.Use("bond", -1, armour)), "");
+		// Body armour takes two, other armour one, and jewellery none until the setting says so.
+		const auto body = g.Make("body-heavy", 5), boots = g.Make("boots-light", 5), ring = g.Make("ring", 5);
+		CHECK_EQ(Error(g.Use("bond", -1, body)), "");
+		CHECK_EQ(Error(g.Use("bond", -1, body)), "");
+		CHECK_EQ(Error(g.Use("bond", -1, body)), "sockets-full");
+		CHECK_EQ(Error(g.Use("bond", -1, boots)), "");
+		CHECK_EQ(Error(g.Use("bond", -1, boots)), "sockets-full");
+		CHECK_EQ(Error(g.Do({ { "type", "augment" }, { "augment", "ember" }, { "tier", 5 }, { "item", body }, { "socket", 1 } })), "");
+		CHECK_EQ(Error(g.Use("bond", -1, ring)), "no-sockets-here");
+		g.Ask({ { "op", "settings.set" }, { "setting", "sockets.jewellery" }, { "value", 1 } });
+		CHECK_EQ(Error(g.Use("bond", -1, ring)), "");
 	}
 
 	void TestCombineTemperReforgeSalvage()
@@ -597,6 +603,323 @@ namespace
 		CHECK_EQ(s.loadouts[0].main, 0u);
 		g.Skills(0);
 		CHECK_EQ(weapon(0, "main", g.Make("sword", 3)), "requirement");
+	}
+
+	// ---- The skill language -----------------------------------------------------------------
+
+	/// A small arena: the player stands at 0 and enemies stand some feet away on a line.
+	struct Arena : World
+	{
+		struct Body
+		{
+			float                         at{ 0 };
+			std::map<std::string, double> traits;
+		};
+		std::map<Who, Body>                                       bodies{ { kPlayer, {} } };
+		std::vector<std::pair<double, std::function<void()>>>     timers;
+		std::vector<std::pair<std::string, std::pair<Who, double>>> done;  // verb, who, amount
+		double                                                    now{ 0 }, roll{ 0.5 };
+		int                                                       changes{ 0 };
+		std::set<std::string>                                     verbs;
+		Runner                                                    runner{ *this };
+
+		double Trait(Who a_who, const std::string& a_name) override
+		{
+			const auto& body = bodies[a_who];
+			if (a_name == "distance")
+				return std::abs(body.at - bodies[kPlayer].at);
+			const auto it = body.traits.find(a_name);
+			return it == body.traits.end() ? 0 : it->second;
+		}
+		std::vector<Who> Find(const Scene& a_scene, const std::string& a_what, double a_range) override
+		{
+			std::vector<Who> out;
+			const float      from = a_what == "others" ? bodies[a_scene.target].at : a_scene.spot.x;
+			for (const auto& [who, body] : bodies)
+				if (who != kPlayer && std::abs(body.at - from) <= a_range && (a_what != "others" || who != a_scene.target) && (a_what == "corpses") == (Trait(who, "dead") != 0))
+					out.push_back(who);
+			return out;
+		}
+		Spot Place(const Scene& a_scene, const std::string& a_where, double a_distance) override
+		{
+			return { a_where == "target" ? bodies[a_scene.target].at : a_where == "ahead" ? static_cast<float>(a_distance) : 0.0f, 0, 0 };
+		}
+		Spot Where(Who a_who) override { return { bodies[a_who].at, 0, 0 }; }
+		void Act(const Scene& a_scene, const Deed& a_deed) override
+		{
+			done.push_back({ a_deed.step->verb, { a_scene.target, a_deed.Num("amount") } });
+			verbs.insert(a_deed.step->verb);
+			// What only the game knows is made up here, so the steps that wait for it run as well.
+			for (const char* later : { "landing", "struck", "paid", "eaten", "none" })
+				if (const auto steps = a_deed.Then(later)) {
+					Scene scene = a_scene;
+					scene.numbers["fall"] = 10;
+					scene.numbers["weight"] = 5;
+					scene.numbers["gold"] = 50;
+					scene.numbers["food"] = 3;
+					scene.numbers["slam"] = 1;
+					After(0.5, [this, steps, scene] { runner.Run(steps, scene); });
+				}
+		}
+		void   After(double a_seconds, std::function<void()> a_work) override { timers.emplace_back(now + a_seconds, std::move(a_work)); }
+		double Now() const override { return now; }
+		double Roll() override { return roll; }
+		void   Changed() override { ++changes; }
+
+		void Pass(double a_seconds)
+		{
+			const double end = now + a_seconds;
+			for (;;) {
+				const auto next = std::min_element(timers.begin(), timers.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+				if (next == timers.end() || next->first > end + 1e-9)
+					break;
+				auto [when, work] = std::move(*next);
+				timers.erase(next);
+				now = std::max(now, when);
+				runner.Tick();
+				work();
+			}
+			now = end;
+			runner.Tick();
+		}
+		void Do(const std::string& a_steps, Scene a_scene = {})
+		{
+			const auto moments = ReadMoments({ { "use", ParseJsonc(a_steps) } });
+			runner.Run(moments.at("use"), std::move(a_scene));
+		}
+		double Total(const std::string& a_verb, Who a_who) const
+		{
+			double sum = 0;
+			for (const auto& [verb, what] : done)
+				if (verb == a_verb && what.first == a_who)
+					sum += what.second;
+			return sum;
+		}
+	};
+
+	double Sum(const std::string& a_text)
+	{
+		return Formula(std::string_view(a_text))([](const std::string& a_name) { return a_name == "x" ? 3.0 : a_name == "self.armour" ? 100.0 : 0.0; }, [] { return 0.25; });
+	}
+
+	void TestFormulas()
+	{
+		CHECK_EQ(Sum("1 + 2 * 3"), 7);
+		CHECK_EQ(Sum("(1 + 2) * 3 - -1"), 10);
+		CHECK_EQ(Sum("10 - 4 - 3"), 3);
+		CHECK_EQ(Sum("x * (1 + self.armour / 200)"), 4.5);
+		CHECK_EQ(Sum("if(x >= 3 && !(x != 3), 8, 9)"), 8);
+		CHECK_EQ(Sum("x < 3 || nothing"), 0);
+		CHECK_EQ(Sum("min(x, 2) + max(x, 2) + floor(2.9) + sqrt(16)"), 11);
+		CHECK_EQ(Sum("random(10, 20)"), 12.5);
+		CHECK_EQ(Sum("5 / 0 + 7 % 4"), 3);
+		for (const char* bad : { "", "1 +", "(1", "foo(1)", "min(1)", "1 2", "a b", "1 + * 2", "min(1, 2" }) {
+			bool threw = false;
+			try {
+				Formula f{ std::string_view(bad) };
+			} catch (const std::exception&) {
+				threw = true;
+			}
+			Check(threw, std::string("accepted the formula \"") + bad + "\"", __LINE__);
+		}
+	}
+
+	void TestSteps()
+	{
+		Arena a;
+		a.bodies[1] = { 5, {} };
+		a.bodies[2] = { 8, {} };
+		a.bodies[3] = { 30, {} };
+		Scene scene;
+		scene.target = 1;
+		scene.numbers["hit"] = 10;
+
+		a.Do(R"([{ "do": "damage", "amount": "hit * 2" }, { "do": "damage", "each": "others", "range": 5, "amount": "hit" }])", scene);
+		CHECK_EQ(a.Total("damage", 1), 20);
+		CHECK_EQ(a.Total("damage", 2), 10);
+		CHECK_EQ(a.Total("damage", 3), 0);
+		a.done.clear();
+
+		// Repeats, waits, and what was stored before the wait.
+		a.Do(R"([{ "do": "let", "name": "x", "value": 4 }, { "do": "damage", "amount": "let.x + i", "after": 1, "times": 3, "every": 0.5 }])", scene);
+		CHECK_EQ(a.done.size(), 0u);
+		a.Pass(1);
+		CHECK_EQ(a.Total("damage", 1), 4);
+		a.Pass(5);
+		CHECK_EQ(a.Total("damage", 1), 15);
+		a.done.clear();
+
+		// Marks count up, run out, and find their bearers.
+		a.Do(R"([{ "do": "mark", "name": "wounds", "seconds": 3, "times": 4, "stacks": 3 }])", scene);
+		CHECK_EQ(a.runner.Marks(1, "wounds"), 3);
+		a.Do(R"([{ "do": "damage", "each": "marked:wounds", "amount": "target.wounds" }])");
+		CHECK_EQ(a.done.size(), 1u);
+		CHECK_EQ(a.Total("damage", 1), 3);
+		a.Do(R"([{ "do": "mark", "name": "wounds", "add": "0 - 9", "seconds": 3 }])", scene);
+		CHECK_EQ(a.runner.Marks(1, "wounds"), 0);
+		a.Do(R"([{ "do": "mark", "name": "wounds", "seconds": 3 }])", scene);
+		a.Pass(3.1);
+		CHECK_EQ(a.runner.Marks(1, "wounds"), 0);
+		a.done.clear();
+
+		// Conditions are looked at when their time comes, and "each" keeps to its limit.
+		a.Do(R"([{ "do": "damage", "amount": 1, "if": "target.dead", "after": 1 }])", scene);
+		a.bodies[1].traits["dead"] = 1;
+		a.Pass(1);
+		CHECK_EQ(a.done.size(), 1u);
+		a.done.clear();
+		a.Do(R"([{ "do": "damage", "amount": "found", "each": "near", "at": "self", "range": 100, "most": 1 }])", scene);
+		CHECK_EQ(a.done.size(), 1u);
+		CHECK_EQ(a.Total("damage", 2), 2);
+
+		// Temporary stats.
+		a.Do(R"([{ "do": "boon", "stat": "armour", "amount": 5, "seconds": 2, "stacks": 3, "times": 5 }, { "do": "boon", "stat": "armour", "amount": 1, "seconds": 9 }])");
+		CHECK_EQ(a.runner.Stats().at("armour"), 11);  // the last one pushed out one of the three
+		a.Pass(2.5);
+		CHECK_EQ(a.runner.Stats()["armour"], 1);
+
+		// Gauges fill, wait, fall, and never leave their range.
+		a.runner.SetGauges({ { "rage", "Fury", "", 30, 10, 2, false, true, { { "attackDamage", 1 } } } });
+		a.Do(R"([{ "do": "gauge", "name": "rage", "add": 50 }])");
+		CHECK_EQ(a.runner.GetGauge("rage"), 30);
+		CHECK_EQ(a.runner.Stats().at("attackDamage"), 30);
+		a.Pass(1.9);
+		CHECK_EQ(a.runner.GetGauge("rage"), 30);
+		for (int i = 0; i < 12; ++i)
+			a.Pass(0.1);
+		CHECK(a.runner.GetGauge("rage") < 30 && a.runner.GetGauge("rage") > 15);
+		a.Pass(10);
+		CHECK_EQ(a.runner.GetGauge("rage"), 0);
+
+		// The barrier takes damage first, and runs out.
+		a.Do(R"([{ "do": "barrier", "amount": 25, "seconds": 3 }])");
+		CHECK_EQ(a.runner.UseBarrier(10), 10);
+		CHECK_EQ(a.runner.UseBarrier(40), 15);
+		a.Do(R"([{ "do": "barrier", "amount": 25, "seconds": 3 }])");
+		a.Pass(4);
+		CHECK_EQ(a.runner.Barrier(), 0);
+
+		// Clearing forgets the steps still to come.
+		a.done.clear();
+		a.Do(R"([{ "do": "damage", "amount": 1, "after": 1 }])", scene);
+		a.runner.Clear();
+		a.Pass(5);
+		CHECK_EQ(a.done.size(), 0u);
+
+		// Mistakes are named when the file is read.
+		const auto wrong = [](const char* a_steps) {
+			try {
+				Vocabulary known{ {}, { "rage" }, { "armour" }, { "more" }, {} };
+				const auto moments = ReadMoments({ { "hit", ParseJsonc(a_steps) } });
+				Learn(moments, known);
+				return CheckMoments(moments, known);
+			} catch (const std::exception& e) {
+				return std::string(e.what());
+			}
+		};
+		CHECK_EQ(wrong(R"([{ "do": "damage", "amount": "hit * v.more + rage" }, { "do": "mark", "name": "a", "seconds": 1 }, { "do": "unmark", "name": "a" }])"), "");
+		for (const char* bad : { R"({})", R"([{}])", R"([{ "do": "dance" }])", R"([{ "do": "damage" }])", R"([{ "do": "damage", "amount": "v.less" }])", R"([{ "do": "damage", "amount": 1, "loud": 1 }])",
+				 R"([{ "do": "damage", "amount": 1, "element": "cheese" }])", R"([{ "do": "damage", "amount": 1, "each": "marked:nobody" }])", R"([{ "do": "gauge", "name": "x", "add": 1 }])",
+				 R"([{ "do": "boon", "stat": "x", "amount": 1, "seconds": 1 }])", R"([{ "do": "unmark", "name": "x" }])", R"([{ "do": "pick" }])", R"([{ "do": "damage", "amount": "target.hat" }])" })
+			Check(!wrong(bad).empty(), std::string("accepted the steps ") + bad, __LINE__);
+	}
+
+	/// Runs everything every skill and support can do, and checks what the texts promise.
+	void TestEverySkill()
+	{
+		Game        g;
+		const auto& c = g.engine.GetContent();
+		std::set<std::string> verbs;
+		int                   fresh = 0;
+		const auto            texts = [&](const std::string& a_id, const std::string& a_text, const auto& a_values, bool a_skill) {
+			static const std::regex name(R"(\{(\w+)\})");
+			for (std::sregex_iterator it(a_text.begin(), a_text.end(), name), end; it != end; ++it) {
+				const std::string what = (*it)[1];
+				Check(a_values.contains(what) || (a_skill && Contains({ "damage", "area", "projectiles", "cost", "cooldown" }, what)), a_id + " mentions {" + what + "}, which it doesn't have", __LINE__);
+			}
+		};
+		std::vector<std::pair<const Support*, int>> all;
+		for (const auto& support : c.supports.All()) {
+			texts(support.id, support.description, support.values, false);
+			all.emplace_back(&support, 6);
+		}
+		for (const auto& skill : c.skills.All()) {
+			texts(skill.id, skill.description, skill.values, true);
+			if (!skill.enabled)
+				continue;
+			fresh += !skill.moments.empty();
+			Check(!skill.form.empty() || !skill.moments.empty(), skill.id + " does nothing", __LINE__);
+			Check(skill.trigger != "always" || (skill.reserve > 0 && skill.reserve <= 50), skill.id + " needs a sensible reserve", __LINE__);
+			Check(!skill.requirement.empty() || skill.damage == 0, skill.id + " has no requirement", __LINE__);
+			const bool attack = Contains({ "swing", "shot" }, skill.trigger);
+			Check(!attack || !skill.weapons.empty(), skill.id + " needs weapons", __LINE__);
+			for (const auto& weapon : skill.weapons)
+				Check(weapon == "unarmed" || std::any_of(c.classes.All().begin(), c.classes.All().end(), [&](const auto& cls) { return cls.id == weapon || Contains(cls.tags, weapon); }), skill.id + " needs the unknown weapon " + weapon, __LINE__);
+
+			for (const double roll : { 0.0, 0.5, 0.999 }) {
+				Arena a;
+				a.roll = roll;
+				a.runner.SetGauges(c.gauges.All());
+				a.bodies[Arena::kPlayer].traits = { { "health", 80 }, { "healthMax", 100 }, { "healthPart", 80 }, { "magicka", 50 }, { "stamina", 50 }, { "gold", 900 }, { "speed", 5 }, { "hidden", roll == 0.5 }, { "sinceBlock", 0.5 }, { "sinceShot", 9 }, { "still", 3 }, { "burden", 350 }, { "burdenPart", 110 }, { "enemies", 3 } };
+				for (Who who = 1; who < 6; ++who)
+					a.bodies[who] = { static_cast<float>(who) * 3, { { "health", 50 }, { "healthMax", 100 }, { "healthPart", roll == 0 ? 10 : 50 }, { "size", 1 }, { "armour", 100 }, { "armoured", 1 }, { "human", 1 }, { "level", 10 }, { "speed", 6 }, { "burning", 1 }, { "dead", who == 5 } } };
+				Scene scene;
+				auto  resolved = Loadouts::Resolve(skill, 10, all);
+				scene.skill = std::make_shared<ResolvedSkill>(std::move(resolved));
+				scene.target = 1;
+				scene.spot = a.Where(1);
+				scene.numbers = { { "hit", 20 }, { "blow", 20 }, { "taken", 15 }, { "melee", roll > 0.4 }, { "heavy", roll > 0.4 }, { "fall", 12 } };
+				for (int round = 0; round < 6; ++round) {
+					for (const auto& moment : MomentNames())
+						a.runner.Moment(moment, scene);
+					a.Pass(0.3);
+				}
+				a.Pass(130);
+				Check(a.timers.size() < 5, skill.id + " never ends", __LINE__);
+				verbs.insert(a.verbs.begin(), a.verbs.end());
+				for (const auto& [verb, what] : a.done)
+					Check(std::isfinite(what.second) && std::abs(what.second) < 1e7, skill.id + ": " + verb + " with " + std::to_string(what.second), __LINE__);
+			}
+		}
+		CHECK(fresh > 100);
+		// No step is left without a skill that uses it, so none goes untested in the game either.
+		for (const auto& verb : Verbs())
+			Check(verbs.contains(verb.id) || Contains({ "all", "pick", "let", "mark", "unmark", "gauge", "boon", "barrier" }, verb.id), std::string("no skill uses ") + verb.id, __LINE__);
+	}
+
+	void TestAlwaysOn()
+	{
+		Game  g;
+		auto& s = g.engine.GetState();
+		const auto always = [&](const char* a_skill, bool a_on) { return Error(g.Ask({ { "op", "loadout.always" }, { "loadout", 0 }, { "skill", a_skill }, { "on", a_on } })); };
+		CHECK_EQ(always("do-not-touch", true), "not-owned");
+		for (const char* id : { "do-not-touch", "last-save", "warm-welcome", "grave-interest", "soul-tax", "firebolt" })
+			s.skills[id] = 3;
+		CHECK_EQ(always("firebolt", true), "not-owned");
+		CHECK_EQ(always("do-not-touch", true), "");
+		CHECK_EQ(always("last-save", true), "");       // 40
+		CHECK_EQ(always("warm-welcome", true), "");    // 70
+		CHECK_EQ(always("grave-interest", true), "");  // 90
+		CHECK_EQ(always("soul-tax", true), "too-much-reserved");
+		const auto loadouts = g.engine.GetLoadouts();
+		CHECK_EQ(loadouts.Reserved(0, "magicka"), 90);
+		CHECK_EQ(loadouts.Reserved(0, "stamina"), 25);
+		CHECK_EQ(loadouts.Always(0).size(), 4u);
+		CHECK_EQ(always("last-save", false), "");
+		CHECK_EQ(always("soul-tax", true), "");
+		// It belongs to the loadout, survives saving, and never goes on a button.
+		CHECK_EQ(loadouts.Always(1).size(), 0u);
+		const auto save = g.engine.SaveGame();
+		g.engine.LoadGame(save);
+		CHECK_EQ(g.engine.GetLoadouts().Always(0).size(), 4u);
+		CHECK_EQ(Error(g.Ask({ { "op", "loadout.skill" }, { "loadout", 0 }, { "slot", "power" }, { "skill", "soul-tax" } })), "wrong-weapon");
+		// Swings need a hand, and bare hands need empty ones.
+		s.skills["runaway-edge"] = s.skills["tavern-rules"] = 1;
+		CHECK_EQ(Error(g.Ask({ { "op", "loadout.skill" }, { "loadout", 0 }, { "slot", "middle" }, { "skill", "runaway-edge" } })), "wrong-weapon");
+		CHECK_EQ(Error(g.Ask({ { "op", "loadout.skill" }, { "loadout", 0 }, { "slot", "middle" }, { "skill", "tavern-rules" } })), "");
+		CHECK_EQ(Error(g.Ask({ { "op", "loadout.weapon" }, { "loadout", 0 }, { "hand", "main" }, { "item", g.Make("sword", 9) } })), "");
+		CHECK_EQ(g.engine.GetLoadouts().Resolve(0, "middle").problem, "wrong-weapon");
+		CHECK_EQ(Error(g.Ask({ { "op", "loadout.skill" }, { "loadout", 0 }, { "slot", "main" }, { "skill", "runaway-edge" } })), "");
 	}
 
 	// ---- Loot -------------------------------------------------------------------------------
@@ -801,6 +1124,7 @@ int main()
 		{ "every refusal has text", TestEveryRefusalHasText }, { "jsonc", TestJsonc }, { "currencies", TestCurrencies }, { "windows", TestWindows }, { "odds match rolls", TestOddsMatchRolls },
 		{ "refusals cost nothing", TestRefusalsCostNothing }, { "station", TestStation }, { "exact choice route", TestExactChoiceRoute }, { "sockets and augments", TestSocketsAndAugments },
 		{ "combine, temper, reforge, salvage", TestCombineTemperReforgeSalvage }, { "final craft", TestFinalCraft }, { "tomes and soul gems", TestTomesAndSoulGems }, { "loadouts", TestLoadouts },
+		{ "formulas", TestFormulas }, { "steps", TestSteps }, { "every skill", TestEverySkill }, { "always on", TestAlwaysOn },
 		{ "loot", TestLoot }, { "tier gaps", TestTierGaps }, { "filter", TestFilter }, { "settings", TestSettings }, { "content editing", TestContentEditing }, { "save round trip", TestSaveRoundTrip },
 	};
 	for (const auto& [name, run] : tests) {

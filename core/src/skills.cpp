@@ -50,14 +50,19 @@ namespace pot
 
 	bool Loadouts::CanUse(const Skill& a_skill, std::string_view a_slot, const ItemClass* a_class) const
 	{
-		if (!a_skill.enabled)
+		if (!a_skill.enabled || a_skill.trigger == "always")
 			return false;
 		// A shout-like skill only fits the powers key.
 		if (a_skill.slot == "power" && a_slot != "power")
 			return false;
+		// Skills that ride on a swing, a shot or a block need the hand that does it.
+		if (Contains({ "swing", "shot", "block" }, a_skill.trigger) && a_slot != "main" && a_slot != "off")
+			return false;
 		if (a_skill.weapons.empty())
 			return true;
-		return a_class && std::any_of(a_skill.weapons.begin(), a_skill.weapons.end(), [&](const auto& w) { return w == a_class->id || Contains(a_class->tags, w); });
+		if (!a_class)
+			return Contains(a_skill.weapons, "unarmed");
+		return std::any_of(a_skill.weapons.begin(), a_skill.weapons.end(), [&](const auto& w) { return w == a_class->id || Contains(a_class->tags, w); });
 	}
 
 	void Loadouts::Normalise()
@@ -89,6 +94,10 @@ namespace pot
 		}
 		for (std::size_t i = 0; i < count; ++i) {
 			auto& l = _state.loadouts[i];
+			std::erase_if(l.always, [&](const auto& id) {
+				const auto* skill = _content.skills.Find(id);
+				return !skill || skill->trigger != "always" || !_state.skills.contains(id);
+			});
 			if (!_state.items.contains(l.main))
 				l.main = 0;
 			if (!_state.items.contains(l.off) || TwoHanded(static_cast<int>(i)) || l.off == l.main)
@@ -198,6 +207,46 @@ namespace pot
 		return {};
 	}
 
+	std::string Loadouts::SetAlways(int a_loadout, std::string_view a_skill, bool a_on)
+	{
+		if (a_loadout < 0 || a_loadout >= static_cast<int>(_state.loadouts.size()))
+			return "no-loadout";
+		auto&       list = _state.loadouts[static_cast<std::size_t>(a_loadout)].always;
+		const auto* skill = _content.skills.Find(a_skill);
+		std::erase(list, a_skill);
+		if (!a_on)
+			return {};
+		if (!skill || !skill->enabled || skill->trigger != "always" || !_state.skills.contains(a_skill))
+			return "not-owned";
+		if (Reserved(a_loadout, skill->resource) + skill->reserve > _settings.Num("skills.maxReserve"))
+			return "too-much-reserved";
+		list.emplace_back(a_skill);
+		return {};
+	}
+
+	std::vector<ResolvedSkill> Loadouts::Always(int a_loadout) const
+	{
+		std::vector<ResolvedSkill> out;
+		if (a_loadout < 0 || a_loadout >= static_cast<int>(_state.loadouts.size()))
+			return out;
+		for (const auto& id : _state.loadouts[static_cast<std::size_t>(a_loadout)].always)
+			if (const auto* skill = _content.skills.Find(id); skill && skill->enabled) {
+				const auto owned = _state.skills.find(id);
+				out.push_back(Resolve(*skill, owned == _state.skills.end() ? 1 : owned->second, {}));
+				out.back().stats["damage"] *= _settings.Num("skills.damage") / 100.0;
+			}
+		return out;
+	}
+
+	double Loadouts::Reserved(int a_loadout, std::string_view a_resource) const
+	{
+		double out = 0;
+		for (const auto& r : Always(a_loadout))
+			if (r.skill->resource == a_resource)
+				out += r.Stat("reserve");
+		return out;
+	}
+
 	std::string Loadouts::Activate(int a_loadout)
 	{
 		if (a_loadout < 0 || a_loadout >= static_cast<int>(_state.loadouts.size()))
@@ -241,8 +290,14 @@ namespace pot
 				}
 			}
 		}
-		for (const auto& [support, grade] : a_supports)
+		for (const auto& [support, grade] : a_supports) {
 			r.supports.push_back(support->id);
+			ResolvedSkill::Helper helper{ support, {} };
+			for (const auto& [name, values] : support->values)
+				if (!values.empty())
+					helper.values[name] = values[static_cast<std::size_t>(std::clamp(grade - 1, 0, static_cast<int>(values.size()) - 1))];
+			r.helpers.push_back(std::move(helper));
+		}
 		return r;
 	}
 

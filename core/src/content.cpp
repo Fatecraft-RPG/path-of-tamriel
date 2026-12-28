@@ -1,6 +1,7 @@
 #include "pot/content.h"
 
 #include <algorithm>
+#include <set>
 #include <cmath>
 #include <stdexcept>
 
@@ -202,12 +203,28 @@ namespace pot
 			std::vector<Json> Entries(const std::string& a_file, const std::string& a_table)
 			{
 				std::vector<Json> out;
-				const Json        doc = Read(_root / "content" / a_file);
-				for (const auto& entry : doc.value(a_table, Json::array())) {
-					if (Get<std::string>(entry, "id", "").empty())
-						_problems.push_back({ a_file, "an entry in '" + a_table + "' has no id" });
-					else
-						out.push_back(entry);
+				// A name that ends in / is a folder: its files are read in order of name.
+				std::vector<std::filesystem::path> files{ _root / "content" / a_file };
+				if (a_file.ends_with('/')) {
+					files.clear();
+					std::error_code ignored;
+					for (const auto& file : std::filesystem::directory_iterator(_root / "content" / a_file, ignored))
+						if (file.path().extension() == ".jsonc")
+							files.push_back(file.path());
+					std::sort(files.begin(), files.end());
+				}
+				std::set<std::string> ids;
+				for (const auto& file : files) {
+					const Json doc = Read(file);
+					for (const auto& entry : doc.value(a_table, Json::array())) {
+						const auto id = Get<std::string>(entry, "id", "");
+						if (id.empty())
+							_problems.push_back({ file.filename().string(), "an entry in '" + a_table + "' has no id" });
+						else if (!ids.insert(id).second)
+							_problems.push_back({ file.filename().string(), "there are two entries called '" + id + "' in '" + a_table + "'" });
+						else
+							out.push_back(entry);
+					}
 				}
 				for (const auto& [name, patch] : _patches) {
 					if (!patch.is_object() || !patch.contains(a_table))
@@ -433,11 +450,36 @@ namespace pot
 					return "each effect needs one value per soul gem grade (" + std::to_string(maxGrade) + ")";
 				x.effects.push_back(std::move(fx));
 			}
+			x.values = Get(e, "values", x.values);
+			for (const auto& [name, values] : x.values)
+				if (static_cast<int>(values.size()) != maxGrade)
+					return "'" + name + "' needs one value per soul gem grade (" + std::to_string(maxGrade) + ")";
+			x.moments = ReadMoments(e);
 			c.supports.Add(std::move(x));
 			return "";
 		});
 
-		read("skills.jsonc", "skills", [&](const Json& e) -> std::string {
+		read("gauges.jsonc", "gauges", [&](const Json& e) -> std::string {
+			Gauge x;
+			x.id = Text(e, "id");
+			x.name = Get(e, "name", x.id);
+			x.color = Get<std::string>(e, "color", "#c8b27a");
+			x.max = Get(e, "max", 100.0);
+			x.decay = Get(e, "decay", 0.0);
+			x.keep = Get(e, "keep", 0.0);
+			x.points = Get(e, "points", false);
+			x.enabled = Get(e, "enabled", true);
+			x.each = Get(e, "each", x.each);
+			for (const auto& [stat, amount] : x.each)
+				if (!c.stats.Find(stat))
+					return "unknown stat '" + stat + "'";
+			if (x.max <= 0)
+				return "max must be above 0";
+			c.gauges.Add(std::move(x));
+			return "";
+		});
+
+		read("skills/", "skills", [&](const Json& e) -> std::string {
 			Skill x;
 			x.id = Text(e, "id");
 			x.name = Get(e, "name", x.id);
@@ -459,11 +501,44 @@ namespace pot
 			x.projectiles = Get(e, "projectiles", 0.0);
 			x.dropWeight = Get(e, "dropWeight", 100.0);
 			x.enabled = Get(e, "enabled", true);
-			if (!Contains({ "magicka", "stamina" }, x.resource))
-				return "resource must be magicka or stamina";
+			x.moments = ReadMoments(e);
+			x.trigger = Get<std::string>(e, "trigger", "cast");
+			x.values = Get(e, "values", x.values);
+			x.spend = Get(e, "spend", x.spend);
+			if (!Contains({ "magicka", "stamina", "health" }, x.resource))
+				return "resource must be magicka, stamina or health";
+			if (!Contains({ "cast", "hold", "swing", "shot", "block", "always" }, x.trigger))
+				return "trigger must be cast, hold, swing, shot, block or always";
+			if (x.trigger == "always" && !Contains(x.tags, "always-on"))
+				x.tags.push_back("always-on");
+			for (const auto& [gauge, amount] : x.spend)
+				if (!c.gauges.Find(gauge))
+					return "unknown gauge '" + gauge + "'";
 			c.skills.Add(std::move(x));
 			return "";
 		});
+
+		// Skills may use each other's marks, so their steps are checked once all of them are read.
+		Vocabulary known;
+		for (const auto& gauge : c.gauges.All())
+			known.gauges.insert(gauge.id);
+		for (const auto& stat : c.stats.All())
+			known.stats.insert(stat.id);
+		for (const auto& skill : c.skills.All())
+			Learn(skill.moments, known);
+		for (const auto& support : c.supports.All())
+			Learn(support.moments, known);
+		const auto check = [&](const char* a_table, const auto& a_entry) {
+			known.values.clear();
+			for (const auto& [name, value] : a_entry.values)
+				known.values.insert(name);
+			if (const auto problem = CheckMoments(a_entry.moments, known); !problem.empty())
+				a_problems.push_back({ std::string(a_table) + "/" + a_entry.id, problem });
+		};
+		for (const auto& skill : c.skills.All())
+			check("skills", skill);
+		for (const auto& support : c.supports.All())
+			check("supports", support);
 
 		const Strings effects{ "nothing", "empower", "extra-modifier", "extra-socket", "scramble", "wither", "weaken" };
 		read("final-craft.jsonc", "outcomes", [&](const Json& e) -> std::string {

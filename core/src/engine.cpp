@@ -280,7 +280,8 @@ namespace pot
 				const auto r = loadouts.Resolve(i, slot);
 				slots[slot] = r.skill ? Json{ { "skill", r.skill->id }, { "level", r.level }, { "stats", r.stats }, { "supports", r.supports }, { "problem", r.problem.empty() ? "" : _content.String("refuse." + r.problem) } } : Json();
 			}
-			out.push_back({ { "main", l.main }, { "off", l.off }, { "power", l.power }, { "middle", l.middle }, { "slots", slots } });
+			out.push_back({ { "main", l.main }, { "off", l.off }, { "power", l.power }, { "middle", l.middle }, { "slots", slots }, { "always", l.always },
+				{ "reserved", { { "magicka", loadouts.Reserved(i, "magicka") }, { "stamina", loadouts.Reserved(i, "stamina") }, { "health", loadouts.Reserved(i, "health") } } } });
 		}
 		return { { "active", _state.active }, { "list", out } };
 	}
@@ -405,12 +406,13 @@ namespace pot
 		const bool spell = Contains(a_skill.skill->tags, "spell");
 		if (spell)
 			s["damage"] *= 1.0 + total("spellDamage") / 100.0;
+		s["damage"] *= std::max(0.0, 1.0 + total("skillDamage") / 100.0);
 		for (const char* element : { "fire", "frost", "shock", "poison", "magic" })
 			if (Contains(a_skill.skill->tags, element))
 				s["damage"] *= 1.0 + total((std::string(element) + "SkillDamage").c_str()) / 100.0;
 		s["cost"] *= std::max(0.0, 1.0 - total("skillCost") / 100.0);
 		s["cooldown"] /= 1.0 + std::max(0.0, total("cooldownRate")) / 100.0;
-		s["interval"] = _settings.Num("skills.castInterval") / (1.0 + std::max(-90.0, total("castSpeed") + s["speed"]) / 100.0);
+		s["interval"] = _settings.Num("skills.castInterval") / (1.0 + std::max(-90.0, total(spell ? "castSpeed" : "attackSpeed") + s["speed"]) / 100.0);
 		s["area"] *= 1.0 + total("skillArea") / 100.0;
 		s["critChance"] += total("critChance");
 	}
@@ -565,6 +567,8 @@ namespace pot
 			refusal = loadouts.SetSkill(index, Get<std::string>(a_request, "slot", "main"), Get<std::string>(a_request, "skill", ""));
 		} else if (a_op == "loadout.support") {
 			refusal = loadouts.SetSupport(index, Get<std::string>(a_request, "hand", "main"), Get(a_request, "socket", -1), Get<std::string>(a_request, "support", ""));
+		} else if (a_op == "loadout.always") {
+			refusal = loadouts.SetAlways(index, Get<std::string>(a_request, "skill", ""), Get(a_request, "on", true));
 		} else if (a_op == "loadout.activate") {
 			refusal = loadouts.Activate(index);
 		} else if (a_op == "loadout.check") {

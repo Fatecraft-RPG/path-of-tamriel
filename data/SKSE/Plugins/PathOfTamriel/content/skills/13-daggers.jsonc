@@ -1,0 +1,91 @@
+// Daggers: hiding, stealing and being nowhere near when it happens.
+{
+	"skills": [
+		{ "id": "must-have-been-the-wind", "name": "Must Have Been the Wind", "trigger": "cast", "tags": ["stealth", "cooldown", "duration"], "requirement": "Sneak", "resource": "stamina",
+			"cost": 25, "costGrowth": 1, "cooldown": 14, "values": { "seconds": 4 },
+			"description": "Everyone gives up the search at once, arrows in their heads and all. You can't be seen for {seconds} seconds, or until you strike.",
+			"use": [
+				{ "do": "forget" },
+				{ "do": "boon", "stat": "unseen", "amount": 1, "seconds": "v.seconds" },
+				{ "do": "noise", "at": "behind", "distance": 40, "loudness": 40 }
+			] },
+
+		{ "id": "nobody-left-to-tell", "name": "Nobody Left to Tell", "trigger": "swing", "weapons": ["dagger"], "tags": ["attack", "melee", "stealth"], "requirement": "Sneak", "resource": "stamina",
+			"cost": 6, "costGrowth": 2, "damage": 95, "damageGrowth": 3, "values": { "more": 30, "most": 15 },
+			"description": "Each enemy you kill from hiding makes your strikes from hiding {more}% stronger, up to {most} times. Being hit from then on costs you half of it.",
+			"swing": [ { "do": "mark", "on": "self", "name": "fromHiding", "seconds": 1.2, "if": "self.hidden" } ],
+			"hit": [ { "do": "damage", "if": "self.fromHiding", "amount": "hit * self.untold * v.more / 100" } ],
+			"kill": [ { "do": "mark", "if": "self.fromHiding", "on": "self", "name": "untold", "seconds": 900, "stacks": "v.most" } ],
+			"hurt": [ { "do": "mark", "if": "self.untold", "on": "self", "name": "untold", "add": "0 - floor((self.untold + 1) / 2)", "seconds": 900 } ] },
+
+		{ "id": "a-gift-for-you", "name": "A Gift for You", "trigger": "swing", "weapons": ["dagger"], "tags": ["attack", "melee", "area", "fire", "duration", "cooldown"], "requirement": "Pickpocket", "resource": "stamina",
+			"cost": 12, "costGrowth": 2, "damage": 80, "damageGrowth": 3, "cooldown": 3, "area": 11, "values": { "seconds": 2.5, "boom": 260, "hidden": 150 },
+			"description": "The strike hides a live firepot in a pocket. {seconds} seconds later it goes off for {boom}% damage to everyone within {area} feet, and {hidden}% more if they never saw you put it there.",
+			"swing": [ { "do": "mark", "on": "self", "name": "fromHiding", "seconds": 1.2, "if": "self.hidden" } ],
+			"hit": [
+				{ "do": "let", "name": "boom", "value": "hit * v.boom / 100 * (1 + if(self.fromHiding, v.hidden, 0) / 100)" },
+				{ "do": "mark", "name": "gifted", "seconds": "v.seconds" },
+				{ "do": "all", "after": "v.seconds", "at": "target", "steps": [
+					{ "do": "burst", "form": "Skyrim.esm|0x0877F9", "size": 100 },
+					{ "do": "damage", "each": "near", "range": "area", "element": "fire", "amount": "let.boom" },
+					{ "do": "stagger", "each": "near", "range": "area", "strength": 0.6 }
+				] }
+			] },
+
+		{ "id": "behind-you", "name": "Behind You", "trigger": "cast", "weapons": ["dagger"], "tags": ["attack", "melee", "movement", "cooldown"], "requirement": "Sneak", "resource": "stamina",
+			"cost": 16, "costGrowth": 2, "damage": 160, "damageGrowth": 3, "cooldown": 5, "values": { "range": 45 },
+			"description": "You were over there, and now you are behind the enemy you were looking at, up to {range} feet away, with the knife already in.",
+			"use": [
+				{ "do": "all", "if": "target.healthMax && target.distance < v.range", "steps": [
+					{ "do": "blink", "to": "behind" },
+					{ "do": "damage", "after": 0.08, "amount": "blow" },
+					{ "do": "stagger", "after": 0.1, "strength": 0.4 }
+				] }
+			] },
+
+		{ "id": "cut-the-straps", "name": "Cut the Straps", "trigger": "swing", "weapons": ["dagger"], "tags": ["attack", "melee"], "requirement": "Pickpocket", "resource": "stamina",
+			"cost": 7, "costGrowth": 2, "damage": 95, "damageGrowth": 3, "values": { "chance": 22, "bare": 35 },
+			"description": "Each hit has a {chance}% chance to drop a piece of the enemy's armour on the floor. Hits on someone wearing none deal {bare}% more damage.",
+			"hit": [
+				{ "do": "damage", "if": "!target.armoured", "amount": "hit * v.bare / 100" },
+				{ "do": "strip", "if": "target.human", "chance": "v.chance" }
+			] },
+
+		{ "id": "finders-keepers", "name": "Finders Keepers", "trigger": "swing", "weapons": ["dagger"], "tags": ["attack", "melee"], "requirement": "Pickpocket", "resource": "stamina",
+			"cost": 7, "costGrowth": 2, "damage": 90, "damageGrowth": 3, "values": { "gold": 6, "chance": 12 },
+			"description": "The first hit on an enemy cuts its purse for up to {gold} gold per level it has. Each hit also has a {chance}% chance to send its weapon flying.",
+			"hit": [
+				{ "do": "all", "if": "!target.robbed", "steps": [
+					{ "do": "gold", "amount": "floor(random(1, v.gold) * max(1, target.level))" },
+					{ "do": "mark", "name": "robbed", "seconds": 3600 }
+				] },
+				{ "do": "disarm", "if": "target.human", "chance": "v.chance", "speed": 25 }
+			] },
+
+		{ "id": "round-of-poison", "name": "Round of Poison", "trigger": "swing", "weapons": ["dagger"], "tags": ["attack", "melee", "poison", "area", "duration"], "requirement": "Alchemy", "resource": "stamina",
+			"cost": 7, "costGrowth": 2, "damage": 75, "damageGrowth": 3, "area": 15, "values": { "dose": 14, "seconds": 5, "full": 4 },
+			"description": "Every hit is a dose that deals {dose}% of the blow as poison each second for {seconds} seconds. At {full} doses the drink is on the house: everyone within {area} feet gets them too.",
+			"hit": [
+				{ "do": "mark", "name": "dosed", "seconds": "v.seconds" },
+				{ "do": "damage", "element": "poison", "amount": "hit * v.dose / 100", "after": 1, "times": "v.seconds", "every": 1 },
+				{ "do": "all", "if": "target.dosed >= v.full", "steps": [
+					{ "do": "unmark", "name": "dosed" },
+					{ "do": "burst", "form": "Dragonborn.esm|0x01445D" },
+					{ "do": "damage", "each": "others", "range": "area", "element": "poison", "amount": "hit * v.dose * v.full / 100", "after": 1, "times": "v.seconds", "every": 1 }
+				] }
+			] },
+
+		{ "id": "between-heartbeats", "name": "Between Heartbeats", "trigger": "swing", "weapons": ["dagger"], "tags": ["attack", "melee", "stealth", "duration", "cooldown"], "requirement": "Sneak", "resource": "stamina",
+			"cost": 14, "costGrowth": 2, "damage": 100, "damageGrowth": 3, "cooldown": 12, "values": { "speed": 25, "seconds": 1.5, "faster": 120 },
+			"description": "Strike from hiding and the world runs at {speed}% speed for {seconds} seconds, while your hands don't.",
+			"swing": [ { "do": "mark", "on": "self", "name": "fromHiding", "seconds": 1.2, "if": "self.hidden" } ],
+			"hit": [
+				{ "do": "all", "if": "self.fromHiding", "steps": [
+					{ "do": "unmark", "on": "self", "name": "fromHiding" },
+					{ "do": "slowtime", "speed": "v.speed", "seconds": "v.seconds" },
+					{ "do": "boon", "stat": "attackSpeed", "amount": "v.faster", "seconds": "v.seconds" },
+					{ "do": "boon", "stat": "moveSpeed", "amount": "v.faster", "seconds": "v.seconds" }
+				] }
+			] }
+	]
+}

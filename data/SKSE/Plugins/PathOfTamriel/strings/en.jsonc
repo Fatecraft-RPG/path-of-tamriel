@@ -61,10 +61,19 @@
 	"refuse.too-low": "That number is too low.",
 	"refuse.out-of-range": "That number is too low or too high.",
 	"refuse.debug-off": "Turn on Test tools in Settings first.",
+	"refuse.too-much-reserved": "Your always-on skills already hold back too much of that.",
+	"refuse.needs-hands": "That skill belongs on a weapon or shield.",
 
 	// Short notes while playing.
 	"hud.evaded": "Evaded",
 	"hud.blocked": "Blocked",
 	"hud.not-yours": "These things belong to someone else.",
-	"hud.needs": "{0} needs {1} {2}"
+	"hud.needs": "{0} needs {1} {2}",
+	"hud.needs-gauge": "Not enough {0}.",
+	"skill.no-body": "There is no body close enough.",
+	"skill.remembered": "You will remember this.",
+	"skill.last-save": "That didn't happen.",
+	"skill.no-food": "You have nothing to eat.",
+	"skill.no-target": "Look at an enemy first.",
+	"skill.no-room": "There is nowhere to stand over there."
 }

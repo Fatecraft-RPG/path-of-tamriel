@@ -37,7 +37,7 @@ namespace pot
 			bundleList.push_back({ uid, bundle.key, bundle.count });
 		Json loadoutList = Json::array();
 		for (const auto& l : loadouts)
-			loadoutList.push_back({ { "main", l.main }, { "off", l.off }, { "power", l.power }, { "middle", l.middle } });
+			loadoutList.push_back({ { "main", l.main }, { "off", l.off }, { "power", l.power }, { "middle", l.middle }, { "always", l.always } });
 		return { { "version", kVersion }, { "nextUid", nextUid }, { "items", itemList }, { "bundles", bundleList }, { "wallet", wallet }, { "skills", skills },
 			{ "supports", supports }, { "loadouts", loadoutList }, { "active", active }, { "craftRng", craftRng.State() }, { "lootRng", lootRng.State() } };
 	}
@@ -74,7 +74,7 @@ namespace pot
 			if (grade.is_number())
 				s.supports[id] = grade.get<int>();
 		for (const auto& l : a_json.value("loadouts", Json::array()))
-			s.loadouts.push_back({ Get<std::uint64_t>(l, "main", 0), Get<std::uint64_t>(l, "off", 0), Get<std::string>(l, "power", ""), Get<std::string>(l, "middle", "") });
+			s.loadouts.push_back({ Get<std::uint64_t>(l, "main", 0), Get<std::uint64_t>(l, "off", 0), Get<std::string>(l, "power", ""), Get<std::string>(l, "middle", ""), Get(l, "always", std::vector<std::string>{}) });
 		s.active = Get(a_json, "active", 0);
 		if (a_json.contains("craftRng"))
 			s.craftRng.SetState(Get<std::uint64_t>(a_json, "craftRng", 0));
@@ -85,8 +85,11 @@ namespace pot
 
 	double Character::Skill(std::string_view a_id) const
 	{
+		// "OneHanded|TwoHanded" means the better of the two.
+		if (const auto bar = a_id.find('|'); bar != std::string_view::npos)
+			return std::max(Skill(a_id.substr(0, bar)), Skill(a_id.substr(bar + 1)));
 		const auto it = skills.find(a_id);
-		return it == skills.end() ? 0 : it->second;
+		return it == skills.end() ? 0.0 : it->second;
 	}
 
 	void Catalogue::Set(std::vector<Base> a_bases)

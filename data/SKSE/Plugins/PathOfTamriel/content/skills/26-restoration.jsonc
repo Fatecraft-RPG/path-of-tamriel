@@ -1,0 +1,68 @@
+// Restoration is a perfectly valid school of magic.
+{
+	"skills": [
+		{ "id": "the-loop", "name": "The Loop", "tags": ["spell", "healing", "duration"], "requirement": "Restoration", "resource": "magicka",
+			"cost": 12, "costGrowth": 4, "damage": 14, "damageGrowth": 9, "values": { "more": 12, "dearer": 18, "seconds": 9 },
+			"description": "Heals you a little. Every time you cast it again within {seconds} seconds it heals {more}% more and costs {dearer}% more, and all your skills deal {more}% more damage. There is no limit. There probably should be.",
+			"use": [
+				{ "do": "restore", "on": "self", "what": "health", "amount": "damage * (1 + self.loops * v.more / 100)" },
+				{ "do": "restore", "on": "self", "what": "magicka", "amount": "0 - cost * self.loops * v.dearer / 100" },
+				{ "do": "boon", "stat": "skillDamage", "amount": "v.more", "seconds": "v.seconds", "stacks": 1000 },
+				{ "do": "mark", "on": "self", "name": "loops", "seconds": "v.seconds", "stacks": 1000 },
+				{ "do": "glow", "on": "self", "form": "Skyrim.esm|0x10CDC9", "seconds": 0.6 }
+			] },
+
+		{ "id": "soup-of-the-day", "name": "Soup of the Day", "tags": ["healing", "duration", "cooldown"], "requirement": "Restoration", "resource": "stamina",
+			"cost": 0, "damage": 20, "damageGrowth": 8, "cooldown": 8, "values": { "seconds": 14, "stamina": 40 },
+			"description": "Eat something, right now, mid-swing. Restores {damage} health and {stamina} stamina, and for {seconds} seconds any stamina at all is enough for any skill. Vegetable soup has won wars like this.",
+			"use": [
+				{ "do": "eat", "meals": 1, "eaten": [
+					{ "do": "restore", "on": "self", "what": "health", "amount": "damage" },
+					{ "do": "restore", "on": "self", "what": "stamina", "amount": "v.stamina" },
+					{ "do": "boon", "stat": "anyStamina", "amount": 1, "seconds": "v.seconds" }
+				] }
+			] },
+
+		{ "id": "forty-cheese-wheels", "name": "Forty Cheese Wheels", "tags": ["healing", "area", "duration", "cooldown"], "requirement": "Restoration", "resource": "stamina",
+			"cost": 0, "damage": 10, "damageGrowth": 8, "cooldown": 30, "area": 12, "values": { "meals": 40, "barrier": 4, "seconds": 10 },
+			"description": "The world politely waits while you eat up to {meals} meals from your pack. Each one heals {damage} health, and what you didn't need, plus {barrier} for every meal, protects you for {seconds} seconds. Enemies are too impressed to stay standing.",
+			"use": [
+				{ "do": "slowtime", "speed": 5, "seconds": 0.8 },
+				{ "do": "eat", "meals": "v.meals", "eaten": [
+					{ "do": "let", "name": "over", "value": "max(0, food * damage - (self.healthMax - self.health))" },
+					{ "do": "restore", "on": "self", "what": "health", "amount": "food * damage" },
+					{ "do": "barrier", "amount": "let.over + food * v.barrier", "seconds": "v.seconds" },
+					{ "do": "launch", "each": "near", "at": "self", "range": "area", "away": "10 + food", "up": 10 }
+				] }
+			] },
+
+		{ "id": "give-that-here", "name": "Give That Here", "tags": ["spell", "area", "duration", "cooldown"], "requirement": "Restoration", "resource": "magicka",
+			"cost": 35, "costGrowth": 4, "damage": 35, "damageGrowth": 11, "cooldown": 12, "area": 20, "values": { "seconds": 4, "back": 250 },
+			"description": "A ward that keeps things. It takes the next {damage} damage for you, for up to {seconds} seconds. Then everyone within {area} feet gets back {back}% of whatever it caught.",
+			"use": [
+				{ "do": "barrier", "amount": "damage", "seconds": "v.seconds" },
+				{ "do": "mark", "on": "self", "name": "catching", "seconds": "v.seconds" },
+				{ "do": "glow", "on": "self", "form": "Skyrim.esm|0x0ABF08", "seconds": "v.seconds" },
+				{ "do": "all", "after": "v.seconds", "if": "self.caught", "at": "self", "steps": [
+					{ "do": "burst", "form": "Skyrim.esm|0x0562F0", "size": 120 },
+					{ "do": "damage", "each": "near", "range": "area", "amount": "self.caught * v.back / 100" },
+					{ "do": "stagger", "each": "near", "range": "area", "strength": 0.7 },
+					{ "do": "unmark", "on": "self", "name": "caught" }
+				] }
+			],
+			"hurt": [ { "do": "mark", "if": "self.catching", "on": "self", "name": "caught", "add": "taken", "seconds": 6, "stacks": 100000 } ] },
+
+		{ "id": "too-much-health", "name": "Too Much Health", "tags": ["spell", "healing", "area", "cooldown"], "requirement": "Restoration", "resource": "magicka",
+			"cost": 32, "costGrowth": 4, "damage": 40, "damageGrowth": 10, "cooldown": 4, "area": 15, "values": { "over": 160, "undead": 100 },
+			"description": "Heals you for {damage}. What you have no room for bursts out of you as light, for {over}% damage to everyone within {area} feet and {undead}% more to the undead, who never could stand people like you.",
+			"use": [
+				{ "do": "let", "name": "over", "value": "max(0, damage - (self.healthMax - self.health))" },
+				{ "do": "restore", "on": "self", "what": "health", "amount": "damage" },
+				{ "do": "glow", "on": "self", "form": "Skyrim.esm|0x10CDC9", "seconds": 1 },
+				{ "do": "all", "if": "let.over > 0", "at": "self", "steps": [
+					{ "do": "burst", "form": "Skyrim.esm|0x0562F0", "size": 110 },
+					{ "do": "damage", "each": "near", "range": "area", "amount": "let.over * v.over / 100 * (1 + if(target.undead, v.undead, 0) / 100)" }
+				] }
+			] }
+	]
+}

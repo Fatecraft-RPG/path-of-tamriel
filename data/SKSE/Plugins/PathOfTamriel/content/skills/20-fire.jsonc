@@ -1,0 +1,86 @@
+{
+	"skills": [
+		{ "id": "somebody-spilled-something", "name": "Somebody Spilled Something", "tags": ["spell", "area", "fire", "duration", "cooldown"], "requirement": "Destruction", "resource": "magicka",
+			"cost": 22, "costGrowth": 5, "damage": 45, "damageGrowth": 11, "cooldown": 6, "area": 14, "values": { "seconds": 14, "slow": 30 },
+			"description": "Lamp oil everywhere. Enemies within {area} feet slip, walk {slow}% slower and stay soaked for {seconds} seconds. Any fire that touches one makes it explode, which tends to light the next one.",
+			"use": [
+				{ "do": "all", "at": "aim", "steps": [
+					{ "do": "burst", "form": "Dragonborn.esm|0x026629", "size": 60 },
+					{ "do": "all", "each": "near", "range": "area", "steps": [
+						{ "do": "mark", "name": "oiled", "seconds": "v.seconds" },
+						{ "do": "afflict", "what": "speed", "amount": "v.slow", "seconds": "v.seconds" },
+						{ "do": "launch", "up": 5, "away": 4 }
+					] }
+				] }
+			],
+			"moment": [
+				{ "do": "all", "each": "marked:oiled", "if": "target.burning", "steps": [
+					{ "do": "unmark", "name": "oiled" },
+					{ "do": "burst", "at": "target", "form": "Skyrim.esm|0x0877F9", "size": 90 },
+					{ "do": "damage", "element": "fire", "amount": "damage" },
+					{ "do": "damage", "each": "others", "range": "area", "element": "fire", "amount": "damage" }
+				] }
+			] },
+
+		{ "id": "pass-it-on", "name": "Pass It On", "tags": ["spell", "projectile", "fire", "duration"], "requirement": "Destruction", "resource": "magicka",
+			"form": "Skyrim.esm|0x012FD0", "cost": 20, "costGrowth": 5, "damage": 14, "damageGrowth": 11, "projectiles": 1, "values": { "burn": 60, "seconds": 7, "range": 14 },
+			"description": "A fire that spreads by itself. Burning enemies take {burn}% damage each second for {seconds} seconds and set anyone within {range} feet alight, who do the same. Works best on people who stay in formation.",
+			"hit": [
+				{ "do": "mark", "name": "alight", "seconds": "v.seconds" },
+				{ "do": "mark", "name": "caughtIt", "seconds": "v.seconds + 2" },
+				{ "do": "glow", "form": "Skyrim.esm|0x02E1DA", "seconds": "v.seconds" },
+				{ "do": "damage", "element": "fire", "amount": "hit * v.burn / 100", "after": 1, "times": "v.seconds", "every": 1 }
+			],
+			"second": [
+				{ "do": "all", "each": "marked:alight", "steps": [
+					{ "do": "all", "each": "others", "range": "v.range", "if": "!target.caughtIt", "steps": [
+						{ "do": "mark", "name": "alight", "seconds": "v.seconds" },
+						{ "do": "mark", "name": "caughtIt", "seconds": "v.seconds + 2" },
+						{ "do": "glow", "form": "Skyrim.esm|0x02E1DA", "seconds": "v.seconds" },
+						{ "do": "damage", "element": "fire", "amount": "damage * v.burn / 100", "times": "v.seconds", "every": 1 }
+					] }
+				] }
+			] },
+
+		{ "id": "breathe-in", "name": "Breathe In", "trigger": "hold", "tags": ["spell", "area", "fire", "channelled", "launch"], "requirement": "Destruction", "resource": "magicka",
+			"cost": 9, "costGrowth": 5, "damage": 18, "damageGrowth": 11, "area": 28, "values": { "pull": 9, "most": 12 },
+			"description": "Hold to suck the air, and everyone in it, towards you. Let go to give it back as fire: {damage} damage for every breath, up to {most}.",
+			"use": [
+				{ "do": "mark", "on": "self", "name": "breath", "seconds": 2, "stacks": "v.most" },
+				{ "do": "launch", "each": "front", "range": "area", "toward": "v.pull", "up": 3 }
+			],
+			"release": [
+				{ "do": "let", "name": "breath", "value": "self.breath" },
+				{ "do": "unmark", "on": "self", "name": "breath" },
+				{ "do": "burst", "at": "ahead", "distance": 8, "form": "Skyrim.esm|0x0877F9", "size": 90 },
+				{ "do": "all", "each": "front", "range": "area", "steps": [
+					{ "do": "damage", "element": "fire", "amount": "damage * let.breath" },
+					{ "do": "launch", "away": "10 + let.breath * 3", "up": 10 }
+				] }
+			] },
+
+		{ "id": "up-is-a-direction", "name": "Up Is a Direction", "tags": ["spell", "area", "fire", "movement", "cooldown"], "requirement": "Destruction", "resource": "magicka",
+			"cost": 28, "costGrowth": 5, "damage": 50, "damageGrowth": 11, "cooldown": 4, "area": 12, "values": { "up": 38, "own": 6 },
+			"description": "Set off an explosion under your own feet. It throws you {up} feet a second straight up, burns everyone around, and costs you {own}% of your health. Nobody said it was a good direction.",
+			"use": [
+				{ "do": "burst", "at": "self", "form": "Skyrim.esm|0x0877F9", "size": 120 },
+				{ "do": "all", "at": "self", "steps": [
+					{ "do": "damage", "each": "near", "range": "area", "element": "fire", "amount": "damage" },
+					{ "do": "launch", "each": "near", "range": "area", "away": 14, "up": 12 }
+				] },
+				{ "do": "restore", "on": "self", "what": "health", "amount": "0 - min(self.health - 1, self.healthMax * v.own / 100)" },
+				{ "do": "dash", "way": "move", "speed": 14, "up": "v.up", "seconds": 0.3 }
+			] },
+
+		{ "id": "hot-ashes", "name": "Hot Ashes", "tags": ["spell", "projectile", "area", "fire", "duration"], "requirement": "Destruction", "resource": "magicka",
+			"form": "Skyrim.esm|0x012FD0", "cost": 17, "costGrowth": 5, "damage": 24, "damageGrowth": 11, "projectiles": 1, "area": 9, "values": { "seconds": 8, "part": 45 },
+			"description": "Enemies this kills leave a smouldering patch behind. It burns everyone within {area} feet for {part}% damage a second, for {seconds} seconds.",
+			"kill": [
+				{ "do": "all", "at": "target", "steps": [
+					{ "do": "burst", "form": "Skyrim.esm|0x0877F9", "size": 60 },
+					{ "do": "damage", "each": "near", "range": "area", "element": "fire", "amount": "damage * v.part / 100", "after": 0.5, "times": "v.seconds", "every": 1 },
+					{ "do": "burst", "form": "Skyrim.esm|0x0877F9", "size": 25, "after": 2, "times": "v.seconds / 2", "every": 2 }
+				] }
+			] }
+	]
+}

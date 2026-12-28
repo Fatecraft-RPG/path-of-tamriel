@@ -1,0 +1,64 @@
+// Illusion: nobody here is very observant.
+{
+	"skills": [
+		{ "id": "who-hit-the-chicken", "name": "Who Hit the Chicken?", "tags": ["spell", "area", "duration", "cooldown"], "requirement": "Illusion", "resource": "magicka",
+			"cost": 45, "costGrowth": 3, "cooldown": 14, "area": 25, "values": { "seconds": 9, "more": 40 },
+			"description": "Somebody hurt a chicken. Everyone within {area} feet of where you look is certain it was one of the others, and fights it out for {seconds} seconds with {more} less armour to protect them.",
+			"use": [
+				{ "do": "all", "at": "aim", "steps": [
+					{ "do": "sound", "form": "Skyrim.esm|0x10A00E" },
+					{ "do": "burst", "form": "Skyrim.esm|0x04046D", "size": 50 },
+					{ "do": "sway", "each": "near", "range": "area", "what": "rage", "seconds": "v.seconds" },
+					{ "do": "afflict", "each": "near", "range": "area", "what": "armour", "amount": "v.more", "seconds": "v.seconds" }
+				] }
+			] },
+
+		{ "id": "stage-fright", "name": "Stage Fright", "tags": ["spell", "area", "duration", "cooldown"], "requirement": "Illusion", "resource": "magicka",
+			"cost": 35, "costGrowth": 3, "cooldown": 12, "area": 18, "values": { "seconds": 6, "drop": 35 },
+			"description": "Everyone within {area} feet suddenly notices all the people watching, and runs away for {seconds} seconds. {drop}% of them drop their weapon on the way.",
+			"use": [
+				{ "do": "burst", "at": "self", "form": "Skyrim.esm|0x04046D", "size": 70 },
+				{ "do": "all", "at": "self", "each": "near", "range": "area", "steps": [
+					{ "do": "sway", "what": "fear", "seconds": "v.seconds" },
+					{ "do": "disarm", "if": "target.human", "chance": "v.drop", "speed": 15 }
+				] }
+			] },
+
+		{ "id": "much-too-small", "name": "Much Too Small", "tags": ["spell", "duration", "cooldown"], "requirement": "Illusion", "resource": "magicka",
+			"cost": 30, "costGrowth": 3, "cooldown": 8, "values": { "size": 40, "seconds": 12, "weaker": 40 },
+			"description": "Shrinks an enemy to {size}% of its size for {seconds} seconds. It hits {weaker}% less hard, and everything that throws it throws it much further.",
+			"use": [
+				{ "do": "all", "if": "target.healthMax", "steps": [
+					{ "do": "resize", "size": "v.size", "seconds": "v.seconds" },
+					{ "do": "afflict", "what": "damage", "amount": "v.weaker", "seconds": "v.seconds" },
+					{ "do": "burst", "at": "target", "form": "Skyrim.esm|0x0562F0", "size": 30 }
+				] }
+			] },
+
+		{ "id": "bucket", "name": "Bucket", "tags": ["spell", "stealth", "duration", "cooldown"], "requirement": "Pickpocket", "resource": "magicka",
+			"cost": 18, "costGrowth": 3, "cooldown": 6, "values": { "seconds": 10, "armour": 120 },
+			"description": "Puts a bucket on somebody's head. For {seconds} seconds it sees nothing, remembers nothing and has {armour} less armour, because it is busy with the bucket. Ask any shopkeeper.",
+			"use": [
+				{ "do": "all", "if": "target.healthMax", "steps": [
+					{ "do": "wear", "form": "Skyrim.esm|0x012FDF", "seconds": "v.seconds" },
+					{ "do": "sway", "what": "calm", "seconds": "v.seconds" },
+					{ "do": "afflict", "what": "armour", "amount": "v.armour", "seconds": "v.seconds" }
+				] }
+			] },
+
+		{ "id": "made-you-look", "name": "Made You Look", "tags": ["spell", "area", "stealth", "duration", "cooldown"], "requirement": "Illusion", "resource": "magicka",
+			"cost": 28, "costGrowth": 4, "damage": 60, "damageGrowth": 11, "cooldown": 9, "area": 13, "values": { "seconds": 4 },
+			"description": "A noise over there. Everyone goes to look, naturally. {seconds} seconds later it turns out to have been an explosion.",
+			"use": [
+				{ "do": "all", "at": "aim", "steps": [
+					{ "do": "noise", "loudness": 60, "times": 3, "every": 1 },
+					{ "do": "burst", "form": "Skyrim.esm|0x0562F0", "size": 30 },
+					{ "do": "all", "after": "v.seconds", "steps": [
+						{ "do": "burst", "form": "Skyrim.esm|0x0562F0", "size": 130 },
+						{ "do": "damage", "each": "near", "range": "area", "amount": "damage" },
+						{ "do": "launch", "each": "near", "range": "area", "away": 16, "up": 14 }
+					] }
+				] }
+			] }
+	]
+}

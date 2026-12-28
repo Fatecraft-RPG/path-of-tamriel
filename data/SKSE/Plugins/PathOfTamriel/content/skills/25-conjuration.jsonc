@@ -1,0 +1,47 @@
+// Conjuration: friends, some of them living.
+{
+	"skills": [
+		{ "id": "horrible-creatures", "name": "Horrible Creatures", "tags": ["spell", "minion", "duration", "cooldown"], "requirement": "Conjuration", "resource": "magicka",
+			"cost": 40, "costGrowth": 4, "cooldown": 15, "projectiles": 3, "values": { "seconds": 25 },
+			"description": "Calls {projectiles} mudcrabs for {seconds} seconds. Everyone has seen one the other day. Nobody has seen {projectiles} of them on somebody's side.",
+			"use": [ { "do": "summon", "form": "Skyrim.esm|0x0E4011", "count": "projectiles", "seconds": "v.seconds" } ] },
+
+		{ "id": "skeleton-crew", "name": "Skeleton Crew", "tags": ["spell", "minion", "duration", "cooldown"], "requirement": "Conjuration", "resource": "magicka",
+			"cost": 55, "costGrowth": 4, "cooldown": 20, "projectiles": 2, "values": { "seconds": 40 },
+			"description": "{projectiles} skeletons with swords work for you for {seconds} seconds. They don't eat, sleep or ask about wages.",
+			"use": [ { "do": "summon", "form": "Skyrim.esm|0x02D1DE", "count": "projectiles", "seconds": "v.seconds" } ] },
+
+		{ "id": "recycling", "name": "Recycling", "tags": ["spell", "area", "cooldown"], "requirement": "Conjuration", "resource": "magicka",
+			"cost": 26, "costGrowth": 4, "damage": 20, "damageGrowth": 10, "cooldown": 2, "area": 13, "projectiles": 3, "values": { "part": 12, "range": 60 },
+			"description": "Up to {projectiles} bodies within {range} feet go off, one after the other. Each hurts everyone within {area} feet, and adds {part}% of the health it had when it still needed it.",
+			"use": [
+				{ "do": "all", "each": "corpses", "at": "self", "range": "v.range", "most": "projectiles", "if": "!target.recycled", "steps": [
+					{ "do": "mark", "name": "recycled", "seconds": 600 },
+					{ "do": "burst", "at": "target", "form": "Skyrim.esm|0x0F3A8C", "size": 100 },
+					{ "do": "launch", "up": 10 },
+					{ "do": "damage", "each": "others", "range": "area", "amount": "damage + target.healthMax * v.part / 100" }
+				] }
+			] },
+
+		{ "id": "waste-not", "name": "Waste Not", "tags": ["spell", "duration"], "requirement": "Conjuration", "resource": "magicka",
+			"cost": 15, "costGrowth": 2, "values": { "seconds": 60, "bonus": 1 },
+			"description": "Marks an enemy for {seconds} seconds. If it dies in time, its soul ends up in a soul gem in your stash, one size bigger than it had any right to be.",
+			"use": [
+				{ "do": "all", "if": "target.healthMax && !target.dead", "steps": [
+					{ "do": "mark", "name": "spokenFor", "seconds": "v.seconds" },
+					{ "do": "glow", "form": "Skyrim.esm|0x0FE68D", "seconds": 2 }
+				] }
+			],
+			"moment": [
+				{ "do": "all", "each": "corpses", "at": "self", "range": 150, "if": "target.spokenFor", "steps": [
+					{ "do": "unmark", "name": "spokenFor" },
+					{ "do": "soul", "bonus": "v.bonus" }
+				] }
+			] },
+
+		{ "id": "hold-this", "name": "Hold This", "tags": ["spell", "projectile", "duration", "cooldown"], "requirement": "Conjuration", "resource": "magicka",
+			"cost": 32, "costGrowth": 4, "damage": 13, "damageGrowth": 10, "cooldown": 10, "projectiles": 1, "values": { "seconds": 9, "range": 70 },
+			"description": "Leaves a bow nobody is holding at your shoulder for {seconds} seconds. It shoots spikes of ice at whoever is nearest, three times every two seconds, wherever you go.",
+			"use": [ { "do": "cast", "at": "self", "each": "near", "range": "v.range", "most": 1, "form": "Skyrim.esm|0x02B96C", "from": "self", "to": "target", "amount": "damage", "count": "projectiles", "times": "v.seconds * 1.5", "every": 0.67 } ] }
+	]
+}

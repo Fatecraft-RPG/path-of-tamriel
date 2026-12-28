@@ -1,0 +1,162 @@
+// Always on. Each holds back "reserve" percent of your magicka or stamina for as long as it is switched on in the
+// Skills screen. They notice everything you do: "use" is any skill you use, "hit" any hit you land, "slain" any enemy
+// that falls to you, and "death" a blow that would have killed you.
+{
+	"skills": [
+		{ "id": "packrats-pride", "name": "Packrat's Pride", "trigger": "always", "tags": ["always-on"], "requirement": "Lockpicking", "resource": "stamina", "reserve": 25,
+			"values": { "per": 12, "limit": 60 },
+			"description": "1% more attack damage for every {per} weight you carry, and you can carry {limit} more. You knew those forty iron daggers would be good for something.",
+			"second": [
+				{ "do": "boon", "stat": "attackDamage", "amount": "self.burden / v.per", "seconds": 1.5 },
+				{ "do": "boon", "stat": "burdenLimit", "amount": "v.limit", "seconds": 1.5 }
+			] },
+
+		{ "id": "moon-sugar-diet", "name": "Moon Sugar Diet", "trigger": "always", "tags": ["always-on"], "requirement": "Alchemy", "resource": "stamina", "reserve": 15,
+			"values": { "faster": 25, "seconds": 20, "crash": 12 },
+			"description": "Eating or drinking anything makes you attack, cast and move {faster}% faster for {seconds} seconds, and then {crash}% slower for half as long, unless you have some more. You can stop whenever you like.",
+			"eat": [
+				{ "do": "boon", "stat": "attackSpeed", "amount": "v.faster", "seconds": "v.seconds" },
+				{ "do": "boon", "stat": "castSpeed", "amount": "v.faster", "seconds": "v.seconds" },
+				{ "do": "boon", "stat": "moveSpeed", "amount": "v.faster", "seconds": "v.seconds" },
+				{ "do": "mark", "on": "self", "name": "sweetened", "seconds": "v.seconds" },
+				{ "do": "all", "after": "v.seconds + 0.1", "if": "!self.sweetened", "steps": [
+					{ "do": "boon", "stat": "attackSpeed", "amount": "0 - v.crash", "seconds": "v.seconds / 2" },
+					{ "do": "boon", "stat": "moveSpeed", "amount": "0 - v.crash", "seconds": "v.seconds / 2" }
+				] }
+			] },
+
+		{ "id": "lucky-septim", "name": "Lucky Septim", "trigger": "always", "tags": ["always-on"], "requirement": "Speech", "resource": "stamina", "reserve": 20,
+			"values": { "chance": 10, "gold": 7, "more": 150 },
+			"description": "Each hit has a {chance}% chance to cost you {gold} gold and deal {more}% more damage. The coin always lands on its edge.",
+			"hit": [
+				{ "do": "all", "chance": "v.chance", "if": "self.gold >= v.gold", "steps": [
+					{ "do": "gold", "amount": "0 - v.gold" },
+					{ "do": "damage", "amount": "hit * v.more / 100" }
+				] }
+			] },
+
+		{ "id": "fall-guy", "name": "Fall Guy", "trigger": "always", "tags": ["always-on", "area"], "requirement": "LightArmor", "resource": "stamina", "reserve": 25, "area": 16,
+			"damage": 3, "damageGrowth": 9, "values": { "from": 8 },
+			"description": "Falling never hurts you. From {from} feet or more it hurts everyone within {area} feet of where you land instead, {damage} damage for every foot. The seven thousand steps have a shortcut.",
+			"second": [ { "do": "boon", "stat": "safeFall", "amount": 1, "seconds": 1.5 } ],
+			"landing": [
+				{ "do": "all", "if": "fall >= v.from", "at": "self", "steps": [
+					{ "do": "burst", "form": "Skyrim.esm|0x072675", "size": 100 },
+					{ "do": "damage", "each": "near", "range": "area", "amount": "damage * fall" },
+					{ "do": "launch", "each": "near", "range": "area", "away": 10, "up": "min(8 + fall / 3, 35)" }
+				] }
+			] },
+
+		{ "id": "do-not-touch", "name": "Please Do Not Touch", "trigger": "always", "tags": ["always-on"], "requirement": "HeavyArmor", "resource": "stamina", "reserve": 25,
+			"damage": 60, "damageGrowth": 6, "values": { "chance": 15 },
+			"description": "Whoever hits you takes {damage}% of it too, and has a {chance}% chance to be thrown across the room.",
+			"hurt": [
+				{ "do": "damage", "amount": "taken * damage / 100" },
+				{ "do": "launch", "chance": "v.chance", "away": 30, "up": 12 }
+			] },
+
+		{ "id": "last-save", "name": "Last Save", "trigger": "always", "tags": ["always-on", "cooldown"], "requirement": "Restoration", "resource": "magicka", "reserve": 40, "cooldown": 120,
+			"values": { "heal": 40, "seconds": 2 },
+			"description": "A blow that would kill you didn't happen. You are back where you stood a few seconds ago with {heal}% of your health, and nobody can touch you for {seconds} seconds. Works once every two minutes, unlike the real thing.",
+			"second": [ { "do": "remember", "if": "!self.air && self.healthPart > 20 && !self.rewound" } ],
+			"death": [
+				{ "do": "mark", "on": "self", "name": "rewound", "seconds": 5 },
+				{ "do": "recall" },
+				{ "do": "restore", "on": "self", "what": "health", "amount": "self.healthMax * v.heal / 100 - self.health" },
+				{ "do": "boon", "stat": "guard", "amount": 100, "seconds": "v.seconds" },
+				{ "do": "glow", "on": "self", "form": "Skyrim.esm|0x0D2057", "seconds": "v.seconds" },
+				{ "do": "say", "text": "skill.last-save" }
+			] },
+
+		{ "id": "warm-welcome", "name": "Warm Welcome", "trigger": "always", "tags": ["always-on", "area", "fire"], "requirement": "Destruction", "resource": "magicka", "reserve": 30, "area": 10,
+			"damage": 7, "damageGrowth": 10, "values": { "each": 20 },
+			"description": "Burns everyone within {area} feet for {damage} damage a second, and {each}% more for each of them. Hugs are discouraged.",
+			"second": [ { "do": "damage", "each": "near", "at": "self", "range": "area", "element": "fire", "amount": "damage * (1 + (found - 1) * v.each / 100)" } ] },
+
+		{ "id": "grave-interest", "name": "Grave Interest", "trigger": "always", "tags": ["always-on"], "requirement": "Conjuration", "resource": "magicka", "reserve": 20,
+			"values": { "range": 60, "magicka": 2.5, "health": 1.5 },
+			"description": "Every body within {range} feet gives you {magicka} magicka and {health} health a second. They're not using it.",
+			"second": [ { "do": "all", "each": "corpses", "at": "self", "range": "v.range", "most": 12, "steps": [
+				{ "do": "restore", "on": "self", "what": "magicka", "amount": "v.magicka" },
+				{ "do": "restore", "on": "self", "what": "health", "amount": "v.health" }
+			] } ] },
+
+		{ "id": "soul-tax", "name": "Soul Tax", "trigger": "always", "tags": ["always-on"], "requirement": "Enchanting", "resource": "magicka", "reserve": 20,
+			"values": { "chance": 20, "back": 15 },
+			"description": "Every enemy you kill gives back {back} magicka, and has a {chance}% chance to pay the rest of what it owes: its soul, in a gem, in your stash.",
+			"slain": [
+				{ "do": "restore", "on": "self", "what": "magicka", "amount": "v.back" },
+				{ "do": "soul", "chance": "v.chance" }
+			] },
+
+		{ "id": "soft-soles", "name": "Soft Soles", "trigger": "always", "tags": ["always-on", "stealth"], "requirement": "Sneak", "resource": "stamina", "reserve": 20,
+			"values": { "quiet": 60, "sneak": 20, "faster": 35 },
+			"description": "{quiet}% less noise, {sneak} better at sneaking, and {faster}% faster while you do it. Still no explanation for how nobody sees a grown adult crouching in the middle of the room.",
+			"second": [
+				{ "do": "boon", "stat": "quiet", "amount": "v.quiet", "seconds": 1.5 },
+				{ "do": "boon", "stat": "sneakSkill", "amount": "v.sneak", "seconds": 1.5 },
+				{ "do": "boon", "if": "self.sneaking", "stat": "moveSpeed", "amount": "v.faster", "seconds": 1.5 }
+			] },
+
+		{ "id": "daedric-interest", "name": "Daedric Interest", "trigger": "always", "tags": ["always-on"], "requirement": "Conjuration", "resource": "magicka", "reserve": 10,
+			"values": { "more": 45, "rate": 2.5 },
+			"description": "{more}% more damage from everything you do. In a fight it costs {rate}% of your health every second. The first month was free.",
+			"second": [
+				{ "do": "boon", "stat": "attackDamage", "amount": "v.more", "seconds": 1.5 },
+				{ "do": "boon", "stat": "skillDamage", "amount": "v.more", "seconds": 1.5 },
+				{ "do": "restore", "if": "self.enemies > 0", "on": "self", "what": "health", "amount": "0 - min(self.health - 1, self.healthMax * v.rate / 100)" }
+			] },
+
+		{ "id": "woollen-socks", "name": "Woollen Socks", "trigger": "always", "tags": ["always-on", "shock"], "requirement": "Destruction", "resource": "magicka", "reserve": 20,
+			"damage": 9, "damageGrowth": 10, "values": { "most": 12 },
+			"description": "Every second you spend moving charges you up. Your next hit lets it all go for {damage} shock damage a second you stored, up to {most}. Don't pet the dog.",
+			"second": [ { "do": "mark", "if": "self.speed > 1", "on": "self", "name": "charged", "seconds": 60, "stacks": "v.most" } ],
+			"hit": [
+				{ "do": "all", "if": "self.charged >= 1", "steps": [
+					{ "do": "damage", "element": "shock", "amount": "damage * self.charged" },
+					{ "do": "glow", "form": "Skyrim.esm|0x0D33A0", "seconds": 0.6 },
+					{ "do": "unmark", "on": "self", "name": "charged" }
+				] }
+			] },
+
+		{ "id": "statue-practice", "name": "Statue Practice", "trigger": "always", "tags": ["always-on"], "requirement": "Block", "resource": "stamina", "reserve": 20,
+			"values": { "each": 5, "most": 10, "heal": 0.5 },
+			"description": "Every second you stand still you take {each}% less damage, up to {most} seconds' worth, and heal {heal}% of your health. Pigeons are a sign it's working.",
+			"second": [
+				{ "do": "all", "if": "self.still >= 1", "steps": [
+					{ "do": "boon", "stat": "guard", "amount": "min(self.still, v.most) * v.each", "seconds": 1.3 },
+					{ "do": "restore", "on": "self", "what": "health", "amount": "self.healthMax * v.heal / 100 * min(self.still, v.most)" }
+				] }
+			] },
+
+		{ "id": "book-of-grudges", "name": "Little Book of Grudges", "trigger": "always", "tags": ["always-on"], "requirement": "OneHanded|TwoHanded", "resource": "stamina", "reserve": 20,
+			"values": { "hurt": 4, "hit": 1, "kill": 6 },
+			"description": "You write everything down. {hurt} Fury when you're hurt, {hit} for each hit you land, and {kill} Renown for each name you cross out.",
+			"hurt": [ { "do": "gauge", "name": "rage", "add": "v.hurt" } ],
+			"hit": [ { "do": "gauge", "name": "rage", "add": "v.hit" } ],
+			"slain": [ { "do": "gauge", "name": "glory", "add": "v.kill" } ] },
+
+		{ "id": "read-ahead", "name": "Read Ahead", "trigger": "always", "tags": ["always-on"], "requirement": "Enchanting", "resource": "magicka", "reserve": 20,
+			"values": { "uses": 4, "seconds": 6 },
+			"description": "Use {uses} skills with no more than {seconds} seconds between them, and you start to see where this is going: 1 Insight.",
+			"use": [
+				{ "do": "mark", "on": "self", "name": "chapters", "seconds": "v.seconds" },
+				{ "do": "all", "if": "self.chapters >= v.uses", "steps": [
+					{ "do": "unmark", "on": "self", "name": "chapters" },
+					{ "do": "gauge", "name": "power", "add": 1 }
+				] }
+			] },
+
+		{ "id": "dance-steps", "name": "Dance Steps", "trigger": "always", "tags": ["always-on"], "requirement": "LightArmor", "resource": "stamina", "reserve": 20,
+			"values": { "hits": 5, "guard": 2 },
+			"description": "Land {hits} hits without being hit yourself, and you gain 1 Tempo. Blocking or dodging doesn't break the rhythm. A blow does.",
+			"hit": [
+				{ "do": "mark", "on": "self", "name": "inStep", "seconds": 8 },
+				{ "do": "all", "if": "self.inStep >= v.hits", "steps": [
+					{ "do": "unmark", "on": "self", "name": "inStep" },
+					{ "do": "gauge", "name": "frenzy", "add": 1 }
+				] }
+			],
+			"hurt": [ { "do": "unmark", "on": "self", "name": "inStep" } ] }
+	]
+}

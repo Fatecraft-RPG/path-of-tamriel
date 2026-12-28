@@ -1,0 +1,53 @@
+// Bare hands. These work on the powers key or the middle mouse button while you hold no weapon.
+{
+	"skills": [
+		{ "id": "tavern-rules", "name": "Tavern Rules", "trigger": "cast", "weapons": ["unarmed"], "tags": ["attack", "melee", "cooldown", "movement"], "requirement": "OneHanded", "resource": "stamina",
+			"cost": 10, "costGrowth": 2, "damage": 300, "damageGrowth": 6, "cooldown": 1.5, "values": { "reach": 25, "armour": 0.3 },
+			"description": "No weapons, no magic. Step up to an enemy within {reach} feet and punch it so hard it drops whatever it is holding. Your gauntlets and the rest of your armour count.",
+			"use": [
+				{ "do": "all", "if": "target.healthMax && target.distance < v.reach", "steps": [
+					{ "do": "blink", "to": "target" },
+					{ "do": "damage", "after": 0.05, "amount": "blow + self.armour * v.armour" },
+					{ "do": "stagger", "after": 0.05, "strength": 0.7 },
+					{ "do": "disarm", "if": "target.human", "speed": 20 }
+				] }
+			] },
+
+		{ "id": "hundred-septims", "name": "Hundred Septims Says", "trigger": "cast", "tags": ["duration", "cooldown"], "requirement": "Speech", "resource": "stamina",
+			"cost": 5, "costGrowth": 1, "cooldown": 25, "values": { "bet": 100, "win": 3, "seconds": 20, "more": 25 },
+			"description": "Bet {bet} gold that you'll win this fight. If the enemy is dead within {seconds} seconds you get {win} times that back. Until then you hit {more}% harder. It has never once paid up willingly.",
+			"use": [
+				{ "do": "all", "if": "target.healthMax && self.gold >= v.bet", "steps": [
+					{ "do": "gold", "amount": "0 - v.bet" },
+					{ "do": "mark", "name": "wagered", "seconds": "v.seconds" },
+					{ "do": "boon", "stat": "attackDamage", "amount": "v.more", "seconds": "v.seconds" },
+					{ "do": "boon", "stat": "skillDamage", "amount": "v.more", "seconds": "v.seconds" },
+					{ "do": "all", "times": 100, "every": "v.seconds / 100", "if": "target.wagered && target.dead", "steps": [
+						{ "do": "unmark", "name": "wagered" },
+						{ "do": "gold", "amount": "v.bet * v.win" },
+						{ "do": "gauge", "name": "glory", "add": 20 }
+					] }
+				] }
+			] },
+
+		{ "id": "flip-the-table", "name": "Flip the Table", "trigger": "cast", "tags": ["attack", "area", "cooldown"], "requirement": "OneHanded", "resource": "stamina",
+			"cost": 15, "costGrowth": 2, "damage": 14, "damageGrowth": 9, "cooldown": 5, "area": 14, "values": { "speed": 55, "spare": 5 },
+			"description": "Everything loose within {area} feet goes flying the way you look: plates, cabbages, somebody's lute. Heavier things hurt more. If the room is empty, you brought your own crockery.",
+			"use": [
+				{ "do": "clutter", "at": "self", "range": "area", "way": "forward", "speed": "v.speed", "up": 8, "spare": "v.spare", "struck": [
+					{ "do": "damage", "amount": "damage * (1 + min(weight, 30) / 6)" },
+					{ "do": "stagger", "strength": "min(1, 0.3 + weight / 20)" }
+				] }
+			] },
+
+		{ "id": "he-wont-mind", "name": "He Won't Mind", "trigger": "cast", "tags": ["attack", "area", "cooldown", "launch"], "requirement": "TwoHanded", "resource": "stamina",
+			"cost": 16, "costGrowth": 2, "damage": 45, "damageGrowth": 10, "cooldown": 2, "area": 30, "values": { "speed": 70 },
+			"description": "Throw the nearest body within {area} feet. Everyone it hits falls over. Bodies can be thrown as often as you like, and giants make excellent projectiles.",
+			"use": [
+				{ "do": "body", "at": "self", "range": "area", "speed": "v.speed", "up": 8, "struck": [
+					{ "do": "damage", "amount": "damage * (1 + weight / 100)" },
+					{ "do": "launch", "away": 20, "up": 9 }
+				], "none": [ { "do": "say", "text": "skill.no-body" }, { "do": "ready" } ] }
+			] }
+	]
+}

@@ -114,10 +114,9 @@
 			"settings": [
 				{ "id": "sockets.weapon", "type": "integer", "label": "Most on a weapon", "default": 5, "min": 0, "max": 5, "help": "" },
 				{ "id": "sockets.offhand", "type": "integer", "label": "Most on an off-hand item", "default": 5, "min": 0, "max": 5, "help": "" },
-				// Not decided yet, so these start at 0. See docs/open-questions.md.
-				{ "id": "sockets.body", "type": "integer", "label": "Most on body armour", "default": 0, "min": 0, "max": 5, "help": "Placeholder: still to be decided." },
-				{ "id": "sockets.armour", "type": "integer", "label": "Most on helmets, gloves and boots", "default": 0, "min": 0, "max": 5, "help": "Placeholder: still to be decided." },
-				{ "id": "sockets.jewellery", "type": "integer", "label": "Most on jewellery", "default": 0, "min": 0, "max": 5, "help": "Placeholder: still to be decided." },
+				{ "id": "sockets.body", "type": "integer", "label": "Most on body armour", "default": 2, "min": 0, "max": 5, "help": "For augments only." },
+				{ "id": "sockets.armour", "type": "integer", "label": "Most on helmets, gloves and boots", "default": 1, "min": 0, "max": 5, "help": "For augments only." },
+				{ "id": "sockets.jewellery", "type": "integer", "label": "Most on jewellery", "default": 0, "min": 0, "max": 5, "help": "For augments only." },
 				{ "id": "sockets.firstCost", "type": "number", "label": "Cost of the first socket", "default": 1, "min": 1, "max": 1000, "help": "How many of the socket currency it takes." },
 				{ "id": "sockets.costGrowth", "type": "number", "label": "Cost growth", "default": 2, "min": 1, "max": 10, "step": 0.1, "help": "Each socket costs this many times the one before: 1, 2, 4, 8, 16." }
 			]
@@ -160,6 +159,10 @@
 				{ "id": "skills.spread", "type": "number", "label": "Angle between projectiles", "default": 7, "min": 0, "max": 45, "help": "Degrees." },
 				{ "id": "skills.splashRadius", "type": "number", "label": "Splash distance", "help": "Feet. How far splash damage reaches from the enemy that was hit.", "default": 10, "min": 1, "max": 50, "step": 1, "advanced": true },
 				{ "id": "skills.critMultiplier", "type": "number", "label": "Critical hit damage", "default": 200, "min": 100, "max": 1000, "step": 10, "help": "Percent, for skills." },
+				{ "id": "skills.maxReserve", "type": "number", "label": "Most that always-on skills can hold back", "default": 90, "min": 0, "max": 100, "step": 5, "help": "Percent of your magicka or stamina." },
+				{ "id": "skills.playerFall", "type": "toggle", "label": "Skills protect you from their own falls", "default": true, "help": "A skill that throws you through the air also lets you land safely." },
+				{ "id": "skills.shake", "type": "number", "label": "Camera shake", "default": 100, "min": 0, "max": 300, "step": 10, "help": "Percent, for heavy landings." },
+				{ "id": "skills.clutter", "type": "integer", "label": "Most objects thrown at once", "default": 24, "min": 0, "max": 200, "help": "For skills that throw whatever lies around.", "advanced": true },
 				{ "id": "loadouts.count", "type": "integer", "label": "Number of loadouts", "default": 2, "min": 1, "max": 8, "help": "The switch key goes through them in order." }
 			]
 		},

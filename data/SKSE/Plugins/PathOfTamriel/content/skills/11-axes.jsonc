@@ -1,0 +1,93 @@
+// War axes and battleaxes: wounds that never stop adding up. In Skyrim every axe hit starts its own bleeding, with no
+// limit to how many run at once. These skills all put on or use the same mark, "wounds".
+{
+	"skills": [
+		{ "id": "splitting-wound", "name": "Splitting Wound", "trigger": "swing", "weapons": ["axe"], "tags": ["attack", "melee", "bleeding", "duration"], "requirement": "OneHanded|TwoHanded", "resource": "stamina",
+			"cost": 6, "costGrowth": 2, "damage": 85, "damageGrowth": 3, "values": { "bleed": 18, "seconds": 6 },
+			"description": "Every hit opens a new wound that bleeds for {bleed}% of the blow each second, for {seconds} seconds. Any number of wounds can bleed at once.",
+			"hit": [
+				{ "do": "mark", "name": "wounds", "seconds": "v.seconds" },
+				{ "do": "damage", "amount": "hit * v.bleed / 100", "after": 1, "times": "v.seconds", "every": 1 }
+			] },
+
+		{ "id": "timber", "name": "Timber", "trigger": "swing", "weapons": ["axe"], "tags": ["attack", "melee", "area"], "requirement": "OneHanded|TwoHanded", "resource": "stamina",
+			"cost": 7, "costGrowth": 2, "damage": 95, "damageGrowth": 3, "area": 9, "values": { "deeper": 20, "chops": 5, "crush": 150 },
+			"description": "Keep chopping at the same enemy. Each cut in a row goes {deeper}% deeper, and at {chops} it falls like a tree and crushes whoever stands where it lands for {crush}% damage.",
+			"hit": [
+				{ "do": "damage", "amount": "hit * target.chops * v.deeper / 100" },
+				{ "do": "mark", "name": "chops", "seconds": 4 },
+				{ "do": "all", "if": "target.chops >= v.chops", "steps": [
+					{ "do": "unmark", "name": "chops" },
+					{ "do": "launch", "away": 16, "up": 6, "landing": [
+						{ "do": "burst", "form": "Skyrim.esm|0x072675", "size": 60 },
+						{ "do": "damage", "each": "near", "range": "area", "amount": "hit * v.crush / 100" }
+					] }
+				] }
+			] },
+
+		{ "id": "red-harvest", "name": "Red Harvest", "trigger": "swing", "weapons": ["axe"], "tags": ["attack", "melee", "bleeding", "area", "cooldown"], "requirement": "OneHanded|TwoHanded", "resource": "stamina",
+			"cost": 14, "costGrowth": 2, "damage": 100, "damageGrowth": 3, "cooldown": 5, "area": 12, "values": { "reap": 60 },
+			"description": "Rips every wound on the target open at once for {reap}% damage each, and splashes half of them onto everyone within {area} feet.",
+			"hit": [
+				{ "do": "let", "name": "wounds", "value": "target.wounds" },
+				{ "do": "all", "if": "let.wounds > 0", "steps": [
+					{ "do": "burst", "form": "Skyrim.esm|0x0F3A8C" },
+					{ "do": "damage", "amount": "hit * let.wounds * v.reap / 100" },
+					{ "do": "unmark", "name": "wounds" },
+					{ "do": "all", "each": "others", "range": "area", "steps": [
+						{ "do": "mark", "name": "wounds", "add": "floor(let.wounds / 2)", "seconds": 6 },
+						{ "do": "damage", "amount": "hit * let.wounds * 0.09", "after": 1, "times": 6, "every": 1 }
+					] }
+				] }
+			] },
+
+		{ "id": "follow-the-blood", "name": "Follow the Blood", "trigger": "cast", "weapons": ["axe"], "tags": ["attack", "melee", "bleeding", "movement", "cooldown"], "requirement": "OneHanded|TwoHanded", "resource": "stamina",
+			"cost": 12, "costGrowth": 2, "damage": 110, "damageGrowth": 3, "cooldown": 1.5, "values": { "range": 60, "deeper": 15, "heal": 4 },
+			"description": "Go straight to the nearest bleeding enemy within {range} feet and strike it, {deeper}% harder for each of its wounds. Heals {heal}% of your health.",
+			"use": [
+				{ "do": "all", "each": "marked:wounds", "range": "v.range", "most": 1, "steps": [
+					{ "do": "blink", "to": "target" },
+					{ "do": "damage", "amount": "blow * (1 + target.wounds * v.deeper / 100)", "after": 0.05 },
+					{ "do": "restore", "what": "health", "amount": "self.healthMax * v.heal / 100" }
+				] }
+			] },
+
+		{ "id": "dont-run", "name": "Don't Run", "trigger": "swing", "weapons": ["axe"], "tags": ["attack", "melee", "bleeding", "duration"], "requirement": "OneHanded|TwoHanded", "resource": "stamina",
+			"cost": 8, "costGrowth": 2, "damage": 90, "damageGrowth": 3, "values": { "bleed": 10, "moving": 70, "seconds": 8 },
+			"description": "Opens an artery for {seconds} seconds. It bleeds {bleed}% of the blow each second, but {moving}% while the enemy moves. None of them have worked out that standing still helps.",
+			"hit": [
+				{ "do": "mark", "name": "wounds", "seconds": "v.seconds" },
+				{ "do": "damage", "amount": "hit * (v.bleed + if(target.speed > 2, v.moving, 0)) / 100", "after": 1, "times": "v.seconds", "every": 1 }
+			] },
+
+		{ "id": "blood-kin", "name": "Blood Kin", "trigger": "swing", "weapons": ["axe"], "tags": ["attack", "melee", "bleeding", "area"], "requirement": "OneHanded|TwoHanded", "resource": "stamina",
+			"cost": 9, "costGrowth": 2, "damage": 95, "damageGrowth": 3, "area": 40, "values": { "share": 55 },
+			"description": "What one feels, they all feel. Every bleeding enemy within {area} feet takes {share}% of each blow, wherever it stands.",
+			"hit": [
+				{ "do": "mark", "name": "struck", "seconds": 0.05 },
+				{ "do": "damage", "each": "marked:wounds", "range": "area", "if": "!target.struck", "amount": "hit * v.share / 100" }
+			] },
+
+		{ "id": "whetstone-skulls", "name": "Whetstone", "trigger": "swing", "weapons": ["axe"], "tags": ["attack", "melee", "duration"], "requirement": "OneHanded|TwoHanded", "resource": "stamina",
+			"cost": 6, "costGrowth": 2, "damage": 100, "damageGrowth": 3, "values": { "sharper": 5, "seconds": 12, "most": 10 },
+			"description": "Armour is just a grindstone you hit. Each blow against someone in armour, or behind a shield, sharpens the axe for {sharper}% more attack damage for {seconds} seconds, up to {most} times.",
+			"hit": [ { "do": "boon", "if": "target.armoured || target.blocking", "stat": "attackDamage", "amount": "v.sharper", "seconds": "v.seconds", "stacks": "v.most" } ] },
+
+		{ "id": "butchers-bill", "name": "Butcher's Bill", "trigger": "swing", "weapons": ["battleaxe"], "tags": ["attack", "melee", "bleeding", "area"], "requirement": "TwoHanded", "resource": "stamina",
+			"cost": 12, "costGrowth": 2, "damage": 110, "damageGrowth": 3, "area": 14, "values": { "burst": 12, "bleed": 20 },
+			"description": "Enemies killed by this burst for {burst}% of their own health, and everyone within {area} feet starts bleeding. Feed it big things.",
+			"hit": [
+				{ "do": "mark", "name": "wounds", "seconds": 6 },
+				{ "do": "damage", "amount": "hit * v.bleed / 100", "after": 1, "times": 6, "every": 1 }
+			],
+			"kill": [
+				{ "do": "burst", "form": "Skyrim.esm|0x0F3A8C" },
+				{ "do": "let", "name": "size", "value": "target.healthMax" },
+				{ "do": "all", "each": "others", "range": "area", "steps": [
+					{ "do": "damage", "amount": "let.size * v.burst / 100" },
+					{ "do": "mark", "name": "wounds", "seconds": 6 },
+					{ "do": "damage", "amount": "let.size * v.burst / 600", "after": 1, "times": 6, "every": 1 }
+				] }
+			] }
+	]
+}

@@ -1,0 +1,11 @@
+// What fights fill and skills spend. "each": what one point adds to your stats. "decay": how much it loses per second,
+// once nothing was gained for "keep" seconds. "points": true shows dots instead of a bar.
+{
+	"gauges": [
+		{ "id": "rage",      "name": "Fury",      "color": "#c0452e", "max": 30,  "decay": 10,  "keep": 3,  "each": { "attackDamage": 1 } },
+		{ "id": "glory",     "name": "Renown",     "color": "#d9b45a", "max": 100, "decay": 5,   "keep": 12 },
+		{ "id": "frenzy",    "name": "Tempo",    "color": "#6fae5a", "max": 3,   "decay": 100, "keep": 15, "points": true, "each": { "attackSpeed": 4, "castSpeed": 4 } },
+		{ "id": "endurance", "name": "Grit", "color": "#c98a4b", "max": 3,   "decay": 100, "keep": 15, "points": true, "each": { "guard": 4 } },
+		{ "id": "power",     "name": "Insight",     "color": "#6d8fd6", "max": 3,   "decay": 100, "keep": 15, "points": true, "each": { "critChance": 5 } }
+	]
+}

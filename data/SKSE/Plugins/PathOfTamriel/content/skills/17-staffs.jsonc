@@ -1,0 +1,27 @@
+// Staffs: whatever spell the staff holds, used in ways its maker didn't plan for. None of these use up its charge.
+{
+	"skills": [
+		{ "id": "planted-staff", "name": "Planted Staff", "trigger": "cast", "weapons": ["staff"], "tags": ["spell", "projectile", "duration", "cooldown"], "requirement": "Enchanting", "resource": "magicka",
+			"cost": 35, "costGrowth": 3, "cooldown": 14, "damage": 100, "projectiles": 1, "values": { "seconds": 12, "every": 1.2, "range": 70 },
+			"description": "Leaves the staff's echo standing here for {seconds} seconds. It fires at the nearest enemy every {every} seconds, and you keep the staff.",
+			"use": [
+				{ "do": "all", "at": "above", "distance": 5, "steps": [
+					{ "do": "burst", "form": "Skyrim.esm|0x0562F0" },
+					{ "do": "staff", "each": "near", "range": "v.range", "most": 1, "from": "spot", "to": "target", "count": "projectiles", "after": 0.5, "times": "v.seconds / v.every", "every": "v.every" }
+				] }
+			] },
+
+		{ "id": "shake-it", "name": "Shake It Until It Works", "trigger": "hold", "weapons": ["staff"], "tags": ["spell", "projectile", "channelled"], "requirement": "Enchanting", "resource": "magicka",
+			"cost": 9, "costGrowth": 3, "damage": 100, "projectiles": 1, "values": { "step": 6 },
+			"description": "Hold to fire the staff again and again. Every shot makes the next come {step}% sooner until you let go.",
+			"use": [
+				{ "do": "staff", "count": "projectiles" },
+				{ "do": "boon", "stat": "castSpeed", "amount": "v.step", "seconds": 1.5, "stacks": 40 }
+			] },
+
+		{ "id": "all-of-it-at-once", "name": "All of It at Once", "trigger": "cast", "weapons": ["staff"], "tags": ["spell", "projectile", "area", "cooldown"], "requirement": "Enchanting", "resource": "magicka",
+			"cost": 55, "costGrowth": 3, "cooldown": 9, "damage": 100, "projectiles": 12,
+			"description": "Fires the staff's spell in {projectiles} directions. Stand in the middle of things.",
+			"use": [ { "do": "staff", "from": "self", "to": "near", "count": "projectiles" } ] }
+	]
+}

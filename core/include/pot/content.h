@@ -1,6 +1,6 @@
 #pragma once
 
-#include "pot/util.h"
+#include "pot/script.h"
 
 #include <array>
 #include <map>
@@ -148,7 +148,9 @@ namespace pot
 			std::string         stat, op;  // op: more, add, set
 			std::vector<double> values;    // by soul gem grade
 		};
-		std::vector<Effect> effects;
+		std::vector<Effect>                        effects;
+		std::map<std::string, std::vector<double>> values;  // by soul gem grade too, for the formulas in its moments
+		Moments                                    moments;
 	};
 
 	struct Skill
@@ -159,9 +161,13 @@ namespace pot
 		std::string              resource;       // magicka, stamina
 		std::string              form;           // spell or effect it uses in the game
 		std::string              slot;           // empty, or "power" for skills that only fit the powers key
+		std::string              trigger;        // cast, hold, swing, shot, block or always: what sets it off
 		double                   cost{ 0 }, costGrowth{ 0 }, cooldown{ 0 }, damage{ 0 }, damageGrowth{ 0 }, reserve{ 0 };
 		double                   area{ 0 }, projectiles{ 0 }, dropWeight{ 100 };
 		bool                     enabled{ true };
+		std::map<std::string, double> values;  // its own numbers, for the formulas in its moments
+		std::map<std::string, double> spend;   // gauges it uses up
+		Moments                       moments;
 	};
 
 	struct Outcome
@@ -228,6 +234,7 @@ namespace pot
 		Table<SoulGem>               soulGems;
 		Table<Support>               supports;
 		Table<Skill>                 skills;
+		Table<Gauge>                 gauges;
 		Table<Outcome>               outcomes;
 		Table<LootSource>            lootSources;
 		Json                         names;           // word lists for Rare items

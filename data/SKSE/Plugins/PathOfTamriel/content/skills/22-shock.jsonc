@@ -1,0 +1,52 @@
+{
+	"skills": [
+		{ "id": "metal-carries", "name": "Metal Carries", "tags": ["spell", "projectile", "shock"], "requirement": "Destruction", "resource": "magicka",
+			"form": "Skyrim.esm|0x02DD29", "cost": 20, "costGrowth": 5, "damage": 20, "damageGrowth": 11, "projectiles": 1, "values": { "range": 25, "part": 70, "armour": 5 },
+			"description": "Jumps to every armoured enemy within {range} feet for {part}% damage, and {armour}% more for each 50 armour they wear. They paid good money for that armour.",
+			"hit": [
+				{ "do": "all", "each": "others", "range": "v.range", "if": "target.armoured", "steps": [
+					{ "do": "glow", "form": "Skyrim.esm|0x0D33A0", "seconds": 0.8 },
+					{ "do": "damage", "element": "shock", "amount": "hit * v.part / 100 * (1 + target.armour / 50 * v.armour / 100)" }
+				] }
+			] },
+
+		{ "id": "down-to-the-dregs", "name": "Down to the Dregs", "tags": ["spell", "projectile", "shock", "cooldown"], "requirement": "Destruction", "resource": "magicka",
+			"cost": 5, "damage": 20, "damageGrowth": 8, "cooldown": 3, "projectiles": 1, "values": { "each": 55 },
+			"description": "Spends every last drop of magicka you have on one bolt. Each point adds {each}% of a point of damage, before anything else makes it stronger.",
+			"use": [
+				{ "do": "let", "name": "all", "value": "self.magicka" },
+				{ "do": "restore", "on": "self", "what": "magicka", "amount": "0 - self.magicka" },
+				{ "do": "cast", "form": "Skyrim.esm|0x02DD29", "amount": "damage * (1 + let.all * v.each / 100 / 20)", "count": "projectiles" }
+			] },
+
+		{ "id": "everybody-out", "name": "Everybody Out of the Water", "tags": ["spell", "area", "shock", "cooldown"], "requirement": "Destruction", "resource": "magicka",
+			"cost": 24, "costGrowth": 5, "damage": 26, "damageGrowth": 11, "cooldown": 4, "area": 14, "values": { "wet": 200, "far": 90 },
+			"description": "Shocks everyone within {area} feet of where you look. Anyone standing in water takes {wet}% more, and water carries it {far} feet. Fishing was never this easy.",
+			"use": [
+				{ "do": "all", "at": "aim", "steps": [
+					{ "do": "burst", "form": "Skyrim.esm|0x0D13E8", "size": 90 },
+					{ "do": "all", "each": "near", "range": "v.far", "if": "target.water", "steps": [
+						{ "do": "glow", "form": "Skyrim.esm|0x0D33A0", "seconds": 1 },
+						{ "do": "damage", "element": "shock", "amount": "damage * (1 + v.wet / 100)" }
+					] },
+					{ "do": "damage", "each": "near", "range": "area", "if": "!target.water", "element": "shock", "amount": "damage" }
+				] }
+			] },
+
+		{ "id": "tall-people-problems", "name": "Tall People Problems", "tags": ["spell", "projectile", "shock", "duration", "cooldown"], "requirement": "Destruction", "resource": "magicka",
+			"cost": 45, "costGrowth": 5, "damage": 22, "damageGrowth": 11, "cooldown": 9, "projectiles": 1, "values": { "seconds": 7, "range": 60, "height": 45 },
+			"description": "Lightning comes down on an enemy within {range} feet twice a second for {seconds} seconds, for more damage the bigger it is. Giants, dragons and the unusually proud should duck.",
+			"use": [ { "do": "cast", "each": "near", "at": "self", "range": "v.range", "most": 1, "form": "Skyrim.esm|0x02DD29", "from": "above", "to": "target", "height": "v.height", "amount": "damage * target.size * target.size", "count": "projectiles", "times": "v.seconds * 2", "every": 0.5 } ] },
+
+		{ "id": "borrowed-storm", "name": "Borrowed Storm", "tags": ["spell", "area", "shock", "duration", "cooldown"], "requirement": "Destruction", "resource": "magicka",
+			"cost": 30, "costGrowth": 5, "damage": 30, "damageGrowth": 11, "cooldown": 8, "area": 18, "spend": { "power": 3 }, "values": { "times": 12 },
+			"description": "Uses 3 Insight. Everything you were about to understand leaves at once: {times} shocks in two seconds, each to someone within {area} feet of you, and each a little stronger than the last.",
+			"use": [ { "do": "all", "times": "v.times", "every": 0.16, "at": "self", "steps": [
+				{ "do": "all", "each": "near", "range": "area", "chance": 60, "most": 2, "steps": [
+					{ "do": "glow", "form": "Skyrim.esm|0x0D33A0", "seconds": 0.5 },
+					{ "do": "damage", "element": "shock", "amount": "damage * (1 + i * 0.08)" },
+					{ "do": "stagger", "strength": 0.3 }
+				] }
+			] } ] }
+	]
+}

@@ -1,0 +1,67 @@
+{
+	"skills": [
+		{ "id": "thin-ice", "name": "Thin Ice", "tags": ["spell", "area", "frost", "duration", "cooldown"], "requirement": "Destruction", "resource": "magicka",
+			"cost": 26, "costGrowth": 5, "damage": 16, "damageGrowth": 11, "cooldown": 7, "area": 16, "values": { "seconds": 9, "speed": 5 },
+			"description": "Freezes the ground for {seconds} seconds. Anyone who runs on it falls over and slides. Anyone who walks carefully is fine. Nobody has ever walked carefully at you.",
+			"use": [
+				{ "do": "all", "at": "aim", "steps": [
+					{ "do": "burst", "form": "Skyrim.esm|0x078C12", "size": 90 },
+					{ "do": "all", "each": "near", "range": "area", "if": "target.speed > v.speed && !target.slipped", "times": "v.seconds * 3", "every": 0.33, "steps": [
+						{ "do": "mark", "name": "slipped", "seconds": 2.5 },
+						{ "do": "damage", "element": "frost", "amount": "damage" },
+						{ "do": "launch", "away": 12, "up": 5 }
+					] }
+				] }
+			] },
+
+		{ "id": "ice-sculpture", "name": "Ice Sculpture", "tags": ["spell", "projectile", "frost", "duration"], "requirement": "Destruction", "resource": "magicka",
+			"form": "Skyrim.esm|0x02B96C", "cost": 18, "costGrowth": 5, "damage": 20, "damageGrowth": 11, "projectiles": 1, "area": 12, "values": { "hits": 4, "seconds": 4, "shatter": 300 },
+			"description": "Four spikes make a sculpture: at {hits} hits the enemy freezes solid for {seconds} seconds. The next one shatters it for {shatter}% damage, half of that to everyone within {area} feet. Art is subjective.",
+			"hit": [
+				{ "do": "let", "name": "solid", "value": "target.sculpted" },
+				{ "do": "all", "if": "let.solid", "steps": [
+					{ "do": "unmark", "name": "sculpted" },
+					{ "do": "burst", "at": "target", "form": "Skyrim.esm|0x078C12", "size": 90 },
+					{ "do": "damage", "element": "frost", "amount": "hit * v.shatter / 100" },
+					{ "do": "damage", "each": "others", "range": "area", "element": "frost", "amount": "hit * v.shatter / 200" }
+				] },
+				{ "do": "all", "if": "!let.solid", "steps": [
+					{ "do": "mark", "name": "chilled", "seconds": 8 },
+					{ "do": "all", "if": "target.chilled >= v.hits", "steps": [
+						{ "do": "unmark", "name": "chilled" },
+						{ "do": "mark", "name": "sculpted", "seconds": "v.seconds" },
+						{ "do": "glow", "form": "Skyrim.esm|0x0DC20D", "seconds": "v.seconds" },
+						{ "do": "sway", "what": "paralysis", "seconds": "v.seconds" }
+					] }
+				] }
+			] },
+
+		{ "id": "out-of-breath", "name": "Out of Breath", "trigger": "cast", "tags": ["spell", "projectile", "frost"], "requirement": "Destruction", "resource": "magicka",
+			"form": "Skyrim.esm|0x02B96C", "cost": 14, "costGrowth": 5, "damage": 18, "damageGrowth": 11, "projectiles": 1, "values": { "drain": 150, "seconds": 2 },
+			"description": "The cold goes for the lungs: {drain}% of the damage is taken from stamina as well. An enemy with none left sits down for {seconds} seconds to have a think.",
+			"hit": [
+				{ "do": "restore", "on": "target", "what": "stamina", "amount": "0 - hit * v.drain / 100" },
+				{ "do": "sway", "if": "target.staminaPart < 1", "what": "paralysis", "seconds": "v.seconds" }
+			] },
+
+		{ "id": "icicle-ceiling", "name": "Mind Your Head", "tags": ["spell", "projectile", "area", "frost", "cooldown"], "requirement": "Destruction", "resource": "magicka",
+			"cost": 38, "costGrowth": 5, "damage": 24, "damageGrowth": 11, "cooldown": 5, "projectiles": 9, "area": 13, "values": { "height": 40 },
+			"description": "{projectiles} icicles that were definitely hanging there already fall on the spot you look at. Works outdoors, too.",
+			"use": [ { "do": "cast", "at": "aim", "form": "Skyrim.esm|0x02B96C", "from": "above", "to": "spot", "height": "v.height", "spread": "area", "amount": "damage", "count": 1, "times": "projectiles", "every": 0.12 } ] },
+
+		{ "id": "fresh-ice", "name": "Fresh Ice", "tags": ["spell", "area", "frost", "movement", "cooldown"], "requirement": "Destruction", "resource": "magicka",
+			"cost": 20, "costGrowth": 5, "damage": 18, "damageGrowth": 11, "cooldown": 5, "area": 7, "values": { "speed": 42, "seconds": 1.6, "slow": 40 },
+			"description": "Slide forward on a strip of ice for {seconds} seconds. Whoever is in the way gets {slow}% slower and falls over, in that order.",
+			"use": [
+				{ "do": "dash", "way": "forward", "speed": "v.speed", "seconds": "v.seconds" },
+				{ "do": "all", "times": "v.seconds * 10", "every": 0.1, "at": "self", "steps": [
+					{ "do": "all", "each": "near", "range": "area", "if": "!target.slidInto", "steps": [
+						{ "do": "mark", "name": "slidInto", "seconds": 3 },
+						{ "do": "damage", "element": "frost", "amount": "damage" },
+						{ "do": "afflict", "what": "speed", "amount": "v.slow", "seconds": 5 },
+						{ "do": "launch", "away": 10, "up": 6 }
+					] }
+				] }
+			] }
+	]
+}

@@ -1,0 +1,91 @@
+// Swords and greatswords: timing, speed and nerve.
+{
+	"skills": [
+		{ "id": "cut-short", "name": "Cut Short", "trigger": "swing", "weapons": ["sword"], "tags": ["attack", "melee"], "requirement": "OneHanded|TwoHanded", "resource": "stamina",
+			"cost": 6, "costGrowth": 2, "damage": 105, "damageGrowth": 3, "values": { "window": 1, "extra": 100 },
+			"description": "A raised guard hides a swing. Attack within {window} second of blocking, and the cut lands for {extra}% more and gives you 1 Tempo.",
+			"swing": [ { "do": "mark", "on": "self", "name": "fromGuard", "seconds": 1.2, "if": "self.sinceBlock < v.window" } ],
+			"hit": [
+				{ "do": "damage", "if": "self.fromGuard", "amount": "hit * v.extra / 100" },
+				{ "do": "gauge", "if": "self.fromGuard", "name": "frenzy", "add": 1 }
+			] },
+
+		{ "id": "runaway-edge", "name": "Runaway Edge", "trigger": "swing", "weapons": ["sword"], "tags": ["attack", "melee"], "requirement": "OneHanded|TwoHanded", "resource": "stamina",
+			"cost": 4, "costGrowth": 2, "damage": 85, "damageGrowth": 3, "values": { "faster": 7, "seconds": 4 },
+			"description": "Every hit makes you swing {faster}% faster for {seconds} seconds. There is no limit. Nobody checked.",
+			"hit": [ { "do": "boon", "stat": "attackSpeed", "amount": "v.faster", "seconds": "v.seconds", "stacks": 100 } ] },
+
+		{ "id": "headsmans-promise", "name": "Headsman's Promise", "trigger": "swing", "weapons": ["sword"], "tags": ["attack", "melee"], "requirement": "OneHanded|TwoHanded", "resource": "stamina",
+			"cost": 9, "costGrowth": 2, "damage": 115, "damageGrowth": 3, "values": { "limit": 15, "scare": 20, "seconds": 5 },
+			"description": "Enemies this leaves below {limit}% health die on the spot, and everyone within {scare} feet who saw it runs.",
+			"hit": [ { "do": "slay", "after": 0.05, "if": "!target.dead && target.healthPart < v.limit" } ],
+			"kill": [
+				{ "do": "sway", "each": "others", "range": "v.scare", "what": "fear", "seconds": "v.seconds" },
+				{ "do": "gauge", "name": "glory", "add": 10 }
+			] },
+
+		{ "id": "run-through", "name": "Run Through", "trigger": "cast", "weapons": ["sword"], "tags": ["attack", "melee", "area", "cooldown", "movement"], "requirement": "OneHanded|TwoHanded", "resource": "stamina",
+			"cost": 18, "costGrowth": 2, "damage": 120, "damageGrowth": 3, "cooldown": 4, "area": 7, "values": { "speed": 60, "seconds": 0.35, "run": 15 },
+			"description": "Rush forward with the blade out and cut everyone you pass. {run}% more damage for every second you were already sprinting, up to ten.",
+			"use": [
+				{ "do": "let", "name": "run", "value": "1 + min(self.sprint, 10) * v.run / 100" },
+				{ "do": "dash", "way": "forward", "speed": "v.speed", "seconds": "v.seconds" },
+				{ "do": "all", "times": 6, "every": 0.07, "at": "self", "steps": [
+					{ "do": "all", "each": "near", "range": "area", "if": "!target.passed", "steps": [
+						{ "do": "mark", "name": "passed", "seconds": 0.6 },
+						{ "do": "damage", "amount": "blow * let.run" },
+						{ "do": "stagger", "strength": 0.4 }
+					] }
+				] }
+			] },
+
+		{ "id": "cut-that-waits", "name": "Cut That Waits", "trigger": "swing", "weapons": ["sword"], "tags": ["attack", "melee", "area"], "requirement": "OneHanded|TwoHanded", "resource": "stamina",
+			"cost": 10, "costGrowth": 2, "damage": 90, "damageGrowth": 3, "area": 5, "values": { "seconds": 5, "part": 45 },
+			"description": "Your swing stays behind in the air for {seconds} seconds and cuts whoever stands in it for {part}% damage, twice a second. Swing at a doorway, then step back.",
+			"swing": [
+				{ "do": "all", "at": "ahead", "distance": 5, "steps": [
+					{ "do": "burst", "form": "Dragonborn.esm|0x03D380", "size": 40, "after": 0.4 },
+					{ "do": "glow", "each": "near", "range": "area", "form": "Skyrim.esm|0x0D2057", "seconds": 0.5, "after": 0.8, "times": "v.seconds * 2", "every": 0.5 },
+					{ "do": "damage", "each": "near", "range": "area", "amount": "blow * v.part / 100", "after": 0.8, "times": "v.seconds * 2", "every": 0.5 }
+				] }
+			] },
+
+		{ "id": "red-edge", "name": "Red Edge", "trigger": "swing", "weapons": ["sword"], "tags": ["attack", "melee", "projectile"], "requirement": "OneHanded|TwoHanded", "resource": "stamina",
+			"cost": 11, "costGrowth": 3, "damage": 90, "damageGrowth": 3, "projectiles": 1, "values": { "part": 80 },
+			"description": "Each swing throws its own edge ahead of you for {part}% damage. Power attacks throw it standing up, and it goes through whole lines.",
+			"swing": [
+				{ "do": "cast", "if": "!heavy", "form": "Dragonborn.esm|0x01AEAE", "amount": "blow * v.part / 100", "count": "projectiles", "after": 0.25 },
+				{ "do": "cast", "if": "heavy", "form": "Dragonborn.esm|0x033A27", "amount": "blow * v.part / 50", "count": "projectiles", "after": 0.45 }
+			] },
+
+		{ "id": "one-at-a-time", "name": "One at a Time", "trigger": "cast", "weapons": ["sword"], "tags": ["attack", "melee", "cooldown", "duration"], "requirement": "OneHanded|TwoHanded", "resource": "stamina",
+			"cost": 20, "costGrowth": 2, "cooldown": 18, "damage": 100, "values": { "seconds": 7, "range": 40, "more": 35, "heal": 30 },
+			"description": "Call out one enemy. For {seconds} seconds the others wait their turn, as people here strangely do, and you deal {more}% more damage. Win in time to heal {heal}% and gain 30 Renown.",
+			"use": [
+				{ "do": "all", "if": "target.healthMax", "steps": [
+					{ "do": "mark", "name": "calledOut", "seconds": "v.seconds" },
+					{ "do": "glow", "form": "Skyrim.esm|0x0FE68C", "seconds": "v.seconds" },
+					{ "do": "sway", "each": "others", "range": "v.range", "what": "calm", "seconds": "v.seconds" },
+					{ "do": "boon", "stat": "skillDamage", "amount": "v.more", "seconds": "v.seconds" },
+					{ "do": "boon", "stat": "attackDamage", "amount": "v.more", "seconds": "v.seconds" },
+					{ "do": "all", "times": "v.seconds * 4", "every": 0.25, "if": "target.calledOut && target.dead", "steps": [
+						{ "do": "unmark", "name": "calledOut" },
+						{ "do": "restore", "what": "health", "amount": "self.healthMax * v.heal / 100" },
+						{ "do": "gauge", "name": "glory", "add": 30 }
+					] }
+				] }
+			] },
+
+		{ "id": "wide-berth", "name": "Wide Berth", "trigger": "swing", "weapons": ["greatsword"], "tags": ["attack", "melee", "area"], "requirement": "TwoHanded", "resource": "stamina",
+			"cost": 14, "costGrowth": 2, "damage": 95, "damageGrowth": 3, "area": 10, "values": { "part": 70, "crowd": 15, "push": 14 },
+			"description": "The swing goes all the way round. Everyone within {area} feet takes {part}% damage, and {crowd}% more for each enemy it catches, and is thrown back.",
+			"swing": [
+				{ "do": "all", "after": 0.45, "at": "self", "steps": [
+					{ "do": "all", "each": "near", "range": "area", "steps": [
+						{ "do": "damage", "amount": "blow * v.part / 100 * (1 + found * v.crowd / 100)" },
+						{ "do": "launch", "away": "v.push", "up": 5 }
+					] }
+				] }
+			] }
+	]
+}

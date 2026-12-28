@@ -38,6 +38,14 @@
 		{ "id": "castSpeed",    "name": "Cast speed",           "text": "{0}% faster casting",            "apply": "engine" },
 		{ "id": "skillCost",    "name": "Skill cost",           "text": "Skills cost {0}% less",          "apply": "engine" },
 		{ "id": "cooldownRate", "name": "Cooldown speed",       "text": "{0}% faster cooldowns",          "apply": "engine" },
+		{ "id": "skillDamage",  "name": "Skill damage",         "text": "{0}% more skill damage",         "apply": "engine" },
+		{ "id": "guard",        "name": "Damage taken",         "text": "{0}% less damage taken",         "apply": "engine" },
+		{ "id": "anyStamina",   "name": "Easy breathing",          "text": "Skills only need a little stamina left", "apply": "engine" },
+		{ "id": "safeFall",     "name": "Safe landing",         "text": "Falling doesn't hurt you",       "apply": "engine" },
+		{ "id": "unseen",       "name": "Invisibility",         "text": "Enemies can't see you",          "apply": "actorValue", "actorValue": "Invisibility" },
+		{ "id": "quiet",        "name": "Silence",              "text": "You make {0}% less noise",       "apply": "actorValue", "actorValue": "MovementNoiseMult", "scale": -0.01 },
+		{ "id": "burdenLimit",  "name": "Carry weight",         "text": "+{0} carry weight",              "apply": "actorValue", "actorValue": "CarryWeight" },
+		{ "id": "sneakSkill",   "name": "Sneaking",             "text": "+{0} Sneak",                     "apply": "actorValue", "actorValue": "Sneak" },
 		{ "id": "lootRarity",   "name": "Loot rarity",          "text": "{0}% more Magic and Rare loot",  "apply": "engine" }
 	]
 }

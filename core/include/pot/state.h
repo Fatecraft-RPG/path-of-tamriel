@@ -9,6 +9,7 @@ namespace pot
 	{
 		std::uint64_t main{ 0 }, off{ 0 };
 		std::string   power, middle;
+		std::vector<std::string> always;  // always-on skills
 	};
 
 	/// A stack of materials lying in the world. Picking it up adds it to the wallet.

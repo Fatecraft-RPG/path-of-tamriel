@@ -1,0 +1,90 @@
+// Maces and warhammers: weight, armour and gravity.
+{
+	"skills": [
+		{ "id": "giants-handshake", "name": "Giant's Handshake", "trigger": "swing", "weapons": ["blunt"], "tags": ["attack", "melee", "cooldown", "launch"], "requirement": "OneHanded|TwoHanded", "resource": "stamina",
+			"cost": 16, "costGrowth": 2, "damage": 120, "damageGrowth": 3, "cooldown": 4, "area": 8, "values": { "up": 42, "perFoot": 9 },
+			"description": "Everyone remembers their first giant. Sends an enemy into the sky. When it lands, it and whoever it lands on take {perFoot}% damage for every foot it fell.",
+			"hit": [
+				{ "do": "launch", "up": "v.up / max(0.7, target.size)", "away": 5, "landing": [
+					{ "do": "burst", "form": "Skyrim.esm|0x072675", "size": 70 },
+					{ "do": "damage", "amount": "hit * fall * v.perFoot / 100" },
+					{ "do": "damage", "each": "others", "range": "area", "amount": "hit * fall * v.perFoot / 100" }
+				] }
+			] },
+
+		{ "id": "skull-ball", "name": "Skullball", "trigger": "swing", "weapons": ["blunt"], "tags": ["attack", "melee", "area", "launch"], "requirement": "OneHanded|TwoHanded", "resource": "stamina",
+			"cost": 9, "costGrowth": 2, "damage": 100, "damageGrowth": 3, "area": 9, "values": { "speed": 55, "crash": 130 },
+			"description": "Hit an enemy that is staggered, on the ground or in the air, and it flies the way you are looking. Whoever it crashes into takes {crash}% damage too.",
+			"hit": [
+				{ "do": "stagger", "if": "!target.down && !target.staggered && !target.air", "strength": 0.5 },
+				{ "do": "launch", "if": "target.down || target.staggered || target.air", "away": "v.speed", "up": 9, "landing": [
+					{ "do": "damage", "amount": "hit * v.crash / 100 * (1 + slam)" },
+					{ "do": "damage", "each": "others", "range": "area", "amount": "hit * v.crash / 100" }
+				] }
+			] },
+
+		{ "id": "come-down-hard", "name": "Come Down Hard", "trigger": "cast", "weapons": ["blunt"], "tags": ["attack", "melee", "area", "movement", "cooldown"], "requirement": "OneHanded|TwoHanded", "resource": "stamina",
+			"cost": 20, "costGrowth": 2, "damage": 130, "damageGrowth": 3, "cooldown": 5, "area": 14, "values": { "up": 26, "forward": 20, "perFoot": 8 },
+			"description": "Leap, and land hammer first. {perFoot}% more damage for every foot you fell, and falling never hurts you while you do it. Already falling off a mountain? Use it then.",
+			"use": [
+				{ "do": "dash", "way": "forward", "speed": "if(self.air, 6, v.forward)", "up": "if(self.air, -40, v.up)", "seconds": 0.3, "landing": [
+					{ "do": "burst", "form": "Skyrim.esm|0x105CFF", "size": 100 },
+					{ "do": "all", "each": "near", "range": "area", "steps": [
+						{ "do": "damage", "amount": "blow * (1 + fall * v.perFoot / 100)" },
+						{ "do": "launch", "up": "min(12 + fall / 3, 40)", "away": 8 }
+					] }
+				] }
+			] },
+
+		{ "id": "borrowed-plate", "name": "Borrowed Plate", "trigger": "swing", "weapons": ["blunt"], "tags": ["attack", "melee", "duration"], "requirement": "OneHanded|TwoHanded", "resource": "stamina",
+			"cost": 7, "costGrowth": 2, "damage": 95, "damageGrowth": 3, "values": { "take": 12, "seconds": 15, "most": 15 },
+			"description": "Every hit beats {take} armour off the enemy and onto you for {seconds} seconds, up to {most} times.",
+			"hit": [
+				{ "do": "afflict", "what": "armour", "amount": "v.take", "seconds": "v.seconds" },
+				{ "do": "boon", "stat": "armour", "amount": "v.take", "seconds": "v.seconds", "stacks": "v.most" }
+			] },
+
+		{ "id": "ring-the-bell", "name": "Ring the Bell", "trigger": "swing", "weapons": ["blunt"], "tags": ["attack", "melee", "area"], "requirement": "OneHanded|TwoHanded", "resource": "stamina",
+			"cost": 9, "costGrowth": 2, "damage": 95, "damageGrowth": 3, "area": 6, "values": { "ring": 45 },
+			"description": "Heavy armour makes a good bell. Hits on armoured enemies ring out for {ring}% damage and stagger everyone nearby. The better the armour, the further it carries.",
+			"hit": [
+				{ "do": "all", "if": "target.armoured", "steps": [
+					{ "do": "let", "name": "reach", "value": "area + min(target.armour, 600) / 25" },
+					{ "do": "sound", "form": "Skyrim.esm|0x0D4B2F" },
+					{ "do": "stagger", "strength": 0.7 },
+					{ "do": "all", "each": "others", "range": "let.reach", "steps": [
+						{ "do": "damage", "amount": "hit * v.ring / 100" },
+						{ "do": "stagger", "strength": 0.5 }
+					] }
+				] }
+			] },
+
+		{ "id": "sworn-to-carry", "name": "Sworn to Carry", "trigger": "swing", "weapons": ["blunt"], "tags": ["attack", "melee"], "requirement": "OneHanded|TwoHanded", "resource": "stamina",
+			"cost": 10, "costGrowth": 2, "damage": 90, "damageGrowth": 3, "values": { "each": 20, "over": 60 },
+			"description": "Put your back into it, and everything on it. {each}% more damage for every 100 weight you carry, and {over}% more again while you carry too much to run.",
+			"hit": [ { "do": "damage", "amount": "hit * (self.burden / 100 * v.each + if(self.burdenPart > 100, v.over, 0)) / 100" } ] },
+
+		{ "id": "stay-down", "name": "Stay Down", "trigger": "swing", "weapons": ["blunt"], "tags": ["attack", "melee"], "requirement": "OneHanded|TwoHanded", "resource": "stamina",
+			"cost": 10, "costGrowth": 2, "damage": 95, "damageGrowth": 3, "values": { "more": 45, "seconds": 0.9 },
+			"description": "Hits stagger. Hitting an enemy that is staggered or on the ground deals {more}% more damage and starts its getting up all over again.",
+			"hit": [
+				{ "do": "damage", "if": "target.down || target.staggered", "amount": "hit * v.more / 100" },
+				{ "do": "sway", "if": "target.down", "what": "paralysis", "seconds": "v.seconds" },
+				{ "do": "stagger", "if": "!target.down", "strength": 0.8 }
+			] },
+
+		{ "id": "tent-peg", "name": "Tent Peg", "trigger": "swing", "weapons": ["warhammer"], "tags": ["attack", "melee", "duration"], "requirement": "TwoHanded", "resource": "stamina",
+			"cost": 12, "costGrowth": 2, "damage": 110, "damageGrowth": 3, "values": { "slow": 25, "blows": 4, "seconds": 5, "soft": 80 },
+			"description": "Drives an enemy into the ground. Each blow slows it by {slow}%. After {blows} it is stuck for {seconds} seconds, and {soft} armour softer.",
+			"hit": [
+				{ "do": "mark", "name": "pegged", "seconds": 8 },
+				{ "do": "afflict", "what": "speed", "amount": "v.slow", "seconds": 8 },
+				{ "do": "all", "if": "target.pegged >= v.blows", "steps": [
+					{ "do": "unmark", "name": "pegged" },
+					{ "do": "burst", "form": "Skyrim.esm|0x0E7722", "size": 60 },
+					{ "do": "sway", "what": "paralysis", "seconds": "v.seconds" },
+					{ "do": "afflict", "what": "armour", "amount": "v.soft", "seconds": "v.seconds + 3" }
+				] }
+			] }
+	]
+}

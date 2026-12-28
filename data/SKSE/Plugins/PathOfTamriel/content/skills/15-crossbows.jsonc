@@ -1,0 +1,72 @@
+// Crossbows: force, patience and Dwemer engineering without the manual.
+{
+	"skills": [
+		{ "id": "through-the-door", "name": "Through the Door", "trigger": "shot", "weapons": ["crossbow"], "tags": ["attack", "ranged", "projectile", "launch"], "requirement": "Archery", "resource": "stamina",
+			"cost": 10, "costGrowth": 2, "damage": 95, "damageGrowth": 3, "area": 7, "values": { "speed": 55, "wall": 140 },
+			"description": "The bolt takes the enemy with it. If something solid stops them, both the enemy and whoever stands there take {wall}% damage.",
+			"hit": [
+				{ "do": "launch", "away": "v.speed", "up": 5, "landing": [
+					{ "do": "all", "if": "slam", "steps": [
+						{ "do": "burst", "form": "Skyrim.esm|0x0E7722", "size": 50 },
+						{ "do": "damage", "amount": "hit * v.wall / 100" },
+						{ "do": "damage", "each": "others", "range": "area", "amount": "hit * v.wall / 100" }
+					] }
+				] }
+			] },
+
+		{ "id": "loaded-before-breakfast", "name": "Loaded Before Breakfast", "trigger": "shot", "weapons": ["crossbow"], "tags": ["attack", "ranged", "projectile"], "requirement": "Archery", "resource": "stamina",
+			"cost": 9, "costGrowth": 2, "damage": 90, "damageGrowth": 3, "values": { "window": 4, "more": 120 },
+			"description": "The first shot within {window} seconds of drawing your crossbow deals {more}% more damage. Put it away and take it out again. It is still faster than reloading.",
+			"swing": [ { "do": "mark", "on": "self", "name": "freshlyDrawn", "seconds": 3, "if": "self.drawn < v.window" } ],
+			"hit": [ { "do": "damage", "if": "self.freshlyDrawn", "amount": "hit * v.more / 100" } ] },
+
+		{ "id": "steam-builds", "name": "Steam Builds", "trigger": "shot", "weapons": ["crossbow"], "tags": ["attack", "ranged", "projectile", "area"], "requirement": "Archery", "resource": "stamina",
+			"cost": 9, "costGrowth": 2, "damage": 90, "damageGrowth": 3, "values": { "each": 1, "most": 8, "part": 60, "spread": 5 },
+			"description": "It hisses while you wait. For every {each} second you hold your fire, the next shot sends one more bolt for {part}% damage, up to {most}.",
+			"swing": [
+				{ "do": "let", "name": "bolts", "value": "min(v.most, floor(self.sinceShot / v.each))" },
+				{ "do": "all", "if": "let.bolts >= 1", "steps": [
+					{ "do": "shoot", "count": "let.bolts", "spread": "v.spread", "part": "damage * v.part / 100" },
+					{ "do": "burst", "form": "Dragonborn.esm|0x026629", "at": "ahead", "distance": 5, "size": 40 }
+				] }
+			] },
+
+		{ "id": "sticky-powder", "name": "Sticky Powder", "trigger": "shot", "weapons": ["crossbow"], "tags": ["attack", "ranged", "projectile", "area", "fire", "duration"], "requirement": "Archery", "resource": "stamina",
+			"cost": 10, "costGrowth": 2, "damage": 75, "damageGrowth": 3, "area": 12, "values": { "fuse": 2.5, "boom": 90 },
+			"description": "Bolts tipped with powder. {fuse} seconds after the first one hits, all that are stuck in that enemy blow up together for {boom}% damage each.",
+			"hit": [
+				{ "do": "all", "if": "!target.powder", "steps": [
+					{ "do": "all", "after": "v.fuse", "at": "target", "steps": [
+						{ "do": "let", "name": "bolts", "value": "max(1, target.powder)" },
+						{ "do": "unmark", "name": "powder" },
+						{ "do": "burst", "form": "Skyrim.esm|0x0FBFE9", "size": 100 },
+						{ "do": "damage", "each": "near", "range": "area", "element": "fire", "amount": "hit * let.bolts * v.boom / 100" }
+					] }
+				] },
+				{ "do": "mark", "name": "powder", "seconds": "v.fuse + 1" }
+			] },
+
+		{ "id": "and-the-next-one", "name": "And the Next One", "trigger": "shot", "weapons": ["crossbow"], "tags": ["attack", "ranged", "projectile"], "requirement": "Archery", "resource": "stamina",
+			"cost": 9, "costGrowth": 2, "damage": 95, "damageGrowth": 3, "values": { "part": 80, "most": 6 },
+			"description": "The bolt comes out of the back of one enemy and goes on to the next, up to {most} times, keeping {part}% of its strength each time. Armour doesn't slow it.",
+			"swing": [ { "do": "unmark", "on": "self", "name": "passes" } ],
+			"hit": [
+				{ "do": "damage", "amount": "hit * min(target.armour, 500) / 1000" },
+				{ "do": "mark", "name": "wentThrough", "seconds": 1 },
+				{ "do": "mark", "on": "self", "name": "passes", "seconds": 5 },
+				{ "do": "damage", "each": "others", "range": 30, "most": 1, "if": "!target.wentThrough", "amount": "hit * v.part / 100" },
+				{ "do": "shoot", "if": "self.passes <= v.most", "from": "behind", "to": "away", "part": "damage * v.part / 100" }
+			] },
+
+		{ "id": "winch", "name": "Winch", "trigger": "shot", "weapons": ["crossbow"], "tags": ["attack", "ranged", "projectile", "movement", "cooldown"], "requirement": "Archery", "resource": "stamina",
+			"cost": 14, "costGrowth": 2, "damage": 90, "damageGrowth": 3, "cooldown": 4, "area": 9, "values": { "speed": 85, "arrive": 80 },
+			"description": "The bolt drags you along behind it, to a wall, a roof, a ledge or somebody's chest. Arriving at an enemy deals {arrive}% damage around you.",
+			"land": [ { "do": "dash", "way": "spot", "speed": "v.speed" } ],
+			"hit": [
+				{ "do": "dash", "way": "target", "speed": "v.speed", "landing": [
+					{ "do": "damage", "each": "near", "range": "area", "amount": "hit * v.arrive / 100" },
+					{ "do": "stagger", "each": "near", "range": "area", "strength": 0.6 }
+				] }
+			] }
+	]
+}

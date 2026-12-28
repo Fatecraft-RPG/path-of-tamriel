@@ -1,0 +1,44 @@
+// How to read and change skills.
+//
+// "trigger" says what sets a skill off:
+//   cast    pressing its button              hold   again and again while the button is held
+//   swing   your next swing                  shot   your next arrow or bolt
+//   block   blocking and bashing             always on for as long as it is switched on, and holds back "reserve" percent
+//
+// "damage" is the strength at level 1: a number for spells, a percentage of the weapon's damage for attacks.
+// "damageGrowth" and "costGrowth" are percent per level. "spend" uses up a gauge. "weapons" lists the item classes or tags
+// it needs in the hand; leave it out to allow any. "requirement" is the Skyrim skill that tomes ask for; a | means the
+// better one counts. "values" are the skill's own numbers. Descriptions show them as {name}, so they always tell the truth.
+//
+// Then come its moments, each with a list of steps: use, release, swing, hit, kill, land, bash, block, hurt, landing,
+// second, eat, sneak and jump. A step does one thing ("do") and can carry
+//   "if": a formula that must not be 0      "chance": percent           "after": seconds to wait
+//   "times", "every": do it again           "each": near, front, others, corpses or marked:<mark>, within "range" feet
+//   "on": self or target                    "at": self, target, aim, ahead, above or behind, "distance" feet away
+// Numbers can be formulas. They know damage, blow (this weapon's damage times the skill's), hit (what the blow just did),
+// level, area, fall, self.<trait>, target.<trait>, v.<value>, let.<name>, the gauges and every mark.
+// docs/skill-language.md lists every step and trait. Mistakes are listed in the game under Settings.
+{
+	"skills": [
+		// The plain attacks. They need no tome, and supports in the weapon's sockets work on them.
+		{ "id": "strike", "name": "Plain attack", "status": "basic", "enabled": false, "trigger": "swing", "tags": ["attack", "melee"], "resource": "stamina", "damage": 100, "description": "Your weapon's normal swing, used when it has no skill." },
+		{ "id": "shot", "name": "Plain shot", "status": "basic", "enabled": false, "trigger": "shot", "tags": ["attack", "ranged"], "resource": "stamina", "damage": 100, "description": "Your bow's normal shot, used when it has no skill." },
+
+		// Skyrim's own, kept because they already fit.
+		{ "id": "firebolt", "name": "Firebolt", "tags": ["spell", "projectile", "fire"], "requirement": "Destruction", "resource": "magicka",
+			"form": "Skyrim.esm|0x012FD0", "cost": 14, "costGrowth": 5, "damage": 25, "damageGrowth": 11, "projectiles": 1,
+			"description": "Throws a bolt of fire that sets enemies alight." },
+		{ "id": "ice-spike", "name": "Ice Spike", "tags": ["spell", "projectile", "frost"], "requirement": "Destruction", "resource": "magicka",
+			"form": "Skyrim.esm|0x02B96C", "cost": 16, "costGrowth": 5, "damage": 25, "damageGrowth": 11, "projectiles": 1,
+			"description": "Throws a spike of ice that slows enemies and drains their stamina." },
+		{ "id": "lightning-bolt", "name": "Lightning Bolt", "tags": ["spell", "projectile", "shock"], "requirement": "Destruction", "resource": "magicka",
+			"form": "Skyrim.esm|0x02DD29", "cost": 18, "costGrowth": 5, "damage": 25, "damageGrowth": 11, "projectiles": 1,
+			"description": "Strikes at once with a bolt of lightning that drains magicka." },
+		{ "id": "fireball", "name": "Fireball", "tags": ["spell", "projectile", "area", "fire", "cooldown"], "requirement": "Destruction", "resource": "magicka",
+			"form": "Skyrim.esm|0x01C789", "cost": 40, "costGrowth": 5, "damage": 40, "damageGrowth": 11, "projectiles": 1, "area": 15, "cooldown": 4,
+			"description": "Throws a ball of fire that explodes where it lands." },
+		{ "id": "fast-healing", "name": "Fast Healing", "tags": ["spell", "healing", "cooldown"], "requirement": "Restoration", "resource": "magicka",
+			"form": "Skyrim.esm|0x02F3B8", "cost": 45, "costGrowth": 4, "damage": 50, "damageGrowth": 9, "cooldown": 6,
+			"description": "Heals you at once." }
+	]
+}

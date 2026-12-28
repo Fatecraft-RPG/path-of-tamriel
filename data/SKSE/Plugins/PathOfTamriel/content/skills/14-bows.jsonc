@@ -1,0 +1,73 @@
+// Bows: everyone ends up a stealth archer, so these make the most of it.
+{
+	"skills": [
+		{ "id": "arrow-to-the-knee", "name": "Early Retirement", "trigger": "shot", "weapons": ["bow"], "tags": ["attack", "ranged", "projectile", "duration"], "requirement": "Archery", "resource": "stamina",
+			"cost": 6, "costGrowth": 2, "damage": 95, "damageGrowth": 3, "values": { "slow": 30, "seconds": 15, "arrows": 3 },
+			"description": "Aimed at the knee, always. Each arrow slows an enemy by {slow}% for {seconds} seconds. With {arrows} in it, its adventuring days are over: it drops, and drops again every time it is hit.",
+			"hit": [
+				{ "do": "mark", "name": "knee", "seconds": "v.seconds" },
+				{ "do": "afflict", "what": "speed", "amount": "v.slow", "seconds": "v.seconds" },
+				{ "do": "launch", "if": "target.knee >= v.arrows", "up": 6, "away": 2 }
+			] },
+
+		{ "id": "rustle-in-the-bushes", "name": "Rustle in the Bushes", "trigger": "shot", "weapons": ["bow", "crossbow"], "tags": ["attack", "ranged", "projectile", "stealth"], "requirement": "Sneak", "resource": "stamina",
+			"cost": 8, "costGrowth": 2, "damage": 95, "damageGrowth": 3, "values": { "more": 60 },
+			"description": "Shots from hiding deal {more}% more damage and don't give you away. The enemies hear a noise where the arrow hit, and go and look at the body instead of at you.",
+			"swing": [ { "do": "mark", "on": "self", "name": "shotUnseen", "seconds": 4, "if": "self.hidden" } ],
+			"hit": [
+				{ "do": "all", "if": "self.shotUnseen", "steps": [
+					{ "do": "damage", "amount": "hit * v.more / 100" },
+					{ "do": "forget" },
+					{ "do": "noise", "at": "target", "loudness": 30 }
+				] }
+			] },
+
+		{ "id": "pincushion", "name": "Pincushion", "trigger": "shot", "weapons": ["bow"], "tags": ["attack", "ranged", "projectile"], "requirement": "Archery", "resource": "stamina",
+			"cost": 5, "costGrowth": 2, "damage": 80, "damageGrowth": 3, "values": { "arrows": 6, "each": 55 },
+			"description": "Arrows stay where they land, in the leg, the chest or the forehead. The {arrows}th pulls them all out at once for {each}% damage each.",
+			"hit": [
+				{ "do": "mark", "name": "arrowsIn", "seconds": 60 },
+				{ "do": "all", "if": "target.arrowsIn >= v.arrows", "steps": [
+					{ "do": "damage", "amount": "hit * target.arrowsIn * v.each / 100" },
+					{ "do": "unmark", "name": "arrowsIn" },
+					{ "do": "burst", "form": "Skyrim.esm|0x0F3A8C" },
+					{ "do": "stagger", "strength": 1 }
+				] }
+			] },
+
+		{ "id": "what-goes-up", "name": "What Goes Up", "trigger": "shot", "weapons": ["bow"], "tags": ["attack", "ranged", "projectile", "area"], "requirement": "Archery", "resource": "stamina",
+			"cost": 14, "costGrowth": 2, "damage": 80, "damageGrowth": 3, "area": 9, "projectiles": 5, "values": { "part": 55, "height": 45 },
+			"description": "Where your arrow lands, {projectiles} more come straight down from {height} feet up for {part}% damage each. You sent them earlier. Probably.",
+			"hit": [ { "do": "shoot", "from": "above", "to": "spot", "height": "v.height", "count": "projectiles", "spread": "area", "part": "damage * v.part / 100", "after": 0.2 } ],
+			"land": [ { "do": "shoot", "from": "above", "to": "spot", "height": "v.height", "count": "projectiles", "spread": "area", "part": "damage * v.part / 100", "after": 0.2 } ] },
+
+		{ "id": "missed-on-purpose", "name": "Missed on Purpose", "trigger": "shot", "weapons": ["bow", "crossbow"], "tags": ["attack", "ranged", "projectile"], "requirement": "Archery", "resource": "stamina",
+			"cost": 8, "costGrowth": 2, "damage": 90, "damageGrowth": 3, "projectiles": 2, "values": { "part": 85, "range": 60 },
+			"description": "An arrow that hits a wall, a floor or a tree splits into {projectiles} that go for the nearest enemies within {range} feet for {part}% damage. Corners stop being a problem.",
+			"land": [ { "do": "shoot", "each": "near", "range": "v.range", "most": "projectiles", "from": "spot", "to": "target", "part": "damage * v.part / 100" } ] },
+
+		{ "id": "they-cant-climb", "name": "They Can't Climb", "trigger": "shot", "weapons": ["bow", "crossbow"], "tags": ["attack", "ranged", "projectile"], "requirement": "Archery", "resource": "stamina",
+			"cost": 8, "costGrowth": 2, "damage": 90, "damageGrowth": 3, "values": { "perFoot": 4, "most": 160 },
+			"description": "Find a rock. {perFoot}% more damage for every foot you stand above the enemy, up to {most}%.",
+			"hit": [ { "do": "damage", "if": "target.above > 2", "amount": "hit * min(target.above * v.perFoot, v.most) / 100" } ] },
+
+		{ "id": "long-letter", "name": "Long Letter", "trigger": "shot", "weapons": ["bow", "crossbow"], "tags": ["attack", "ranged", "projectile"], "requirement": "Archery", "resource": "stamina",
+			"cost": 9, "costGrowth": 2, "damage": 85, "damageGrowth": 3, "values": { "perFoot": 0.8, "close": 15, "push": 22 },
+			"description": "The further it travels, the worse the news: {perFoot}% more damage for every foot to the enemy. Within {close} feet it only pushes them back to where you want them.",
+			"hit": [
+				{ "do": "damage", "amount": "hit * target.distance * v.perFoot / 100" },
+				{ "do": "launch", "if": "target.distance < v.close", "away": "v.push", "up": 7 }
+			] },
+
+		{ "id": "come-here", "name": "Come Here", "trigger": "shot", "weapons": ["bow", "crossbow"], "tags": ["attack", "ranged", "projectile", "launch", "cooldown"], "requirement": "Archery", "resource": "stamina",
+			"cost": 12, "costGrowth": 2, "damage": 90, "damageGrowth": 3, "cooldown": 3, "area": 8, "values": { "perFoot": 1.6 },
+			"description": "There is a rope on this one. The enemy flies back to your feet and takes {perFoot}% more damage for every foot of the trip, and so does everyone it lands on.",
+			"hit": [
+				{ "do": "let", "name": "trip", "value": "target.distance" },
+				{ "do": "launch", "toward": "min(target.distance * 1.6, 70)", "up": 13, "landing": [
+					{ "do": "damage", "amount": "hit * let.trip * v.perFoot / 100" },
+					{ "do": "damage", "each": "others", "range": "area", "amount": "hit * let.trip * v.perFoot / 100" }
+				] }
+			] }
+	]
+}

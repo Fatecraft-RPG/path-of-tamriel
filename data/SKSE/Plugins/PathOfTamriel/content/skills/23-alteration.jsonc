@@ -1,0 +1,74 @@
+// Alteration: the rules are more like guidelines.
+{
+	"skills": [
+		{ "id": "spring-cleaning", "name": "Spring Cleaning", "tags": ["spell", "area", "cooldown"], "requirement": "Alteration", "resource": "magicka",
+			"cost": 24, "costGrowth": 4, "damage": 16, "damageGrowth": 10, "cooldown": 3, "area": 28, "values": { "speed": 75, "spare": 3 },
+			"description": "Every loose thing within {area} feet flies at whatever you look at. The messier the room, the better. A full tavern is siege equipment.",
+			"use": [
+				{ "do": "clutter", "at": "self", "range": "area", "way": "aim", "speed": "v.speed", "up": 5, "spare": "v.spare", "struck": [
+					{ "do": "damage", "amount": "damage * (1 + min(weight, 30) / 6)" },
+					{ "do": "stagger", "strength": 0.3 }
+				] }
+			] },
+
+		{ "id": "money-is-no-object", "name": "Money Is No Object", "tags": ["spell", "projectile"], "requirement": "Alteration", "resource": "magicka",
+			"cost": 8, "costGrowth": 3, "damage": 12, "damageGrowth": 11, "projectiles": 1, "area": 6, "values": { "gold": 5, "each": 3.5 },
+			"description": "Throws up to {gold} gold per skill level, very fast. Each coin adds {each}% damage. Yes, you can spend a house on one bandit.",
+			"use": [
+				{ "do": "gold", "amount": "0 - v.gold * level", "paid": [
+					{ "do": "let", "name": "coins", "value": "gold" },
+					{ "do": "sound", "form": "Skyrim.esm|0x03E952" },
+					{ "do": "burst", "at": "aim", "form": "Skyrim.esm|0x0562F0", "size": 40 },
+					{ "do": "damage", "at": "aim", "each": "near", "range": "area", "most": "projectiles", "amount": "damage * (1 + let.coins * v.each / 100)" }
+				] }
+			] },
+
+		{ "id": "walls-are-a-suggestion", "name": "Walls Are a Suggestion", "tags": ["spell", "movement", "cooldown"], "requirement": "Alteration", "resource": "magicka",
+			"cost": 35, "costGrowth": 2, "cooldown": 6, "values": { "feet": 30 },
+			"description": "Hold a plate against the wall in your mind and walk. You move up to {feet} feet ahead, through anything, if there is a floor to stand on over there.",
+			"use": [ { "do": "blink", "to": "ahead", "distance": "v.feet", "through": 1 } ] },
+
+		{ "id": "everyone-up", "name": "Everyone Up", "tags": ["spell", "area", "launch", "cooldown", "duration"], "requirement": "Alteration", "resource": "magicka",
+			"cost": 34, "costGrowth": 4, "damage": 14, "damageGrowth": 10, "cooldown": 7, "area": 15, "values": { "up": 24, "perFoot": 16 },
+			"description": "Gravity takes a short break for everyone within {area} feet of where you look, then comes back in a bad mood. {perFoot}% more damage for every foot they fall.",
+			"use": [
+				{ "do": "launch", "at": "aim", "each": "near", "range": "area", "up": "v.up", "landing": [
+					{ "do": "damage", "amount": "damage * (1 + fall * v.perFoot / 100)" }
+				] }
+			] },
+
+		{ "id": "tomorrows-problem", "name": "Tomorrow's Problem", "tags": ["spell", "duration", "cooldown"], "requirement": "Alteration", "resource": "magicka",
+			"cost": 40, "costGrowth": 2, "cooldown": 20, "values": { "seconds": 6, "part": 60 },
+			"description": "Nothing hurts for {seconds} seconds. Then {part}% of it does, all at once. Every enemy you kill before that talks the bill down by a third.",
+			"use": [
+				{ "do": "boon", "stat": "guard", "amount": 100, "seconds": "v.seconds" },
+				{ "do": "mark", "on": "self", "name": "postponing", "seconds": "v.seconds" },
+				{ "do": "glow", "on": "self", "form": "Skyrim.esm|0x064D67", "seconds": "v.seconds" },
+				{ "do": "restore", "after": "v.seconds + 0.1", "on": "self", "what": "health", "amount": "0 - self.owed * v.part / 100" },
+				{ "do": "unmark", "after": "v.seconds + 0.2", "on": "self", "name": "owed" }
+			],
+			"hurt": [ { "do": "mark", "if": "self.postponing", "on": "self", "name": "owed", "add": "taken", "seconds": "v.seconds + 2", "stacks": 100000 } ],
+			"slain": [ { "do": "mark", "if": "self.owed", "on": "self", "name": "owed", "add": "0 - self.owed / 3", "seconds": "v.seconds + 2", "stacks": 100000 } ] },
+
+		{ "id": "remember-this", "name": "Remember This", "tags": ["spell", "movement", "duration"], "requirement": "Alteration", "resource": "magicka",
+			"cost": 25, "costGrowth": 2, "values": { "seconds": 20 },
+			"description": "Cast it to remember this moment. Cast it again within {seconds} seconds to be back there, with the health, magicka and stamina you had. Heroes everywhere swear they don't do this.",
+			"use": [
+				{ "do": "let", "name": "kept", "value": "self.remembering" },
+				{ "do": "all", "if": "let.kept", "steps": [ { "do": "unmark", "on": "self", "name": "remembering" }, { "do": "recall" }, { "do": "glow", "on": "self", "form": "Skyrim.esm|0x0D2057", "seconds": 1 } ] },
+				{ "do": "all", "if": "!let.kept", "steps": [ { "do": "remember" }, { "do": "mark", "on": "self", "name": "remembering", "seconds": "v.seconds" }, { "do": "say", "text": "skill.remembered" } ] }
+			] },
+
+		{ "id": "trading-places", "name": "Trading Places", "tags": ["spell", "movement", "cooldown"], "requirement": "Alteration", "resource": "magicka",
+			"cost": 25, "costGrowth": 2, "damage": 20, "damageGrowth": 10, "cooldown": 5, "values": { "range": 100, "seconds": 1.5 },
+			"description": "Swap places with an enemy up to {range} feet away. It takes a moment, {seconds} seconds of it, to understand why its friends are hitting it. Cliffs help.",
+			"use": [
+				{ "do": "all", "if": "target.healthMax && target.distance < v.range", "steps": [
+					{ "do": "blink", "to": "swap" },
+					{ "do": "damage", "amount": "damage" },
+					{ "do": "stagger", "strength": 1 },
+					{ "do": "sway", "each": "others", "range": 20, "what": "rage", "seconds": "v.seconds" }
+				] }
+			] }
+	]
+}
